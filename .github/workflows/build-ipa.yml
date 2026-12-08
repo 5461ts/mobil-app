@@ -1,0 +1,52 @@
+name: iOS IPA oluştur (Sideloadly için)
+
+# İmzasız bir .ipa üretir. Sideloadly bunu kendi Apple kimliğinizle imzalayıp iPhone'a kurar.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['flutter_app/**', '.github/workflows/build-ipa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write # Release oluşturmak için
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - run: flutter pub get
+
+      - name: iOS derle (imzasız)
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+
+      - name: IPA paketle
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry degerim.ipa Payload
+
+      - name: Release olarak yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ipa-${{ github.run_number }}" degerim.ipa \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Değerim iOS IPA #${{ github.run_number }} (${GITHUB_REF_NAME})" \
+            --notes "İmzasız IPA. Sideloadly ile Apple kimliğinizle imzalayıp iPhone'a kurun. Kaynak: ${{ github.sha }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: degerim-ipa
+          path: flutter_app/degerim.ipa
