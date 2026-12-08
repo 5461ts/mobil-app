@@ -247,9 +247,25 @@ function ortakAraziFactors(i: ValuationInput, yolPct: number, altyapiPct: number
   return f;
 }
 
-function confidence(i: ValuationInput, factors: Factor[]): number {
+/** Bu mülk tipi için ilçede kaç gerçek emsal (satış/ilan) kaydı var. */
+export function emsalSayisi(d: District, t: PropertyType): number {
+  return d.emsal?.[t === 'daire' || t === 'mustakil' ? 'konut' : t] ?? 0;
+}
+
+/** m² fiyatı bu tip için gerçek kayda dayanmıyor, sadece tahmin. */
+export function fiyatTahmini(d: District, t: PropertyType): boolean {
+  return !!d.tahmini && emsalSayisi(d, t) === 0;
+}
+
+function confidence(i: ValuationInput, factors: Factor[], d: District): number {
   // Girdi ne kadar tamsa ve sonuç bölge ortalamasından ne kadar az saparsa güven o kadar yüksek.
   let g = 82;
+  // Veri kalitesi: örnek tahmin fiyatına güven düşük, gerçek emsal arttıkça yükselir
+  const n = emsalSayisi(d, i.type);
+  if (d.tahmini && n === 0) g -= 12;
+  if (d.tahmini && n > 0 && n < 3) g -= 6;
+  if (n >= 3) g += 3;
+  if (n >= 10) g += 3;
   if (i.type === 'tarla') g -= 8;
   if (i.type === 'arsa') g -= 4;
   if (i.hisseli || (i.type === 'daire' && i.tapuDurumu === 'hisseli')) g -= 8;
@@ -280,7 +296,7 @@ export function valuate(input: ValuationInput): ValuationResult | null {
     deger += input.bahceAlani * district.arsa * 0.55;
   }
 
-  const guven = confidence(input, factors);
+  const guven = confidence(input, factors, district);
   const sapma = (100 - guven) / 100 * 0.6 + 0.04; // ±%
   const altSinir = deger * (1 - sapma);
   const ustSinir = deger * (1 + sapma);

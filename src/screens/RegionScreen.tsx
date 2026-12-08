@@ -119,6 +119,9 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
             ) : null}
             <Text style={styles.small}>
               Fiyat kaynağı: {selected.kaynak === 'ornek-tahmin' ? 'örnek tahmin (doğrulanmamış)' : selected.kaynak}
+              {selected.emsal && Object.keys(selected.emsal).length
+                ? ` (${Object.entries(selected.emsal).map(([k, v]) => `${k} ${v}`).join(', ')})`
+                : ''}
               {selected.veriTarihi ? ` · ${selected.veriTarihi}` : ''}
             </Text>
           </View>

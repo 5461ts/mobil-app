@@ -7,7 +7,8 @@ import type { PropertyType } from './engine/valuation';
  * Örnek (GitHub Actions ile her ay güncellenen dosya):
  *   https://raw.githubusercontent.com/<kullanici>/<repo>/main/src/data/market.json
  */
-export const MARKET_DATA_URL = '';
+// Şu an çalışma dalını izler; kod main dalına alınınca dal adı `main` yapılmalı.
+export const MARKET_DATA_URL = 'https://raw.githubusercontent.com/5461ts/mobil-app/claude/zen-hopper-60uzn4/src/data/market.json';
 
 /**
  * Uygulamada gösterilen gayrimenkul tipleri.

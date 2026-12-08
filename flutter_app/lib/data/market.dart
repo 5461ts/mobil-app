@@ -48,6 +48,12 @@ class District {
   final String kaynak;
   final String? veriTarihi;
 
+  /// Fiyat örnek tahminden mi geliyor (data/fiyatlar.csv'de kaynak = ornek-tahmin)
+  final bool tahmini;
+
+  /// Gerçek emsal kaydı sayısı, tip başına: {'konut': 4, 'arsa': 1, 'tarla': 0}
+  final Map<String, int> emsal;
+
   const District({
     required this.name,
     required this.konut,
@@ -59,6 +65,8 @@ class District {
     this.trendKaynagi = 'csv',
     this.kaynak = 'belirtilmemiş',
     this.veriTarihi,
+    this.tahmini = false,
+    this.emsal = const {},
   });
 
   double metric(String key) => switch (key) {
@@ -79,6 +87,10 @@ class District {
         trendKaynagi: (j['trendKaynagi'] as String?) ?? 'csv',
         kaynak: (j['kaynak'] as String?) ?? 'belirtilmemiş',
         veriTarihi: j['veriTarihi'] as String?,
+        tahmini: (j['tahmini'] as bool?) ?? false,
+        emsal: {
+          for (final e in ((j['emsal'] as Map?) ?? const {}).entries) e.key as String: (e.value as num).toInt(),
+        },
       );
 
   Map<String, dynamic> toJson() => {
@@ -92,6 +104,8 @@ class District {
         'trendKaynagi': trendKaynagi,
         'kaynak': kaynak,
         'veriTarihi': veriTarihi,
+        if (tahmini) 'tahmini': true,
+        if (emsal.isNotEmpty) 'emsal': emsal,
       };
 }
 
@@ -186,11 +200,15 @@ class MarketData {
   }
 
   ({String? kfe, String fiyat, bool ornek, String tarih}) sourceSummary() {
-    final kaynaklar = {for (final d in allDistricts) d.kaynak};
-    final ornek = kaynaklar.length == 1 && kaynaklar.contains('ornek-tahmin');
+    final hepsi = allDistricts.toList();
+    final emsalli = hepsi.where((d) => d.emsal.isNotEmpty).length;
+    final tahmini = hepsi.where((d) => d.tahmini && d.emsal.isEmpty).length;
+    final ornek = emsalli == 0 && tahmini == hepsi.length;
     return (
       kfe: kfeSonDonem == null ? null : 'TCMB Konut Fiyat Endeksi · $kfeSonDonem',
-      fiyat: ornek ? 'Örnek tahmini fiyatlar (doğrulanmamış)' : '${kaynaklar.length} kaynak: ${kaynaklar.take(3).join(', ')}',
+      fiyat: ornek
+          ? 'Örnek tahmini fiyatlar (doğrulanmamış)'
+          : '$emsalli ilçede gerçek emsal kaydı, $tahmini ilçe hâlâ tahmini',
       ornek: ornek,
       tarih: olusturulma.substring(0, 10),
     );

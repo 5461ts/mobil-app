@@ -43,6 +43,8 @@ export interface MarketData {
     veriTarihi: string | null;
     endeksCarpani: number;
     kaynak: string;
+    tahmini?: boolean;
+    emsal?: Record<string, number>;
   }[];
 }
 
@@ -65,6 +67,10 @@ export interface District {
   /** Fiyatın kaynağı (CSV'deki `kaynak` sütunu) */
   kaynak?: string;
   veriTarihi?: string | null;
+  /** Fiyat örnek tahminden mi geliyor (CSV'de kaynak = ornek-tahmin) */
+  tahmini?: boolean;
+  /** Gerçek emsal kaydı sayısı, tip başına: { konut: 4, arsa: 1 } */
+  emsal?: Record<string, number>;
 }
 
 export interface Province {
@@ -93,6 +99,8 @@ function build(m: MarketData): Province[] {
       trendKaynagi: f.trendKaynagi,
       kaynak: f.kaynak,
       veriTarihi: f.veriTarihi,
+      tahmini: f.tahmini ?? false,
+      emsal: f.emsal ?? {},
     });
     byIl.set(f.il, list);
   }
@@ -180,11 +188,12 @@ export function priceHistory(
 
 /** Kullanıcıya gösterilecek veri kaynağı özeti. */
 export function dataSourceSummary(): { kfe: string | null; fiyat: string; tarih: string } {
-  const kaynaklar = new Set(market.fiyatlar.map((f) => f.kaynak));
-  const ornek = kaynaklar.size === 1 && kaynaklar.has('ornek-tahmin');
+  const emsalli = market.fiyatlar.filter((f) => Object.keys(f.emsal ?? {}).length).length;
+  const tahmini = market.fiyatlar.filter((f) => f.tahmini && !Object.keys(f.emsal ?? {}).length).length;
+  const ornek = emsalli === 0 && tahmini === market.fiyatlar.length;
   return {
     kfe: market.kfe ? `TCMB Konut Fiyat Endeksi · ${market.kfe.sonDonem}` : null,
-    fiyat: ornek ? 'Örnek tahmini fiyatlar (doğrulanmamış)' : `${kaynaklar.size} kaynak: ${[...kaynaklar].slice(0, 3).join(', ')}`,
+    fiyat: ornek ? 'Örnek tahmini fiyatlar (doğrulanmamış)' : `${emsalli} ilçede gerçek emsal kaydı, ${tahmini} ilçe hâlâ tahmini`,
     tarih: market.olusturulma.slice(0, 10),
   };
 }

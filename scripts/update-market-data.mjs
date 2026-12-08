@@ -8,6 +8,8 @@
  * Girdi:
  *   data/fiyatlar.csv   İlçe bazında m² fiyatları (ilan analizi, belediye rayiç, ekspertiz raporları vb.)
  *   data/nuts2.json     İl → İBBS Düzey 2 bölge eşlemesi
+ *   data/emsaller.csv   Gerçek satış / ilan kayıtları (varsa ilçenin tahmini fiyatı yerine kullanılır)
+ *   EMSAL_CSV_URL       (isteğe bağlı) aynı sütunlarda, web’de yayımlanmış bir CSV adresi (ör. Google E-Tablo)
  *
  * Kaynak:
  *   TCMB EVDS — Konut Fiyat Endeksi (KFE), seriler TP.KFE.TR (Türkiye) ve TP.KFE.TR10 … TP.KFE.TRC3 (26 bölge)
@@ -45,7 +47,11 @@ const BATCH = 4; // EVDS tek istekte ~1000 gözlem sınırı
 
 // ---------- CSV ----------
 function parseCsv(text) {
-  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
+  const lines = text
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)
+    .map((l, i) => Object.assign(new String(l), { no: i + 1 }))
+    .filter((l) => l.trim() && !l.startsWith('#'));
   const split = (line) => {
     const out = [];
     let cur = '';
@@ -65,11 +71,11 @@ function parseCsv(text) {
     out.push(cur.trim());
     return out;
   };
-  const header = split(lines[0]);
-  return lines.slice(1).map((l, i) => {
-    const cells = split(l);
+  const header = split(String(lines[0]));
+  return lines.slice(1).map((l) => {
+    const cells = split(String(l));
     const row = Object.fromEntries(header.map((h, k) => [h, cells[k] ?? '']));
-    row._line = i + 2;
+    row._line = l.no;
     return row;
   });
 }
@@ -155,6 +161,118 @@ function valueAt(monthly, p) {
   return v ?? monthly[periods[0]];
 }
 
+// ---------- Emsaller (gerçek satış / ilan kayıtları) ----------
+// data/emsaller.csv: il,ilce,mahalle,tip,alan_m2,fiyat_tl,tur,tarih,kaynak,not
+//   tip : arsa | tarla | daire   (müstakil fiyatı arsa payı içerdiği için m² ortalamasına katılmaz)
+//   tur : satis (gerçekleşen satış, tapu bedeli değil gerçek bedel) | ilan (ilan fiyatı)
+// EMSAL_CSV_URL tanımlıysa (ör. "Web'de yayınla → CSV" yapılmış bir Google E-Tablo) oradaki
+// kayıtlar da eklenir.
+const EMSAL_PATH = path.join(ROOT, 'data/emsaller.csv');
+const ILAN_PAZARLIK = 0.92; // ilan fiyatları genelde satıştan ~%8 yüksektir
+const TAM_GUVEN_EMSAL = 3; // bu kadar kayıt olunca örnek tahmin tamamen bırakılır
+
+const anahtar = (s) => String(s ?? '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
+const TIP = { arsa: 'arsa', tarla: 'tarla', daire: 'konut', konut: 'konut' };
+const TUR = { satis: 1, 'satış': 1, ilan: ILAN_PAZARLIK };
+
+function median(xs) {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+const aylarArasi = (a, b) => {
+  const [ay, am] = a.split('-').map(Number);
+  const [by, bm] = b.split('-').map(Number);
+  return (by - ay) * 12 + (bm - am);
+};
+
+async function readEmsaller(warnings) {
+  const rows = [];
+  if (fs.existsSync(EMSAL_PATH)) {
+    for (const r of parseCsv(fs.readFileSync(EMSAL_PATH, 'utf8'))) rows.push({ ...r, _kaynakDosya: 'data/emsaller.csv' });
+  }
+  const url = process.env.EMSAL_CSV_URL?.trim();
+  if (url && !OFFLINE) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      for (const r of parseCsv(await res.text())) rows.push({ ...r, _kaynakDosya: 'EMSAL_CSV_URL' });
+    } catch (e) {
+      warnings.push(`EMSAL_CSV_URL okunamadı (${e.message}); sadece data/emsaller.csv kullanıldı`);
+    }
+  }
+  return rows;
+}
+
+/** Emsal kayıtlarından ilçe+tip başına güncel medyan m² fiyatı hesaplar ve tahmini fiyatların yerine koyar. */
+async function applyEmsaller(prices, { kfe, monthlyByRegion, warnings }) {
+  const rows = await readEmsaller(warnings);
+  if (!rows.length) return { kayit: 0, ilce: 0 };
+  const byKey = new Map(prices.map((p) => [`${anahtar(p.il)}|${anahtar(p.ilce)}`, p]));
+  const buAy = new Date().toISOString().slice(0, 7);
+  const gruplar = new Map(); // "il|ilce|tip" → m² fiyatları
+  let gecerli = 0;
+
+  for (const r of rows) {
+    const yer = `${r._kaynakDosya} satır ${r._line}`;
+    const p = byKey.get(`${anahtar(r.il)}|${anahtar(r.ilce)}`);
+    const tip = TIP[anahtar(r.tip)];
+    const tur = TUR[anahtar(r.tur) || 'satis'];
+    const alan = num(r.alan_m2);
+    const fiyat = num(String(r.fiyat_tl ?? '').replace(/[.\s₺]/g, ''));
+    const tarih = normPeriod(r.tarih) ?? buAy;
+    if (!p) { warnings.push(`${yer}: "${r.il} / ${r.ilce}" bulunamadı — atlandı`); continue; }
+    if (!tip) { warnings.push(`${yer}: tip "${r.tip}" geçersiz (arsa, tarla, daire) — atlandı`); continue; }
+    if (!tur) { warnings.push(`${yer}: tur "${r.tur}" geçersiz (satis, ilan) — atlandı`); continue; }
+    if (!alan || alan <= 0 || !fiyat || fiyat <= 0) { warnings.push(`${yer}: alan_m2 ve fiyat_tl pozitif sayı olmalı — atlandı`); continue; }
+
+    // Kaydın tarihinden bugüne güncelle: KFE varsa bölge endeksiyle, yoksa ilçenin yıllık değişimiyle
+    let guncel = 1;
+    const monthly = p.bolge ? monthlyByRegion[`TP.KFE.${p.bolge}`] : undefined;
+    const son = kfe?.bolgeler[p.bolge];
+    if (monthly && son && tarih < son.lastPeriod) {
+      const o = valueAt(monthly, tarih);
+      if (o) guncel = son.lastValue / o;
+    } else if (tarih < buAy) {
+      guncel = (1 + p.trend / 100) ** (aylarArasi(tarih, buAy) / 12);
+    }
+    const k = `${p.il}|${p.ilce}|${tip}`;
+    if (!gruplar.has(k)) gruplar.set(k, []);
+    gruplar.get(k).push((fiyat / alan) * tur * guncel);
+    gecerli++;
+  }
+
+  const ilceler = new Set();
+  for (const [k, m2] of gruplar) {
+    const [il, ilce, tip] = k.split('|');
+    const p = byKey.get(`${anahtar(il)}|${anahtar(ilce)}`);
+    // Aykırı kayıtları (medyanın 1/3'ünden az veya 3 katından fazla) at
+    const med0 = median(m2);
+    const temiz = m2.filter((x) => x >= med0 / 3 && x <= med0 * 3);
+    if (temiz.length < m2.length) warnings.push(`${il} / ${ilce} ${tip}: ${m2.length - temiz.length} aykırı kayıt dışarıda bırakıldı`);
+    const med = median(temiz);
+    const n = temiz.length;
+    const w = Math.min(1, n / TAM_GUVEN_EMSAL);
+    const eski = p[tip];
+    p[tip] = Math.round((eski * (1 - w) + med * w) / 10) * 10;
+    p.emsal = { ...(p.emsal ?? {}), [tip]: n };
+    if (tip === 'konut') {
+      // Arsa/tarla için emsal yoksa, konut düzeltmesi oranında onları da güncelle
+      const oran = p.konut / eski;
+      if (!p.emsal.arsa) p.arsa = Math.round((p.arsa * oran) / 10) * 10;
+      if (!p.emsal.tarla) p.tarla = Math.round((p.tarla * oran) / 10) * 10;
+    }
+    ilceler.add(`${il}|${ilce}`);
+  }
+  for (const k of ilceler) {
+    const [il, ilce] = k.split('|');
+    const p = byKey.get(`${anahtar(il)}|${anahtar(ilce)}`);
+    const toplam = Object.values(p.emsal).reduce((a, b) => a + b, 0);
+    p.kaynak = `emsal (${toplam} kayıt)${p.kaynak && p.kaynak !== 'ornek-tahmin' ? ` + ${p.kaynak}` : ''}`;
+  }
+  return { kayit: gecerli, ilce: ilceler.size };
+}
 // ---------- Ana akış ----------
 async function main() {
   const nuts = JSON.parse(fs.readFileSync(NUTS_PATH, 'utf8')).regions;
@@ -230,8 +348,11 @@ async function main() {
       veriTarihi: veriTarihi ?? null,
       endeksCarpani: Math.round(carpan * 10000) / 10000,
       kaynak: r.kaynak || 'belirtilmemiş',
+      ...(r.kaynak === 'ornek-tahmin' ? { tahmini: true } : {}),
     });
   }
+
+  const emsal = await applyEmsaller(prices, { kfe, monthlyByRegion, warnings });
 
   const out = {
     surum: 1,
@@ -245,7 +366,8 @@ async function main() {
   }
 
   console.log(`✓ ${prices.length} ilçe yazıldı → ${OUT_PATHS.map((p) => path.relative(ROOT, p)).join(', ')}`);
-  console.log(kfe ? `✓ KFE son dönem: ${kfe.sonDonem}, Türkiye yıllık: %${kfe.turkiye?.annualChange?.toFixed(1) ?? '—'}` : '• KFE: yok (CSV trendleri kullanıldı)');
+  console.log(`✓ Emsal: ${emsal.kayit} geçerli kayıt, ${emsal.ilce} ilçede gerçek fiyat kullanıldı`);
+  console.log(kfe ?`✓ KFE son dönem: ${kfe.sonDonem}, Türkiye yıllık: %${kfe.turkiye?.annualChange?.toFixed(1) ?? '—'}` : '• KFE: yok (CSV trendleri kullanıldı)');
   for (const w of warnings) console.warn(`! ${w}`);
 }
 

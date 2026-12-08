@@ -40,7 +40,7 @@ void main() {
       ..parsel = '7';
     final r = valuate(i, market)!;
     expect(tl(r.deger), '9.963.323 ₺');
-    expect(r.guven, 73);
+    expect(r.guven, 61); // 73 − 12: Gölbaşı fiyatı örnek tahmin, gerçek emsal yok
   });
 
   test('Tarla — Çumra, 25 dönüm, sulu, ruhsatlı kuyu', () {
@@ -83,7 +83,7 @@ void main() {
         market)!;
     final d = satisSenaryolari(daire);
     expect(d.map((s) => s.tip), [SenaryoTip.hizli, SenaryoTip.piyasa, SenaryoTip.bekle]);
-    expect(tl(d[0].fiyat), '13.450.497 ₺'); // %8 indirim
+    expect(d[0].oran, closeTo(1 - 0.10, 1e-9)); // %8 + güven < 70 (tahmini veri) %2
     expect(d[1].fiyat, daire.deger);
     expect(d[2].fiyat, greaterThan(daire.deger));
     expect(d[2].baslik, '6 ay bekleyerek');
@@ -91,7 +91,7 @@ void main() {
     final tarla = valuate(
         ValuationInput.defaults(PropertyType.tarla, il: 'Konya', ilce: 'Çumra')..alan = 25000, market)!;
     final t = satisSenaryolari(tarla);
-    expect(t[0].oran, closeTo(1 - 0.17, 1e-9)); // tarla %15 + küçük piyasa %2
+    expect(t[0].oran, closeTo(1 - 0.19, 1e-9)); // tarla %15 + küçük piyasa %2 + düşük güven %2
     expect(t[2].baslik, '12 ay bekleyerek');
   });
 
@@ -122,5 +122,26 @@ void main() {
       ..kullanim = 'kiracili';
     final y = ValuationInput.fromJson(jsonDecode(jsonEncode(x.toJson())) as Map<String, dynamic>);
     expect(y.toJson(), x.toJson());
+  });
+
+  test('Gerçek emsal kaydı güveni artırır, tahmini veri düşürür', () {
+    District ilce({bool tahmini = true, Map<String, int> emsal = const {}}) => District(
+        name: 'X', konut: 20000, arsa: 8000, tarla: 500, trend: 25, kiraGetirisi: 5, bolge: 'TR10',
+        kaynak: 'ornek-tahmin', tahmini: tahmini, emsal: emsal);
+    final m = MarketData(provinces: [Province('Y', [ilce()])], olusturulma: '2026-12-08', bolgeler: const {});
+    final i = ValuationInput.defaults(PropertyType.arsa, il: 'Y', ilce: 'X');
+    final tahmini = valuate(i, m)!;
+
+    MarketData ile(District d) => MarketData(provinces: [Province('Y', [d])], olusturulma: '2026-12-08', bolgeler: const {});
+    final az = valuate(i, ile(ilce(emsal: {'arsa': 2})))!;
+    final cok = valuate(i, ile(ilce(emsal: {'arsa': 12})))!;
+    final digerTip = valuate(i, ile(ilce(emsal: {'tarla': 12})))!;
+
+    expect(fiyatTahmini(tahmini.district, PropertyType.arsa), isTrue);
+    expect(az.guven, tahmini.guven + 6);
+    expect(cok.guven, tahmini.guven + 18);
+    expect(digerTip.guven, tahmini.guven); // tarla emsali arsa fiyatını doğrulamaz
+    expect(cok.ustSinir - cok.altSinir, lessThan(tahmini.ustSinir - tahmini.altSinir));
+    expect(emsalSayisi(ilce(emsal: {'konut': 4}), PropertyType.daire), 4);
   });
 }

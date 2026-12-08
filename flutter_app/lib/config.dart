@@ -4,7 +4,10 @@ import 'engine/valuation.dart';
 /// Boş bırakılırsa uygulama yalnızca paket içindeki veriyi kullanır.
 ///
 /// Örnek: `https://raw.githubusercontent.com/KULLANICI/REPO/main/flutter_app/assets/market.json`
-const marketDataUrl = '';
+/// Şu an çalışma dalını izler; kod main dalına alınınca adresteki dal adı `main` yapılmalı.
+/// data/emsaller.csv güncellenince GitHub bu dosyayı yeniler ve kurulu uygulamalar
+/// bir sonraki açılışta yeni fiyatları yeniden kurulum gerekmeden indirir.
+const marketDataUrl = 'https://raw.githubusercontent.com/5461ts/mobil-app/claude/zen-hopper-60uzn4/flutter_app/assets/market.json';
 
 /// Uygulamada gösterilen gayrimenkul tipleri.
 /// Daire ve Müstakil / Villa şimdilik gizli. Geri açmak için:

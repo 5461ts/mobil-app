@@ -144,6 +144,7 @@ class _RegionScreenState extends State<RegionScreen> {
               const SizedBox(height: 6),
               Text(
                 'Fiyat kaynağı: ${selected.kaynak == 'ornek-tahmin' ? 'örnek tahmin (doğrulanmamış)' : selected.kaynak}'
+                '${selected.emsal.isNotEmpty ? ' (${selected.emsal.entries.where((e) => e.value > 0).map((e) => '${e.key} ${e.value}').join(', ')})' : ''}'
                 '${selected.veriTarihi != null ? ' · ${selected.veriTarihi}' : ''}',
                 style: smallText,
               ),

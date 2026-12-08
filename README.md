@@ -106,8 +106,26 @@ Ankara,Çankaya,41000,20500,1435,5.1,33,2026-11,ilan-analizi
 > İlan sitelerinden veri kazımak (scraping) çoğu sitenin kullanım koşullarına aykırıdır.
 > Lisanslı veri sağlayıcıları, kendi topladığınız ilanlar veya resmi kaynakları kullanın.
 
+### 3b. Gerçek emsal kayıtları (`data/emsaller.csv`) — en değerli veri
+Bildiğiniz gerçek satışları veya gördüğünüz ilanları tek tek girin; uygulama ilçe fiyatını bunlardan hesaplar.
+```
+il,ilce,mahalle,tip,alan_m2,fiyat_tl,tur,tarih,kaynak,not
+Konya,Çumra,Alibeyhöyüğü,tarla,12000,3.400.000,satis,2026-10,emlakçı,
+Konya,Selçuklu,Bosna Hersek,arsa,450,4.100.000,ilan,2026-12,ilan,
+```
+- `tip`: `arsa`, `tarla`, `daire` · `tur`: `satis` (gerçekleşen) veya `ilan` (otomatik %8 pazarlık payı düşülür).
+- Eski tarihli kayıtlar KFE (yoksa ilçe trendi) ile bugüne taşınır; medyanın 3 katından fazla / 1/3'ünden az olanlar atlanır.
+- Bir ilçe+tip için **3+ kayıt** olunca o fiyat tamamen emsalden gelir; 1–2 kayıtta tahminle karıştırılır.
+- Rapor ekranı fiyatın emsale mi tahmine mi dayandığını açıkça yazar; tahmini fiyatlarda güven puanı 12 puan düşer,
+  10+ emsalde 6 puan artar.
+- GitHub'da dosyayı düzenleyip kaydetmek yeterli: iş akışı `market.json`'u yeniler, yeni APK/IPA'yı derler ve
+  kurulu uygulamalar bir sonraki açılışta yeni fiyatları indirir.
+- İsterseniz kayıtları bir Google E-Tablo'da tutun: aynı sütunlarla tablo açın → Dosya → Paylaş → **Web'de yayınla**
+  → CSV, çıkan adresi GitHub → Settings → Secrets and variables → Actions → **Variables** altına `EMSAL_CSV_URL` olarak ekleyin.
+  (Yayınlanan tablo herkese açık olur; kişisel bilgi yazmayın.)
+
 ### 4. Otomatik aylık güncelleme
-`.github/workflows/update-market-data.yml` her ayın 20'sinde çalışır (elle de tetiklenebilir).
+`.github/workflows/update-market-data.yml` her ayın 20'sinde ve `data/` klasörü her değiştiğinde çalışır (elle de tetiklenebilir).
 GitHub → Settings → Secrets → Actions altına `EVDS_API_KEY` ekleyin; değişen `market.json` otomatik commit edilir.
 
 ### 5. Uygulamaya mağaza güncellemesi olmadan veri gönderme

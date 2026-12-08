@@ -1,0 +1,16 @@
+# GERÇEK EMSAL KAYITLARI — bildiğiniz gerçek satışları veya gördüğünüz ilanları buraya ekleyin.
+# Her satır bir mülk. "#" ile başlayan satırlar okunmaz.
+#
+# il, ilce   : data/il-ilce.json'daki gibi (ör. Konya, Çumra)
+# mahalle    : isteğe bağlı (şimdilik sadece kayıt için, hesaba ilçe düzeyinde girer)
+# tip        : arsa | tarla | daire
+# alan_m2    : metrekare (tarla için dönüm × 1000)
+# fiyat_tl   : toplam fiyat, TL (nokta kullanılabilir: 2.500.000)
+# tur        : satis (gerçekleşen satış) | ilan (ilan fiyatı — otomatik %8 pazarlık payı düşülür)
+# tarih      : YYYY-AA (ör. 2026-11). Eski kayıtlar bugüne endekslenir.
+# kaynak     : kısa açıklama (ör. "emlakçı", "sahibinden ilanı", "kendi satışım"). Kişisel bilgi yazmayın.
+#
+# Bir ilçe+tip için 3 veya daha fazla kayıt olunca o ilçenin fiyatı tamamen bu kayıtlardan gelir;
+# 1-2 kayıtta tahminle karıştırılır. Aşırı uç kayıtlar (medyanın 3 katından fazla/1/3'ünden az) atlanır.
+#
+il,ilce,mahalle,tip,alan_m2,fiyat_tl,tur,tarih,kaynak,not

@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { ColumnChart, RangeBar, ScoreMeter } from '../components/charts';
 import { Button, Card, SectionTitle, Stat } from '../components/ui';
-import { PROPERTY_LABELS, SatisSenaryosu, satisSenaryolari, ValuationResult } from '../engine/valuation';
+import { emsalSayisi, fiyatTahmini, PROPERTY_LABELS, SatisSenaryosu, satisSenaryolari, ValuationResult } from '../engine/valuation';
 import { donum, sayi, tarih, tl, tlKisa, yuzde } from '../lib/format';
 import { colors, typeColors } from '../theme';
 
@@ -58,6 +58,8 @@ export default function ResultScreen({
           {tlKisa(r.altSinir)} – {tlKisa(r.ustSinir)}  ·  Güven %{r.guven}
         </Text>
       </View>
+
+      <VeriNotu r={r} />
 
       <Card>
         <SectionTitle>Ne kadara satarsınız?</SectionTitle>
@@ -203,7 +205,28 @@ function SenaryoSatir({ sc }: { sc: SatisSenaryosu }) {
   );
 }
 
+/** Fiyatın gerçek emsale mi tahmine mi dayandığını açıkça söyler. */
+function VeriNotu({ r }: { r: ValuationResult }) {
+  const n = emsalSayisi(r.district, r.input.type);
+  const tahmini = fiyatTahmini(r.district, r.input.type);
+  if (!tahmini && n === 0) return null;
+  const [renk, metin] = tahmini
+    ? [
+        colors.danger,
+        `${r.input.ilce} için henüz gerçek satış verisi yok. m² fiyatı bölge ortalamalarından tahmin edildi; gerçek değer bu raporun aralığının dışında olabilir.`,
+      ]
+    : n < 3
+      ? ['#B7791F', `${r.input.ilce} için ${n} gerçek emsal kaydı var; fiyat bu kayıtlar ile tahmin karıştırılarak hesaplandı.`]
+      : [colors.success, `${r.input.ilce} m² fiyatı ${n} gerçek emsal kaydından hesaplandı.`];
+  return (
+    <View style={[styles.veriNotu, { borderColor: renk + '59', backgroundColor: renk + '14' }]}>
+      <Text style={{ color: renk, fontSize: 13, lineHeight: 18 }}>{metin}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  veriNotu: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 12 },
   senaryo: { borderLeftWidth: 4, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10 },
   senaryoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   senaryoBaslik: { fontWeight: '700', fontSize: 14, flexShrink: 1 },

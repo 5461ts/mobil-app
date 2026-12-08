@@ -64,6 +64,8 @@ class ResultScreen extends StatelessWidget {
             ),
           ),
 
+          _VeriNotu(r),
+
           _Senaryolar(satisSenaryolari(r)),
 
           AppCard(
@@ -308,6 +310,51 @@ class _SenaryoSatir extends StatelessWidget {
         ]),
         const SizedBox(height: 4),
         Text(sc.aciklama, style: smallText),
+      ]),
+    );
+  }
+}
+
+/// Fiyatın gerçek emsale mi tahmine mi dayandığını açıkça söyler.
+class _VeriNotu extends StatelessWidget {
+  final ValuationResult r;
+  const _VeriNotu(this.r);
+
+  @override
+  Widget build(BuildContext context) {
+    final n = emsalSayisi(r.district, r.input.type);
+    final tahmini = fiyatTahmini(r.district, r.input.type);
+    if (!tahmini && n == 0) return const SizedBox.shrink();
+    final (renk, ikon, metin) = tahmini
+        ? (
+            AppColors.danger,
+            Icons.info_outline,
+            '${r.input.ilce} için henüz gerçek satış verisi yok. m² fiyatı bölge ortalamalarından '
+                'tahmin edildi; gerçek değer bu raporun aralığının dışında olabilir.',
+          )
+        : n < 3
+            ? (
+                const Color(0xFFB7791F),
+                Icons.info_outline,
+                '${r.input.ilce} için $n gerçek emsal kaydı var; fiyat bu kayıtlar ile tahmin karıştırılarak hesaplandı.',
+              )
+            : (
+                AppColors.success,
+                Icons.verified_outlined,
+                '${r.input.ilce} m² fiyatı $n gerçek emsal kaydından hesaplandı.',
+              );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: renk.withValues(alpha: 0.08),
+        border: Border.all(color: renk.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(ikon, color: renk, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(metin, style: TextStyle(color: renk, fontSize: 13, height: 1.35))),
       ]),
     );
   }

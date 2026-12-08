@@ -458,8 +458,21 @@ List<Factor> _tarlaFactors(ValuationInput i) {
   return f;
 }
 
-int _confidence(ValuationInput i, List<Factor> factors) {
+/// Bu mülk tipi için ilçede kaç gerçek emsal (satış/ilan) kaydı var.
+int emsalSayisi(District d, PropertyType t) =>
+    d.emsal[t == PropertyType.daire || t == PropertyType.mustakil ? 'konut' : t.name] ?? 0;
+
+/// m² fiyatı bu tip için gerçek kayda dayanmıyor, sadece tahmin.
+bool fiyatTahmini(District d, PropertyType t) => d.tahmini && emsalSayisi(d, t) == 0;
+
+int _confidence(ValuationInput i, List<Factor> factors, District d) {
   var g = 82.0;
+  // Veri kalitesi: örnek tahmin fiyatına güven düşük, gerçek emsal arttıkça yükselir
+  final n = emsalSayisi(d, i.type);
+  if (d.tahmini && n == 0) g -= 12;
+  if (d.tahmini && n > 0 && n < 3) g -= 6;
+  if (n >= 3) g += 3;
+  if (n >= 10) g += 3;
   if (i.type == PropertyType.tarla) g -= 8;
   if (i.type == PropertyType.arsa) g -= 4;
   if (i.hisseli || i.tapuDurumu == 'hisseli' && i.type == PropertyType.daire) g -= 8;
@@ -493,7 +506,7 @@ ValuationResult? valuate(ValuationInput input, MarketData market) {
     deger += input.bahceAlani! * district.arsa * 0.55;
   }
 
-  final guven = _confidence(input, factors);
+  final guven = _confidence(input, factors, district);
   final sapma = (100 - guven) / 100 * 0.6 + 0.04;
 
   double? aylikKira;
