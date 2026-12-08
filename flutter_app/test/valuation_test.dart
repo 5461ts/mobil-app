@@ -1,11 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 
-import 'package:degerim/data/il_merkezleri.dart';
 import 'package:degerim/data/market.dart';
-import 'package:degerim/screens/map_area_screen.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/util/format.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,27 +93,6 @@ void main() {
     final t = satisSenaryolari(tarla);
     expect(t[0].oran, closeTo(1 - 0.17, 1e-9)); // tarla %15 + küçük piyasa %2
     expect(t[2].baslik, '12 ay bekleyerek');
-  });
-
-  test('Haritada çizilen alan: 100 m × 100 m kare ≈ 10.000 m²', () {
-    const lat = 39.0, lon = 35.0;
-    final dLat = 100 / 111320, dLon = 100 / (111320 * math.cos(lat * math.pi / 180));
-    final kare = [
-      const LatLng(lat, lon),
-      LatLng(lat, lon + dLon),
-      LatLng(lat + dLat, lon + dLon),
-      LatLng(lat + dLat, lon),
-    ];
-    expect(cokgenAlani(kare), closeTo(10000, 60));
-    expect(cokgenAlani(kare.reversed.toList()), closeTo(10000, 60)); // yön fark etmez
-    expect(cokgenAlani(kare.take(2).toList()), 0);
-  });
-
-  test('81 ilin hepsinin harita merkezi var', () {
-    expect(ilMerkezleri.length, 81);
-    for (final p in market.provinces) {
-      expect(ilMerkezleri.containsKey(p.name), isTrue, reason: p.name);
-    }
   });
 
   test('Endeksa tipi ek bilgiler fiyatı doğru yönde etkiler ve kaydedilir', () {

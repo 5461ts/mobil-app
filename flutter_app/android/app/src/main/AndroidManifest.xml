@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Harita karoları ve uygulama içi Parsel Sorgu için -->
+    <!-- Güncel piyasa verisini indirmek için -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Değerim"
@@ -42,11 +42,6 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
-        </intent>
-        <!-- url_launcher: TKGM Parsel Sorgu bağlantısını tarayıcıda açmak için -->
-        <intent>
-            <action android:name="android.intent.action.VIEW"/>
-            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

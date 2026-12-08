@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chips, Label, NumberField, SelectField, TextField, ToggleRow } from '../components/ui';
 import { getProvinces } from '../data/locations';
 import { PROPERTY_LABELS, PropertyType, valuate, ValuationInput, ValuationResult } from '../engine/valuation';
@@ -8,15 +8,6 @@ import { colors, typeColors } from '../theme';
 
 const TYPES: PropertyType[] = ['daire', 'mustakil', 'arsa', 'tarla'];
 
-/** TKGM'nin resmi Parsel Sorgu uygulaması (açık bir API'si yok; kullanıcı sorgulayıp sonucu girer) */
-export const PARSEL_SORGU_URL = 'https://parselsorgu.tkgm.gov.tr/';
-
-const PARSEL_IPUCU: Record<PropertyType, string> = {
-  daire: 'Binanın bulunduğu ada/parsel. Daire alanı olarak tapudaki brüt m²’yi girin.',
-  mustakil: 'Parsel Sorgu’daki yüzölçümünü aşağıdaki “Bahçe / arsa payı” alanına yazın.',
-  arsa: 'Parsel Sorgu’daki yüzölçümünü ve niteliği kontrol edip aşağıya yazın.',
-  tarla: 'Parsel Sorgu’daki yüzölçümünü (m²) ve niteliği kontrol edip aşağıya yazın.',
-};
 
 function defaults(type: PropertyType, prev?: Partial<ValuationInput>): ValuationInput {
   // Tip değişse de konum ve tapu bilgisi (aynı taşınmaz) korunur
@@ -103,14 +94,6 @@ export default function ValuationScreen({
               <TextField value={form.parsel} onChange={(v) => set('parsel', v)} placeholder="Örn. 45" />
             </View>
           </View>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => Linking.openURL(PARSEL_SORGU_URL).catch(() => {})}
-            style={({ pressed }) => [styles.parselBtn, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={styles.parselBtnText}>🔎 TKGM Parsel Sorgu’da bak</Text>
-          </Pressable>
-          <Text style={styles.parselHint}>{PARSEL_IPUCU[form.type]}</Text>
 
           <Label>
             {isKonut ? 'Brüt alan' : 'Yüzölçümü'}
@@ -361,16 +344,6 @@ export default function ValuationScreen({
 }
 
 const styles = StyleSheet.create({
-  parselBtn: {
-    marginTop: 10,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: 'center',
-  },
-  parselBtnText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
-  parselHint: { fontSize: 12, color: colors.muted, marginTop: 6 },
   content: { padding: 16, paddingBottom: 40 },
   h1: { fontSize: 26, fontWeight: '800', color: colors.text },
   lead: { fontSize: 14, color: colors.muted, marginTop: 4, marginBottom: 16 },
