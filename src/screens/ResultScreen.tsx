@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { ColumnChart, RangeBar, ScoreMeter } from '../components/charts';
 import { Button, Card, SectionTitle, Stat } from '../components/ui';
-import { PROPERTY_LABELS, ValuationResult } from '../engine/valuation';
+import { PROPERTY_LABELS, SatisSenaryosu, satisSenaryolari, ValuationResult } from '../engine/valuation';
 import { donum, sayi, tarih, tl, tlKisa, yuzde } from '../lib/format';
 import { colors, typeColors } from '../theme';
 
@@ -25,6 +25,7 @@ export default function ResultScreen({
   const fark = r.birimFiyat / r.bolgeBirimFiyat;
   const avgTotal = r.bolgeBirimFiyat * i.alan;
   const konum = [i.mahalle, i.ilce, i.il].filter(Boolean).join(', ');
+  const senaryolar = satisSenaryolari(r);
 
   const share = () => {
     const lines = [
@@ -34,6 +35,8 @@ export default function ResultScreen({
       `Aralık: ${tl(r.altSinir)} – ${tl(r.ustSinir)}`,
       `Birim fiyat: ${tl(r.birimFiyat)}/m²`,
       `Güven: %${r.guven}`,
+      '',
+      ...senaryolar.map((sc) => `${sc.baslik} (${sc.sure}): ${tl(sc.fiyat)}`),
     ];
     Share.share({ message: lines.join('\n') }).catch(() => {});
   };
@@ -55,6 +58,14 @@ export default function ResultScreen({
           {tlKisa(r.altSinir)} – {tlKisa(r.ustSinir)}  ·  Güven %{r.guven}
         </Text>
       </View>
+
+      <Card>
+        <SectionTitle>Ne kadara satarsınız?</SectionTitle>
+        {senaryolar.map((sc) => (
+          <SenaryoSatir key={sc.tip} sc={sc} />
+        ))}
+        <Text style={styles.small}>Süreler ve fiyatlar bölge verisine dayalı tahmindir.</Text>
+      </Card>
 
       <Card>
         <View style={styles.stats}>
@@ -160,7 +171,42 @@ export default function ResultScreen({
   );
 }
 
+const SENARYO_RENK: Record<SatisSenaryosu['tip'], string> = {
+  hizli: colors.accent,
+  piyasa: colors.primary,
+  bekle: '#2563EB',
+};
+const SENARYO_IKON: Record<SatisSenaryosu['tip'], string> = { hizli: '⚡', piyasa: '🤝', bekle: '⏳' };
+
+function SenaryoSatir({ sc }: { sc: SatisSenaryosu }) {
+  const renk = SENARYO_RENK[sc.tip];
+  return (
+    <View style={[styles.senaryo, { borderLeftColor: renk, backgroundColor: renk + '12' }]}>
+      <View style={styles.senaryoTop}>
+        <Text style={[styles.senaryoBaslik, { color: renk }]}>
+          {SENARYO_IKON[sc.tip]} {sc.baslik}
+        </Text>
+        <Text style={styles.senaryoSure}>{sc.sure}</Text>
+      </View>
+      <View style={styles.senaryoFiyatRow}>
+        <Text style={styles.senaryoFiyat} adjustsFontSizeToFit numberOfLines={1}>
+          {tl(sc.fiyat)}
+        </Text>
+        <Text style={styles.senaryoFark}>{sc.tip === 'piyasa' ? 'tahmini değer' : yuzde(sc.oran)}</Text>
+      </View>
+      <Text style={styles.small}>{sc.aciklama}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  senaryo: { borderLeftWidth: 4, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10 },
+  senaryoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  senaryoBaslik: { fontWeight: '700', fontSize: 14, flexShrink: 1 },
+  senaryoSure: { backgroundColor: '#fff', color: colors.muted, fontSize: 12, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: 'hidden' },
+  senaryoFiyatRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6, marginBottom: 4 },
+  senaryoFiyat: { fontSize: 22, fontWeight: '800', color: colors.text, flexShrink: 1 },
+  senaryoFark: { fontSize: 13, color: colors.muted, fontWeight: '600' },
   content: { padding: 16, paddingBottom: 40 },
   hero: { borderRadius: 20, padding: 20, marginBottom: 12 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

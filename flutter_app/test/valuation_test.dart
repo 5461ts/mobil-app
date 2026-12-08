@@ -66,4 +66,25 @@ void main() {
     expect(yuzde(0.955), '−%4,5');
     expect(donum(25000), '25');
   });
+
+  test('Satış senaryoları: hızlı < piyasa < bekleyerek', () {
+    final daire = valuate(
+        ValuationInput.defaults(PropertyType.daire, il: 'İstanbul', ilce: 'Kadıköy')
+          ..odaSayisi = '2+1'
+          ..manzara = 'deniz'
+          ..siteIcinde = true,
+        market)!;
+    final d = satisSenaryolari(daire);
+    expect(d.map((s) => s.tip), [SenaryoTip.hizli, SenaryoTip.piyasa, SenaryoTip.bekle]);
+    expect(tl(d[0].fiyat), '13.450.497 ₺'); // %8 indirim
+    expect(d[1].fiyat, daire.deger);
+    expect(d[2].fiyat, greaterThan(daire.deger));
+    expect(d[2].baslik, '6 ay bekleyerek');
+
+    final tarla = valuate(
+        ValuationInput.defaults(PropertyType.tarla, il: 'Konya', ilce: 'Çumra')..alan = 25000, market)!;
+    final t = satisSenaryolari(tarla);
+    expect(t[0].oran, closeTo(1 - 0.17, 1e-9)); // tarla %15 + küçük piyasa %2
+    expect(t[2].baslik, '12 ay bekleyerek');
+  });
 }

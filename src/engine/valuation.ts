@@ -1,4 +1,5 @@
 import { District, findDistrict, priceHistory } from '../data/locations';
+import { tlKisa } from '../lib/format';
 
 export type PropertyType = 'daire' | 'mustakil' | 'arsa' | 'tarla';
 
@@ -298,3 +299,69 @@ export function valuate(input: ValuationInput): ValuationResult | null {
     yatirimSkoru,
   };
 }
+
+// ---------- Satış senaryoları ----------
+
+export interface SatisSenaryosu {
+  tip: 'hizli' | 'piyasa' | 'bekle';
+  baslik: string;
+  fiyat: number;
+  /** Değer tahminine göre fark (çarpan, 1 = aynı) */
+  oran: number;
+  sure: string;
+  aciklama: string;
+}
+
+const HIZLI_INDIRIM: Record<PropertyType, number> = { daire: 8, mustakil: 10, arsa: 12, tarla: 15 };
+const HIZLI_SURE: Record<PropertyType, string> = { daire: '2–4 hafta', mustakil: '1–2 ay', arsa: '1–2 ay', tarla: '1–3 ay' };
+const PIYASA_SURE: Record<PropertyType, string> = { daire: '1–3 ay', mustakil: '2–4 ay', arsa: '3–6 ay', tarla: '4–8 ay' };
+const BEKLE_AY: Record<PropertyType, number> = { daire: 6, mustakil: 6, arsa: 9, tarla: 12 };
+
+/**
+ * Aynı gayrimenkul için üç satış senaryosu:
+ *  1. Hızlı satış: alıcıyı çabuk bulmak için piyasanın altında fiyat (likiditeye göre indirim)
+ *  2. Piyasa fiyatı: normal pazarlıkla ulaşılan değer + önerilen ilan fiyatı
+ *  3. Bekleyerek satış: birkaç ay bölge artışı sürerse ve doğru alıcı beklenirse
+ */
+export function satisSenaryolari(r: ValuationResult): SatisSenaryosu[] {
+  const t = r.input.type;
+  // Küçük/sakin piyasalarda ve hisseli tapuda alıcı bulmak daha zor
+  let indirim = HIZLI_INDIRIM[t];
+  if (r.district.konut < 15000) indirim += 2;
+  if (r.input.hisseli) indirim += 3;
+  if (r.guven < 70) indirim += 2;
+  const hizli = r.deger * (1 - indirim / 100);
+
+  const ay = BEKLE_AY[t];
+  const trend = Math.min(Math.max(r.district.trend, 0), 60) / 100;
+  const bekle = r.deger * Math.pow(1 + trend, ay / 12) * 1.03; // +%3 doğru alıcıyı bekleme primi
+  const ilan = r.deger * 1.07;
+
+  return [
+    {
+      tip: 'hizli',
+      baslik: 'Hızlı satış',
+      fiyat: hizli,
+      oran: hizli / r.deger,
+      sure: HIZLI_SURE[t],
+      aciklama: `Bu fiyata kısa sürede alıcı bulursunuz (piyasanın ~%${indirim} altı).`,
+    },
+    {
+      tip: 'piyasa',
+      baslik: 'Piyasa fiyatı',
+      fiyat: r.deger,
+      oran: 1,
+      sure: PIYASA_SURE[t],
+      aciklama: `Normal pazarlıkla gideceği fiyat. İlana ~${tlKisa(ilan)} ile çıkılabilir.`,
+    },
+    {
+      tip: 'bekle',
+      baslik: `${ay} ay bekleyerek`,
+      fiyat: bekle,
+      oran: bekle / r.deger,
+      sure: `~${ay} ay`,
+      aciklama: `Bölgedeki yıllık %${Math.round(trend * 100)} artış sürerse ve acele etmezseniz.`,
+    },
+  ];
+}
+

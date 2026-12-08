@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import '../data/market.dart';
+import '../util/format.dart';
 
 enum PropertyType { daire, mustakil, arsa, tarla }
 
@@ -471,4 +472,63 @@ ValuationResult? valuate(ValuationInput input, MarketData market) {
     projeksiyon: projeksiyon,
     yatirimSkoru: skor,
   );
+}
+
+// ---------- Satış senaryoları ----------
+
+enum SenaryoTip { hizli, piyasa, bekle }
+
+class SatisSenaryosu {
+  final SenaryoTip tip;
+  final String baslik;
+  final double fiyat;
+
+  /// Değer tahminine göre fark (çarpan, 1 = aynı)
+  final double oran;
+  final String sure;
+  final String aciklama;
+  const SatisSenaryosu(this.tip, this.baslik, this.fiyat, this.oran, this.sure, this.aciklama);
+}
+
+const _hizliIndirim = {PropertyType.daire: 8, PropertyType.mustakil: 10, PropertyType.arsa: 12, PropertyType.tarla: 15};
+const _hizliSure = {
+  PropertyType.daire: '2–4 hafta',
+  PropertyType.mustakil: '1–2 ay',
+  PropertyType.arsa: '1–2 ay',
+  PropertyType.tarla: '1–3 ay',
+};
+const _piyasaSure = {
+  PropertyType.daire: '1–3 ay',
+  PropertyType.mustakil: '2–4 ay',
+  PropertyType.arsa: '3–6 ay',
+  PropertyType.tarla: '4–8 ay',
+};
+const _bekleAy = {PropertyType.daire: 6, PropertyType.mustakil: 6, PropertyType.arsa: 9, PropertyType.tarla: 12};
+
+/// Aynı gayrimenkul için üç satış senaryosu (Expo: satisSenaryolari ile aynı):
+///  1. Hızlı satış: alıcıyı çabuk bulmak için piyasanın altında fiyat (likiditeye göre indirim)
+///  2. Piyasa fiyatı: normal pazarlıkla ulaşılan değer + önerilen ilan fiyatı
+///  3. Bekleyerek satış: birkaç ay bölge artışı sürerse ve doğru alıcı beklenirse
+List<SatisSenaryosu> satisSenaryolari(ValuationResult r) {
+  final t = r.input.type;
+  // Küçük/sakin piyasalarda ve hisseli tapuda alıcı bulmak daha zor
+  var indirim = _hizliIndirim[t]!;
+  if (r.district.konut < 15000) indirim += 2;
+  if (r.input.hisseli) indirim += 3;
+  if (r.guven < 70) indirim += 2;
+  final hizli = r.deger * (1 - indirim / 100);
+
+  final ay = _bekleAy[t]!;
+  final trend = r.district.trend.clamp(0, 60) / 100;
+  final bekle = r.deger * math.pow(1 + trend, ay / 12) * 1.03; // +%3 doğru alıcıyı bekleme primi
+  final ilan = r.deger * 1.07;
+
+  return [
+    SatisSenaryosu(SenaryoTip.hizli, 'Hızlı satış', hizli, hizli / r.deger, _hizliSure[t]!,
+        'Bu fiyata kısa sürede alıcı bulursunuz (piyasanın ~%$indirim altı).'),
+    SatisSenaryosu(SenaryoTip.piyasa, 'Piyasa fiyatı', r.deger, 1, _piyasaSure[t]!,
+        'Normal pazarlıkla gideceği fiyat. İlana ~${tlKisa(ilan)} ile çıkılabilir.'),
+    SatisSenaryosu(SenaryoTip.bekle, '$ay ay bekleyerek', bekle, bekle / r.deger, '~$ay ay',
+        'Bölgedeki yıllık %${(trend * 100).round()} artış sürerse ve acele etmezseniz.'),
+  ];
 }

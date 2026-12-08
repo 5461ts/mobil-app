@@ -64,6 +64,8 @@ class ResultScreen extends StatelessWidget {
             ),
           ),
 
+          _Senaryolar(satisSenaryolari(r)),
+
           AppCard(
             child: Column(children: [
               StatRow([
@@ -200,6 +202,8 @@ class ResultScreen extends StatelessWidget {
       'Aralık: ${tl(r.altSinir)} – ${tl(r.ustSinir)}',
       'Birim fiyat: ${tl(r.birimFiyat)}/m²',
       'Güven: %${r.guven}',
+      '',
+      for (final sc in satisSenaryolari(r)) '${sc.baslik} (${sc.sure}): ${tl(sc.fiyat)}',
     ].join('\n');
   }
 }
@@ -226,6 +230,80 @@ class _FactorRow extends StatelessWidget {
               style: TextStyle(
                   fontSize: 13, fontWeight: FontWeight.w700, color: up ? AppColors.success : AppColors.danger)),
         ),
+      ]),
+    );
+  }
+}
+
+const _senaryoRenk = {
+  SenaryoTip.hizli: AppColors.accent,
+  SenaryoTip.piyasa: AppColors.primary,
+  SenaryoTip.bekle: Color(0xFF2563EB),
+};
+const _senaryoIkon = {
+  SenaryoTip.hizli: Icons.bolt,
+  SenaryoTip.piyasa: Icons.handshake_outlined,
+  SenaryoTip.bekle: Icons.hourglass_bottom,
+};
+
+class _Senaryolar extends StatelessWidget {
+  final List<SatisSenaryosu> list;
+  const _Senaryolar(this.list);
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SectionTitle('Ne kadara satarsınız?'),
+          for (final sc in list) _SenaryoSatir(sc),
+          const Text('Süreler ve fiyatlar bölge verisine dayalı tahmindir.', style: smallText),
+        ]),
+      );
+}
+
+class _SenaryoSatir extends StatelessWidget {
+  final SatisSenaryosu sc;
+  const _SenaryoSatir(this.sc);
+
+  @override
+  Widget build(BuildContext context) {
+    final renk = _senaryoRenk[sc.tip]!;
+    final fark = sc.tip == SenaryoTip.piyasa ? 'tahmini değer' : yuzde(sc.oran);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: renk.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(14),
+        border: Border(left: BorderSide(color: renk, width: 4)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(_senaryoIkon[sc.tip], size: 18, color: renk),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(sc.baslik, style: TextStyle(fontWeight: FontWeight.w700, color: renk, fontSize: 14)),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+            child: Text(sc.sure, style: const TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(tl(sc.fiyat),
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.text)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(fark, style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w600)),
+        ]),
+        const SizedBox(height: 4),
+        Text(sc.aciklama, style: smallText),
       ]),
     );
   }
