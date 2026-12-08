@@ -17,7 +17,8 @@ Future<void> main() async {
   final market = MarketStore(await MarketData.loadBundled());
   final state = AppState(market);
   runApp(DegerimApp(state: state));
-  state.loadSaved();
+  await state.loadSaved();
+  state.hesabiBaslat();
   refreshMarketData(market);
 }
 

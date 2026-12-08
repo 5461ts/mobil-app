@@ -28,7 +28,11 @@ jobs:
       - run: flutter pub get
 
       - name: iOS derle (imzasız)
-        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+        # Hesap / bulut: Settings → Secrets and variables → Actions → Variables (boşsa özellik kapalı derlenir)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }} --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
 
       - name: IPA paketle
         run: |

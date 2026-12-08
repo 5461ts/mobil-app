@@ -1,13 +1,24 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent;
 
 import 'data/market.dart';
 import 'engine/valuation.dart';
+import 'services/bulut.dart';
 import 'services/storage.dart';
 
-/// Uygulama durumu: piyasa verisi + kayıtlı analizler.
+/// Uygulama durumu: piyasa verisi + kayıtlı analizler (+ giriş yapıldıysa buluttaki kopyaları).
 class AppState extends ChangeNotifier {
   final MarketStore market;
   List<ValuationResult> saved = [];
+
+  /// Çevrimdışıyken silinip buluttan henüz silinemeyenler
+  Set<String> _silinenler = {};
+  bool senkronizeEdiliyor = false;
+  String? senkronHatasi;
+  StreamSubscription<Object?>? _authSub;
 
   AppState(this.market) {
     market.addListener(notifyListeners);
@@ -17,6 +28,51 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadSaved() async {
     saved = await SavedStore.load();
+    _silinenler = await SilinenlerDeposu.oku();
+    notifyListeners();
+  }
+
+  /// Hesap sistemini başlatır; giriş/çıkışları dinler.
+  Future<void> hesabiBaslat() async {
+    if (!Hesap.acik) return;
+    try {
+      await Hesap.baslat();
+    } catch (_) {
+      return; // sunucuya ulaşılamazsa uygulama cihazda çalışmaya devam eder
+    }
+    _authSub = Hesap.degisiklikler.listen((s) async {
+      switch (s.event) {
+        case AuthChangeEvent.initialSession:
+        case AuthChangeEvent.signedIn:
+          if (Hesap.girisYapildi) await senkronizeEt();
+        case AuthChangeEvent.signedOut:
+          // Raporlar hesapta durur; cihazda başka hesaba karışmasın diye temizlenir
+          saved = [];
+          _silinenler = {};
+          await SavedStore.save(saved);
+          await SilinenlerDeposu.yaz(_silinenler);
+        default:
+          break;
+      }
+      notifyListeners();
+    });
+  }
+
+  Future<void> senkronizeEt() async {
+    final depo = Hesap.depo;
+    if (depo == null || senkronizeEdiliyor) return;
+    senkronizeEdiliyor = true;
+    senkronHatasi = null;
+    notifyListeners();
+    try {
+      saved = await senkronize(yerel: saved, silinenler: _silinenler, depo: depo);
+      _silinenler = {};
+      await SavedStore.save(saved);
+      await SilinenlerDeposu.yaz(_silinenler);
+    } catch (_) {
+      senkronHatasi = 'Raporlar şu an buluta eşitlenemedi; internet gelince tekrar denenecek.';
+    }
+    senkronizeEdiliyor = false;
     notifyListeners();
   }
 
@@ -27,16 +83,26 @@ class AppState extends ChangeNotifier {
     saved = [r, ...saved];
     SavedStore.save(saved);
     notifyListeners();
+    // Başarısız olursa bir sonraki senkronizasyonda yüklenir
+    Hesap.depo?.kaydet(r).catchError((_) {});
   }
 
   void remove(ValuationResult r) {
     saved = saved.where((s) => s.id != r.id).toList();
     SavedStore.save(saved);
     notifyListeners();
+    final depo = Hesap.depo;
+    if (depo != null) {
+      depo.sil(r.id).catchError((_) {
+        _silinenler.add(r.id);
+        SilinenlerDeposu.yaz(_silinenler);
+      });
+    }
   }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     market.removeListener(notifyListeners);
     super.dispose();
   }

@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../data/market.dart';
 import '../engine/valuation.dart';
+import '../services/bulut.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
+import 'account_screen.dart';
 
 class SavedScreen extends StatelessWidget {
   final ValueChanged<ValuationResult> onOpen;
@@ -13,8 +16,10 @@ class SavedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = AppScope.of(context).saved;
+    final app = AppScope.of(context);
+    final items = app.saved;
     final toplam = items.fold<double>(0, (s, r) => s + r.deger);
+    final guncel = {for (final r in items) r.id: guncelDeger(r, app.data)};
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -24,6 +29,7 @@ class SavedScreen extends StatelessWidget {
               ? 'Kaydettiğiniz analizler burada listelenir.'
               : '${items.length} kayıtlı analiz · toplam ${tlKisa(toplam)}',
         ),
+        if (Hesap.acik) _HesapKarti(app),
         if (items.isEmpty)
           AppCard(
             padding: const EdgeInsets.all(24),
@@ -65,6 +71,18 @@ class SavedScreen extends StatelessWidget {
                             '${sayi(r.input.alan)} m² · ${sayi(r.birimFiyat)} ₺/m² · ${tarih(r.createdAt)}',
                             style: smallText,
                           ),
+                          if (guncel[r.id] case final g? when (g / r.deger - 1).abs() >= 0.005)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Text(
+                                'Bugün: ${tlKisa(g)} (${yuzde(g / r.deger)} güncel piyasa verisiyle)',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: g >= r.deger ? AppColors.success : AppColors.danger,
+                                ),
+                              ),
+                            ),
                         ]),
                       ),
                       const SizedBox(width: 8),
@@ -80,6 +98,49 @@ class SavedScreen extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Kaydedilen raporun bugünkü piyasa verisiyle yeniden hesaplanmış değeri.
+double? guncelDeger(ValuationResult r, MarketData m) => valuate(r.input, m)?.deger;
+
+class _HesapKarti extends StatelessWidget {
+  final AppState app;
+  const _HesapKarti(this.app);
+
+  @override
+  Widget build(BuildContext context) {
+    final giris = Hesap.girisYapildi;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: giris ? AppColors.card : AppColors.navy,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccountScreen())),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              Icon(giris ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined,
+                  color: giris ? AppColors.success : Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  giris
+                      ? (app.senkronizeEdiliyor
+                          ? 'Eşitleniyor…'
+                          : app.senkronHatasi ?? 'Raporlarınız ${Hesap.eposta} hesabında yedekli')
+                      : 'Raporlarınızı kaybetmeyin: giriş yapın, telefon değişse de hesabınızda dursun.',
+                  style: TextStyle(fontSize: 13, color: giris ? AppColors.text : Colors.white, fontWeight: FontWeight.w600),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: giris ? AppColors.muted : Colors.white),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

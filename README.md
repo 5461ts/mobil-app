@@ -145,6 +145,33 @@ yayımlanacaksa TKGM'den yazılı izin (kurumsal web servis protokolü) alınmal
 otomatik sorgu aynı alanları dolduracak şekilde eklenebilir. İmar durumu tapuda yer almaz; belediyelerin e-İmar
 sayfalarından bakılır.
 
+## Hesap ve bulut yedekleme (Supabase)
+Giriş yapan kullanıcının kaydettiği raporlar Supabase'e yedeklenir; başka telefonda aynı hesapla
+girildiğinde görünür. Supabase ayarı yoksa uygulama eskisi gibi yalnızca cihazda çalışır.
+
+**Kurulum (bir kez, ~10 dk, ücretsiz plan yeterli):**
+1. [supabase.com](https://supabase.com) → hesap aç → **New project** (bölge: Frankfurt / Avrupa).
+2. **SQL Editor** → `supabase/schema.sql` dosyasının tamamını yapıştır → **Run**.
+3. **Authentication → Emails → Reset Password** şablonuna `{{ .Token }}` ekle (uygulama şifre sıfırlamada
+   bağlantı değil 6 haneli kod kullanır). İsterseniz **Confirm signup** de açık kalabilir.
+4. **Project Settings → API Keys**: Project URL ve **publishable** anahtarı al
+   (`sb_publishable_…`). **secret / service_role anahtarını asla uygulamaya koymayın.**
+5. GitHub → depo → **Settings → Secrets and variables → Actions → Variables** →
+   `SUPABASE_URL` ve `SUPABASE_KEY` ekle. Sonra Actions'tan APK / IPA derlemesini yeniden çalıştır.
+
+Yerelde: `flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`
+
+**Güvenlik:** `raporlar` tablosunda satır düzeyi güvenlik (RLS) açıktır; herkes yalnızca kendi raporunu
+okur/yazar/siler, giriş yapmamış kullanıcı tabloya erişemez. Uygulama içinden **Hesabımı sil** hesabı ve
+tüm raporları kalıcı olarak siler (App Store ve KVKK gereği).
+
+**Senkronizasyon:** Giriş yapıldığında cihazdaki raporlar yüklenir, buluttakiler indirilir; çevrimdışıyken
+silinenler internet gelince buluttan da silinir. Çıkış yapılınca cihazdaki kopyalar temizlenir
+(raporlar hesapta kalır). Kod: `flutter_app/lib/services/bulut.dart`.
+
+**Fiyat güncellemeleri** sunucu gerektirmez: GitHub'daki `market.json` dosyasından indirilir.
+Portföyde her rapor bugünkü verilerle yeniden hesaplanır ve değer değiştiyse "Bugün: … (+%x)" yazar.
+
 ### Sonraki adımlar
 - TCMB Yeni Kiracı Kira Endeksi ile kira getirisinin güncellenmesi
 - Harita (`react-native-maps`) ile ilçe ısı haritası

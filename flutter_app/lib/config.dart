@@ -9,6 +9,15 @@ import 'engine/valuation.dart';
 /// bir sonraki açılışta yeni fiyatları yeniden kurulum gerekmeden indirir.
 const marketDataUrl = 'https://raw.githubusercontent.com/5461ts/mobil-app/claude/zen-hopper-60uzn4/flutter_app/assets/market.json';
 
+/// Supabase projesi (hesap ve bulutta rapor saklama). Boşsa bu özellikler gizlenir.
+/// Koda yazılmaz; derlemede verilir:
+///   flutter build apk --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_KEY=sb_publishable_...
+/// GitHub derlemeleri bunları depo ayarlarındaki Variables'tan (SUPABASE_URL, SUPABASE_KEY) alır.
+/// Bu anahtar "publishable" (herkese açık) anahtardır; güvenliği veritabanındaki satır kuralları sağlar
+/// (supabase/schema.sql). "secret"/"service_role" anahtarı ASLA uygulamaya konmaz.
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const supabaseKey = String.fromEnvironment('SUPABASE_KEY');
+
 /// Uygulamada gösterilen gayrimenkul tipleri.
 /// Daire ve Müstakil / Villa şimdilik gizli. Geri açmak için:
 ///   const aktifTipler = PropertyType.values;
