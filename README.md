@@ -133,8 +133,19 @@ GitHub → Settings → Secrets → Actions altına `EVDS_API_KEY` ekleyin; değ
 (ör. GitHub raw linki) ayarlayın. Uygulama açılışta yeni veriyi indirir, doğrular ve önbelleğe alır;
 ağ yoksa paket içindeki veriyle çalışır.
 
+### TKGM parsel dosyasından doldurma (Flutter)
+Değerle ekranındaki **"TKGM parsel dosyasından doldur"** düğmesi, kullanıcının TKGM Parsel Sorgu
+(site veya mobil uygulama) → parsel → **İndir** ile kendi indirdiği **GeoJSON veya KML** dosyasını okur:
+il, ilçe, mahalle, ada, parsel, yüzölçümü (yoksa sınırdan hesaplanır), nitelik (→ Arsa/Tarla ve arazi tipi) ve konum.
+Kod: `flutter_app/lib/services/tkgm_dosya.dart`.
+
+Uygulama TKGM servislerine **bağlanmaz**. TKGM Parsel Sorgu kullanım koşulları m.3 web servislerine izinsiz
+doğrudan/dolaylı erişimi, m.4 sorgu sonuçlarının ticari amaçla kullanılmasını yasaklar. Uygulama ücretli/ticari
+yayımlanacaksa TKGM'den yazılı izin (kurumsal web servis protokolü) alınmalıdır; izin gelince ada/parsel'den
+otomatik sorgu aynı alanları dolduracak şekilde eklenebilir. İmar durumu tapuda yer almaz; belediyelerin e-İmar
+sayfalarından bakılır.
+
 ### Sonraki adımlar
-- TKGM Parsel Sorgu ile ada/parsel → konum ve yüzölçümü
 - TCMB Yeni Kiracı Kira Endeksi ile kira getirisinin güncellenmesi
 - Harita (`react-native-maps`) ile ilçe ısı haritası
 

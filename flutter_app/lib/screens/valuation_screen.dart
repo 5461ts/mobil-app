@@ -1,8 +1,13 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../config.dart';
+import '../data/market.dart';
 import '../engine/valuation.dart';
+import '../services/tkgm_dosya.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
@@ -23,7 +28,100 @@ class _ValuationScreenState extends State<ValuationScreen> {
       ValuationInput.defaults(aktifTipler.contains(widget.initialType) ? widget.initialType : aktifTipler.first);
   int _formKey = 0; // tip değişince sayı alanlarını sıfırlamak için
 
+  ParselBilgisi? _tkgm; // son içe aktarılan TKGM dosyası
+  String? _tkgmUyari;
+
   void _set(VoidCallback fn) => setState(fn);
+
+  /// Kullanıcının TKGM Parsel Sorgu'dan indirdiği GeoJSON / KML dosyasını okur ve formu doldurur.
+  Future<void> _tkgmDosyasiYukle(MarketData m) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final dosya = await FilePicker.pickFile(dialogTitle: 'TKGM parsel dosyası (GeoJSON / KML)');
+      if (dosya == null) return;
+      final bytes = await dosya.readAsBytes();
+      final p = tkgmDosyasiniOku(utf8.decode(bytes, allowMalformed: true));
+      final uyarilar = <String>[];
+
+      final il = _eslestir(p.il, [for (final x in m.provinces) x.name]);
+      final ilce = il == null ? null : _eslestir(p.ilce, [for (final d in m.province(il)!.districts) d.name]);
+      if (p.il != null && il == null) uyarilar.add('"${p.il}" ili listede bulunamadı');
+      if (p.ilce != null && il != null && ilce == null) uyarilar.add('"${p.ilce}" ilçesi bulunamadı, elle seçin');
+
+      final onerilen = switch (p.tipOnerisi) { 'arsa' => PropertyType.arsa, 'tarla' => PropertyType.tarla, _ => null };
+      setState(() {
+        if (onerilen != null && onerilen != f.type && aktifTipler.contains(onerilen)) {
+          f = ValuationInput.defaults(onerilen, il: f.il, ilce: f.ilce);
+        }
+        if (il != null) {
+          f.il = il;
+          f.ilce = ilce ?? '';
+        }
+        if (p.mahalle != null) f.mahalle = p.mahalle;
+        if (p.ada != null) f.ada = p.ada;
+        if (p.parsel != null) f.parsel = p.parsel;
+        if (p.alan != null && p.alan! > 0) f.alan = p.alan!;
+        final arazi = p.araziTipiOnerisi;
+        if (f.type == PropertyType.tarla && arazi != null) f.araziTipi = arazi;
+        if (f.type == PropertyType.arsa) {
+          uyarilar.add('İmar durumu tapuda yazmaz: belediyenin e-İmar sayfasından bakıp aşağıda seçin');
+        }
+        _tkgm = p;
+        _tkgmUyari = uyarilar.isEmpty ? null : uyarilar.join('\n');
+        _formKey++;
+      });
+      messenger.showSnackBar(const SnackBar(content: Text('Parsel bilgileri dosyadan alındı'), duration: Duration(seconds: 2)));
+    } on TkgmDosyaHatasi catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.mesaj)));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('Dosya okunamadı. TKGM Parsel Sorgu → İndir → GeoJSON ya da KML seçin.')));
+    }
+  }
+
+  /// "ÇUMRA" ile "Çumra"yı, "Merkez" ekli adları vb. eşleştirir.
+  static String? _eslestir(String? ad, List<String> secenekler) {
+    if (ad == null) return null;
+    String k(String s) => s.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase().replaceAll(RegExp(r'\s+|merkez'), '');
+    final hedef = k(ad);
+    for (final s in secenekler) {
+      if (k(s) == hedef) return s;
+    }
+    return null;
+  }
+
+  Widget _tkgmKarti(MarketData m) {
+    final p = _tkgm;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: AppColors.navy.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AppButton('TKGM parsel dosyasından doldur', kind: ButtonKind.outline, onPressed: () => _tkgmDosyasiYukle(m)),
+        const SizedBox(height: 8),
+        if (p == null)
+          const Text(
+            'TKGM Parsel Sorgu uygulamasında veya sitesinde parselinizi bulun → "İndir" → GeoJSON ya da KML. '
+            'İndirdiğiniz dosyayı buradan seçin; il, ilçe, mahalle, ada, parsel ve yüzölçümü otomatik dolar.',
+            style: smallText,
+          )
+        else
+          Text(
+            [
+              'Dosyadan alındı: ${[p.mahalle, p.ilce, p.il].whereType<String>().join(', ')}',
+              if (p.ada != null || p.parsel != null) 'Ada ${p.ada ?? '—'} / Parsel ${p.parsel ?? '—'}',
+              if (p.nitelik != null) 'Nitelik: ${p.nitelik}${p.mevkii != null ? ' · Mevkii: ${p.mevkii}' : ''}',
+              if (p.alan != null) '${p.alanHesaplandi ? 'Sınırdan hesaplanan alan' : 'Tapu alanı'}: ${sayi(p.alan!)} m²',
+              if (p.enlem != null) 'Konum: ${p.enlem!.toStringAsFixed(5)}, ${p.boylam!.toStringAsFixed(5)}',
+            ].join('\n'),
+            style: smallText,
+          ),
+        if (_tkgmUyari != null) ...[
+          const SizedBox(height: 6),
+          Text(_tkgmUyari!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+        ],
+      ]),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +153,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
                   _formKey++;
                 }),
               ),
+              const SizedBox(height: 12),
+              _tkgmKarti(m),
               const FieldLabel('İl'),
               SelectField(
                 title: 'İl seçin',
@@ -233,6 +333,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
           children: [
             _cardTitle('İmar ve parsel'),
             const FieldLabel('İmar durumu'),
+            const Text('Belediyenizin e-İmar sayfasında ada/parsel ile sorgulayabilirsiniz.', style: smallText),
+            const SizedBox(height: 6),
             ChoiceChips(
               options: const [
                 ('konut', 'Konut'),
