@@ -96,14 +96,14 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
         {selected ? (
           <View style={{ marginTop: 12, gap: 10 }}>
             <View style={styles.stats}>
-              <Stat label="Konut" value={`${sayi(selected.konut)} ₺`} sub="₺/m²" />
-              <Stat label="Arsa" value={`${sayi(selected.arsa)} ₺`} sub="₺/m²" />
-              <Stat label="Tarla" value={`${sayi(selected.tarla)} ₺`} sub="₺/m²" />
+              <Stat compact label="Konut" value={`${sayi(selected.konut)} ₺`} sub="₺/m²" />
+              <Stat compact label="Arsa" value={`${sayi(selected.arsa)} ₺`} sub="₺/m²" />
+              <Stat compact label="Tarla" value={`${sayi(selected.tarla)} ₺`} sub="₺/m²" />
             </View>
             <View style={styles.stats}>
-              <Stat label="12 ay değişim" value={`%${sayi(selected.trend, 1)}`} tone="up" sub={selected.trendKaynagi === 'kfe' ? 'TCMB KFE' : 'tahmini'} />
-              <Stat label="Kira getirisi" value={`%${sayi(selected.kiraGetirisi, 1)}`} />
-              <Stat label="Amortisman" value={`${sayi(100 / selected.kiraGetirisi, 1)} yıl`} />
+              <Stat compact label="12 ay değişim" value={`%${sayi(selected.trend, 1)}`} tone="up" sub={selected.trendKaynagi === 'kfe' ? 'TCMB KFE' : 'tahmini'} />
+              <Stat compact label="Kira getirisi" value={`%${sayi(selected.kiraGetirisi, 1)}`} />
+              <Stat compact label="Amortisman" value={`${sayi(100 / selected.kiraGetirisi, 1)} yıl`} />
             </View>
             <Text style={styles.small}>
               100 m² ortalama daire ≈ {sayi(selected.konut * 100)} ₺ · aylık kira ≈{' '}

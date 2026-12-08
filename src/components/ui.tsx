@@ -246,11 +246,24 @@ export function SelectField({
   );
 }
 
-export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'up' | 'down' }) {
+export function Stat({
+  label,
+  value,
+  sub,
+  tone,
+  compact,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  tone?: 'up' | 'down';
+  /** Üçlü satırlar için daha küçük yazı */
+  compact?: boolean;
+}) {
   return (
-    <View style={styles.stat}>
+    <View style={[styles.stat, compact && { padding: 10 }]}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={[styles.statValue, compact && styles.statValueCompact]} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
       {sub ? (
@@ -335,5 +348,6 @@ const styles = StyleSheet.create({
   stat: { flex: 1, backgroundColor: '#F8FAFC', borderRadius: radius.md, padding: 12 },
   statLabel: { fontSize: 12, color: colors.muted, marginBottom: 4 },
   statValue: { fontSize: 17, fontWeight: '800', color: colors.text },
+  statValueCompact: { fontSize: 14 },
   statSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
 });

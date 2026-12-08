@@ -132,7 +132,7 @@ export default function ResultScreen({
         </Text>
         <View style={[styles.stats, { marginTop: 12 }]}>
           {r.projeksiyon.map((p) => (
-            <Stat key={p.yil} label={`${p.yil}`} value={tlKisa(p.deger)} />
+            <Stat compact key={p.yil} label={`${p.yil}`} value={tlKisa(p.deger)} />
           ))}
         </View>
       </Card>
