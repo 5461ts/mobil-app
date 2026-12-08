@@ -1,0 +1,33 @@
+name: Piyasa verisini güncelle
+
+# TCMB Konut Fiyat Endeksi aylık yayımlanır; ayın 20'sinde kontrol edilir.
+on:
+  schedule:
+    - cron: '17 6 20 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: EVDS'den KFE çek ve market.json üret
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+        run: node scripts/update-market-data.mjs
+      - name: Değiştiyse commit et
+        run: |
+          if git diff --quiet -- src/data/market.json; then
+            echo "Değişiklik yok"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/market.json
+          git commit -m "Piyasa verisi güncellendi ($(date +%Y-%m-%d))"
+          git push

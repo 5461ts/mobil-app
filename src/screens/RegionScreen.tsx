@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BarList, ColumnChart } from '../components/charts';
 import { Card, Chips, SectionTitle, SelectField, Stat } from '../components/ui';
-import { District, PROVINCES, provinceAverage } from '../data/locations';
+import { District, getProvinces, priceHistory, provinceAverage, regionKfe } from '../data/locations';
 import { sayi } from '../lib/format';
 import { colors, typeColors } from '../theme';
 
@@ -13,32 +13,28 @@ const METRIC_COLOR: Record<Metric, string> = { konut: typeColors.daire, arsa: ty
 export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeIl: (il: string) => void }) {
   const [metric, setMetric] = useState<Metric>('konut');
   const [ilce, setIlce] = useState<string | undefined>();
-  const province = PROVINCES.find((p) => p.name === il) ?? PROVINCES[0];
+  const province = getProvinces().find((p) => p.name === il) ?? getProvinces()[0];
   const selected: District | undefined = province.districts.find((d) => d.name === ilce);
 
   const sorted = useMemo(
-    () => [...province.districts].sort((a, b) => b[metric] - a[metric]).map((d) => ({ label: d.name, value: d[metric], sub: `%${d.trend}` })),
+    () => [...province.districts].sort((a, b) => b[metric] - a[metric]).map((d) => ({ label: d.name, value: d[metric], sub: `%${sayi(d.trend, 1)}` })),
     [province, metric],
   );
 
   const ranking = useMemo(
     () =>
-      PROVINCES.map((p) => ({ label: p.name, value: provinceAverage(p, metric) }))
+      getProvinces().map((p) => ({ label: p.name, value: provinceAverage(p, metric) }))
         .sort((a, b) => b.value - a.value)
         .slice(0, 8),
     [metric],
   );
 
-  // İl ortalaması için basit 6 yıllık endeks
+  // İl ortalaması için 6 yıllık seri: TCMB KFE bölge endeksi varsa ona, yoksa trende dayanır
   const trend = provinceAverage(province, 'trend');
-  const now = new Date().getFullYear();
-  const geriCarpan = [1, 1.45, 1.9, 1.3, 0.9];
-  let v = provinceAverage(province, metric);
-  const history = [{ label: `'${String(now).slice(2)}`, value: v }];
-  geriCarpan.forEach((c, k) => {
-    v = v / (1 + (trend * c) / 100);
-    history.unshift({ label: `'${String(now - k - 1).slice(2)}`, value: v });
-  });
+  const bolge = province.districts[0]?.bolge;
+  const kfe = regionKfe(bolge);
+  const hist = priceHistory(provinceAverage(province, metric), bolge, trend);
+  const history = hist.data.map((h) => ({ label: `'${String(h.yil).slice(2)}`, value: h.deger }));
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -49,7 +45,7 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
         <SelectField
           label="İl seçin"
           value={province.name}
-          options={PROVINCES.map((p) => p.name)}
+          options={getProvinces().map((p) => p.name)}
           onChange={(v) => {
             onChangeIl(v);
             setIlce(undefined);
@@ -63,7 +59,12 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
         />
         <View style={[styles.stats, { marginTop: 14 }]}>
           <Stat label={`${METRIC_LABEL[metric]} ort.`} value={`${sayi(provinceAverage(province, metric))} ₺/m²`} />
-          <Stat label="Yıllık değişim" value={`%${sayi(trend, 1)}`} tone="up" sub="ilçe ortalaması" />
+          <Stat
+            label="Yıllık değişim"
+            value={`%${sayi(kfe?.annualChange ?? trend, 1)}`}
+            tone="up"
+            sub={kfe ? `TCMB KFE · ${bolge} · ${kfe.lastPeriod}` : 'tahmini, ilçe ortalaması'}
+          />
         </View>
       </Card>
 
@@ -74,7 +75,11 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
           format={(n) => (n >= 1000 ? `${Math.round(n / 1000)}B` : String(Math.round(n)))}
           color={METRIC_COLOR[metric]}
         />
-        <Text style={styles.small}>₺/m², bölge trendinden türetilmiş yaklaşık endeks.</Text>
+        <Text style={styles.small}>
+          {hist.kaynak === 'kfe'
+            ? `₺/m². Geçmiş yıllar TCMB Konut Fiyat Endeksi (${bolge}) ile hesaplandı; her yılın son ayı.`
+            : '₺/m², bölge trendinden türetilmiş yaklaşık endeks (TCMB verisi henüz yüklenmedi).'}
+        </Text>
       </Card>
 
       <Card>
@@ -96,13 +101,17 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
               <Stat label="Tarla" value={`${sayi(selected.tarla)} ₺`} sub="₺/m²" />
             </View>
             <View style={styles.stats}>
-              <Stat label="12 ay değişim" value={`%${selected.trend}`} tone="up" />
+              <Stat label="12 ay değişim" value={`%${sayi(selected.trend, 1)}`} tone="up" sub={selected.trendKaynagi === 'kfe' ? 'TCMB KFE' : 'tahmini'} />
               <Stat label="Kira getirisi" value={`%${sayi(selected.kiraGetirisi, 1)}`} />
               <Stat label="Amortisman" value={`${sayi(100 / selected.kiraGetirisi, 1)} yıl`} />
             </View>
             <Text style={styles.small}>
               100 m² ortalama daire ≈ {sayi(selected.konut * 100)} ₺ · aylık kira ≈{' '}
               {sayi((selected.konut * 100 * selected.kiraGetirisi) / 100 / 12)} ₺
+            </Text>
+            <Text style={styles.small}>
+              Fiyat kaynağı: {selected.kaynak === 'ornek-tahmin' ? 'örnek tahmin (doğrulanmamış)' : selected.kaynak}
+              {selected.veriTarihi ? ` · ${selected.veriTarihi}` : ''}
             </Text>
           </View>
         ) : null}

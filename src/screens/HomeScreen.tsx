@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BarList } from '../components/charts';
 import { Card, SectionTitle } from '../components/ui';
-import { allDistricts, nationalAverage, PROVINCES } from '../data/locations';
+import { allDistricts, dataSourceSummary, getProvinces, nationalAverage, provinceAverage } from '../data/locations';
 import { PROPERTY_LABELS, PropertyType, ValuationResult } from '../engine/valuation';
 import { sayi, tlKisa } from '../lib/format';
 import { colors, typeColors } from '../theme';
@@ -26,12 +26,13 @@ export default function HomeScreen({
   recent: ValuationResult[];
   onOpenResult: (r: ValuationResult) => void;
 }) {
+  // KFE bölge bazlı olduğundan il ortalaması üzerinden sıralanır
   const risers = useMemo(
     () =>
-      [...allDistricts()]
-        .sort((a, b) => b.trend - a.trend)
-        .slice(0, 5)
-        .map((x) => ({ label: x.name, sub: x.il, value: x.trend })),
+      getProvinces()
+        .map((p) => ({ label: p.name, value: provinceAverage(p, 'trend'), sub: `${p.districts.length} ilçe` }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5),
     [],
   );
 
@@ -41,7 +42,7 @@ export default function HomeScreen({
         <Text style={styles.brand}>Değerim</Text>
         <Text style={styles.heroTitle}>Ev, arsa ve tarlanızın değerini saniyeler içinde öğrenin</Text>
         <Text style={styles.heroSub}>
-          {PROVINCES.length} il, {allDistricts().length} ilçe için bölge fiyatları, trendler ve yatırım analizi.
+          {getProvinces().length} il, {allDistricts().length} ilçe için bölge fiyatları, trendler ve yatırım analizi.
         </Text>
       </View>
 
@@ -70,15 +71,17 @@ export default function HomeScreen({
         <Text style={styles.small}>₺/m² · Yıllık ortalama artış %{sayi(nationalAverage('trend'), 1)}</Text>
       </Card>
 
+      <DataSourceCard />
+
       <Card>
-        <SectionTitle>En çok değer kazanan ilçeler</SectionTitle>
-        <BarList data={risers} format={(n) => `%${n}`} color={colors.success} />
+        <SectionTitle>En çok değer kazanan iller</SectionTitle>
+        <BarList data={risers} format={(n) => `%${sayi(n, 1)}`} color={colors.success} />
       </Card>
 
       <Card>
         <SectionTitle>Bölge raporları</SectionTitle>
         <View style={styles.provinceWrap}>
-          {PROVINCES.map((p) => (
+          {getProvinces().map((p) => (
             <Pressable key={p.name} onPress={() => onOpenRegion(p.name)} style={styles.provinceChip}>
               <Text style={styles.provinceText}>{p.name}</Text>
             </Pressable>
@@ -103,6 +106,24 @@ export default function HomeScreen({
         </Card>
       ) : null}
     </ScrollView>
+  );
+}
+
+function DataSourceCard() {
+  const src = dataSourceSummary();
+  return (
+    <Card>
+      <SectionTitle>Veri kaynakları</SectionTitle>
+      <View style={styles.srcRow}>
+        <View style={[styles.srcDot, { backgroundColor: src.kfe ? colors.success : colors.accent }]} />
+        <Text style={styles.srcText}>{src.kfe ?? 'TCMB Konut Fiyat Endeksi henüz yüklenmedi (trendler tahmini)'}</Text>
+      </View>
+      <View style={styles.srcRow}>
+        <View style={[styles.srcDot, { backgroundColor: src.fiyat.startsWith('Örnek') ? colors.accent : colors.success }]} />
+        <Text style={styles.srcText}>m² fiyatları: {src.fiyat}</Text>
+      </View>
+      <Text style={styles.small}>Veri güncelleme tarihi: {src.tarih}</Text>
+    </Card>
   );
 }
 
@@ -138,6 +159,9 @@ const styles = StyleSheet.create({
   tileIcon: { fontSize: 28 },
   tileTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 8 },
   tileDesc: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  srcRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
+  srcDot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
+  srcText: { fontSize: 13, color: colors.text, flex: 1 },
   avgRow: { flexDirection: 'row', gap: 10 },
   avg: { flex: 1, borderLeftWidth: 4, paddingLeft: 10, paddingVertical: 4 },
   avgValue: { fontSize: 18, fontWeight: '800', color: colors.text },

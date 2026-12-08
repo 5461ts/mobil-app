@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chips, Label, NumberField, SelectField, TextField, ToggleRow } from '../components/ui';
-import { PROVINCES } from '../data/locations';
+import { getProvinces } from '../data/locations';
 import { PROPERTY_LABELS, PropertyType, valuate, ValuationInput, ValuationResult } from '../engine/valuation';
 import { donum } from '../lib/format';
 import { colors, typeColors } from '../theme';
@@ -32,7 +32,7 @@ export default function ValuationScreen({
   const [form, setForm] = useState<ValuationInput>(() => defaults(initialType));
   const set = <K extends keyof ValuationInput>(k: K, v: ValuationInput[K]) => setForm((f) => ({ ...f, [k]: v }));
 
-  const province = useMemo(() => PROVINCES.find((p) => p.name === form.il), [form.il]);
+  const province = useMemo(() => getProvinces().find((p) => p.name === form.il), [form.il]);
   const isKonut = form.type === 'daire' || form.type === 'mustakil';
   const isArazi = form.type === 'arsa' || form.type === 'tarla';
   const canSubmit = !!form.il && !!form.ilce && !!form.alan && form.alan > 0;
@@ -67,7 +67,7 @@ export default function ValuationScreen({
           <SelectField
             label="İl seçin"
             value={form.il}
-            options={PROVINCES.map((p) => p.name)}
+            options={getProvinces().map((p) => p.name)}
             onChange={(v) => setForm((f) => ({ ...f, il: v, ilce: '' }))}
             placeholder="İl seçin"
           />

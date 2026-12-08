@@ -16,7 +16,7 @@ iOS ve Android'de çalışır (web önizlemesi de mevcut).
 - **Bölge analizi** — il/ilçe bazında konut, arsa, tarla m² fiyatları, yıllık değişim,
   kira getirisi, fiyat endeksi grafiği ve iller arası sıralama
 - **Portföy** — analizleri cihazda kaydetme (AsyncStorage), toplam portföy değeri
-- 15 il / 82 ilçe örnek veri seti
+- TCMB Konut Fiyat Endeksi entegrasyonu ve CSV ile güncellenebilir ilçe fiyatları (bkz. *Gerçek veri*)
 
 ## Çalıştırma
 
@@ -32,7 +32,10 @@ Mağaza derlemesi için: `npx eas-cli@latest build -p android` / `-p ios`.
 
 ```
 App.tsx                      Sekme navigasyonu, kayıt yönetimi
-src/data/locations.ts        İl / ilçe fiyat veri seti
+src/data/locations.ts        Veri katmanı (market.json okuma, uzaktan güncelleme)
+src/data/market.json         Üretilmiş piyasa verisi
+data/fiyatlar.csv            İlçe m² fiyatları (düzenlenebilir)
+scripts/update-market-data.mjs  EVDS + CSV → market.json
 src/engine/valuation.ts      Değerleme motoru (hedonik çarpan modeli)
 src/screens/                 Ana Sayfa, Değerle, Rapor, Bölgeler, Portföy
 src/components/              Form bileşenleri ve grafikler
@@ -48,16 +51,63 @@ alanlarda birim fiyatın düşmesi için ölçek etkisi uygulanır. Güven skoru
 tamlığına ve sonucun bölge ortalamasından sapmasına göre hesaplanır; değer aralığı
 bu skora göre genişler.
 
-## Gerçek veri entegrasyonu (yapılacaklar)
+## Gerçek veri
 
-`src/data/locations.ts` içindeki rakamlar **gösterim amaçlı yaklaşık değerlerdir**.
-Canlı ürün için önerilen kaynaklar:
+Uygulama verisini `src/data/market.json` dosyasından okur. Bu dosya iki kaynaktan üretilir:
 
-- İlan sitelerinden toplanan güncel satış/kira ilanları (kendi backend'iniz üzerinden)
-- TCMB Konut Fiyat Endeksi (EVDS API) ile il bazlı trend
+| Kaynak | Ne sağlar | Dosya |
+|---|---|---|
+| **TCMB EVDS – Konut Fiyat Endeksi** (`TP.KFE.TR`, `TP.KFE.TR10` … `TP.KFE.TRC3`) | 26 istatistiki bölge için aylık resmi endeks → yıllık değişim, 6 yıllık fiyat geçmişi, fiyatların bugüne taşınması | otomatik çekilir |
+| **İlçe m² fiyatları** (ilan analizi, belediye rayiç bedeli, ekspertiz raporları, tapu satış verisi) | İlçe bazında konut / arsa / tarla TL/m² ve kira getirisi | `data/fiyatlar.csv` |
+
+İl → bölge eşlemesi (81 il): `data/nuts2.json`.
+
+### 1. EVDS API anahtarı alın
+[evds3.tcmb.gov.tr](https://evds3.tcmb.gov.tr) üzerinden ücretsiz üye olun → profil → **API Anahtarı**.
+Anahtar uygulamanın içine **konmaz**; sadece veri güncelleme script'i kullanır.
+
+### 2. Veriyi güncelleyin
+```bash
+EVDS_API_KEY=anahtariniz npm run veri:guncelle   # KFE çek + CSV'yi işle
+npm run veri:offline                              # EVDS olmadan sadece CSV'den üret
+```
+Script:
+- 27 KFE serisini çeker (EVDS'nin 1000 gözlem sınırı için 4'erli gruplar halinde),
+- her bölgenin son 12 aylık değişimini ve yıl sonu endekslerini hesaplar,
+- CSV'deki her fiyatı `veri_tarihi` ayından son KFE ayına kadar bölge endeksi oranında günceller
+  (ör. 2025-10 tarihli 128.000 ₺/m², endeks %44 arttıysa → 184.630 ₺/m²),
+- `src/data/market.json` dosyasını yazar.
+
+EVDS adresi değişirse: `EVDS_BASE_URL=https://... npm run veri:guncelle`.
+
+### 3. Fiyat tablosunu doldurun (`data/fiyatlar.csv`)
+```
+il,ilce,konut_m2,arsa_m2,tarla_m2,kira_getirisi,yillik_degisim,veri_tarihi,kaynak
+Ankara,Çankaya,41000,20500,1435,5.1,33,2026-11,ilan-analizi
+```
+- `il`, `ilce`, `konut_m2` zorunlu; `arsa_m2` / `tarla_m2` boşsa konut fiyatından türetilir.
+- `veri_tarihi` (YYYY-AA): fiyatın ait olduğu ay; KFE ile bugüne taşınır.
+- `yillik_degisim`: sadece KFE yoksa kullanılır.
+- `kaynak`: raporda kullanıcıya gösterilir. Mevcut satırlar `ornek-tahmin` olarak işaretlidir
+  ve uygulama bunları "doğrulanmamış" diye gösterir; gerçek veriyle değiştirin.
+- Yeni il/ilçe eklemek için satır eklemeniz yeterli (81 ilin bölge eşlemesi hazır).
+
+> İlan sitelerinden veri kazımak (scraping) çoğu sitenin kullanım koşullarına aykırıdır.
+> Lisanslı veri sağlayıcıları, kendi topladığınız ilanlar veya resmi kaynakları kullanın.
+
+### 4. Otomatik aylık güncelleme
+`.github/workflows/update-market-data.yml` her ayın 20'sinde çalışır (elle de tetiklenebilir).
+GitHub → Settings → Secrets → Actions altına `EVDS_API_KEY` ekleyin; değişen `market.json` otomatik commit edilir.
+
+### 5. Uygulamaya mağaza güncellemesi olmadan veri gönderme
+`src/config.ts` içindeki `MARKET_DATA_URL` değerini `market.json` dosyasının herkese açık adresine
+(ör. GitHub raw linki) ayarlayın. Uygulama açılışta yeni veriyi indirir, doğrular ve önbelleğe alır;
+ağ yoksa paket içindeki veriyle çalışır.
+
+### Sonraki adımlar
 - TKGM Parsel Sorgu ile ada/parsel → konum ve yüzölçümü
-- Belediye imar durumu ve emlak vergisi rayiç değerleri
-- Harita için `react-native-maps` ile parsel/ilçe ısı haritası
+- TCMB Yeni Kiracı Kira Endeksi ile kira getirisinin güncellenmesi
+- Harita (`react-native-maps`) ile ilçe ısı haritası
 
 > Uygulamanın ürettiği değerler bilgilendirme amaçlıdır; SPK lisanslı değerleme
 > raporu yerine geçmez.

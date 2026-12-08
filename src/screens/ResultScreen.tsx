@@ -68,7 +68,12 @@ export default function ResultScreen({
         </View>
         <View style={[styles.stats, { marginTop: 10 }]}>
           <Stat label="Alan" value={`${sayi(i.alan)} m²`} sub={i.type === 'tarla' ? `${donum(i.alan)} dönüm` : undefined} />
-          <Stat label="Yıllık bölge artışı" value={`%${r.district.trend}`} sub="son 12 ay" tone="up" />
+          <Stat
+            label="Yıllık bölge artışı"
+            value={`%${sayi(r.district.trend, 1)}`}
+            sub={r.district.trendKaynagi === 'kfe' ? 'TCMB KFE, 12 ay' : 'son 12 ay (tahmini)'}
+            tone="up"
+          />
         </View>
         <RangeBar low={r.altSinir} mid={r.deger} high={r.ustSinir} avg={avgTotal} format={tlKisa} />
       </Card>
@@ -119,7 +124,12 @@ export default function ResultScreen({
           highlightFrom={r.gecmis.length}
           color={typeColors[i.type]}
         />
-        <Text style={styles.small}>Kesikli sütunlar bölge trendine göre senaryo tahminidir (₺/m²).</Text>
+        <Text style={styles.small}>
+          {r.gecmisKaynagi === 'kfe'
+            ? `Geçmiş yıllar TCMB Konut Fiyat Endeksi (${r.district.bolge}) ile hesaplandı. `
+            : 'Geçmiş yıllar bölge trendinden türetilmiş tahmindir. '}
+          Kesikli sütunlar senaryo tahminidir (₺/m²).
+        </Text>
         <View style={[styles.stats, { marginTop: 12 }]}>
           {r.projeksiyon.map((p) => (
             <Stat key={p.yil} label={`${p.yil}`} value={tlKisa(p.deger)} />
@@ -142,6 +152,8 @@ export default function ResultScreen({
         <Button title="Yeni Analiz" variant="outline" onPress={onNew} />
       </View>
       <Text style={styles.disclaimer}>
+        Fiyat kaynağı: {r.district.kaynak && r.district.kaynak !== 'ornek-tahmin' ? r.district.kaynak : 'örnek tahmini veri'}
+        {r.district.veriTarihi ? ` (${r.district.veriTarihi})` : ''}.{' '}
         Bu rapor bilgilendirme amaçlıdır. Kesin değer için yerinde inceleme yapan lisanslı bir değerleme uzmanına başvurun.
       </Text>
     </ScrollView>

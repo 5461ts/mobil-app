@@ -2,7 +2,9 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { subscribeMarket } from './src/data/locations';
 import { PropertyType, ValuationResult } from './src/engine/valuation';
+import { refreshMarketData } from './src/lib/remoteData';
 import { loadSaved, persistSaved } from './src/lib/storage';
 import HomeScreen from './src/screens/HomeScreen';
 import RegionScreen from './src/screens/RegionScreen';
@@ -29,8 +31,13 @@ function Shell() {
   const [result, setResult] = useState<ValuationResult | null>(null);
   const [saved, setSaved] = useState<ValuationResult[]>([]);
 
+  const [dataVersion, setDataVersion] = useState(0);
+
   useEffect(() => {
     loadSaved().then(setSaved);
+    const unsub = subscribeMarket(() => setDataVersion((v) => v + 1));
+    refreshMarketData();
+    return unsub;
   }, []);
 
   const updateSaved = useCallback((next: ValuationResult[]) => {
@@ -110,7 +117,9 @@ function Shell() {
           <View style={{ width: 56 }} />
         </View>
       ) : null}
-      <View style={{ flex: 1 }}>{body}</View>
+      <View style={{ flex: 1 }} key={dataVersion}>
+        {body}
+      </View>
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {TABS.map((t) => {
           const active = !result && tab === t.key;

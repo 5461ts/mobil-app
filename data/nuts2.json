@@ -1,0 +1,31 @@
+{
+  "_aciklama": "TÜİK İstatistiki Bölge Birimleri Sınıflaması (İBBS Düzey 2). TCMB Konut Fiyat Endeksi bu 26 bölge için TP.KFE.<kod> serileriyle yayımlanır.",
+  "regions": {
+    "TR10": { "ad": "İstanbul", "iller": ["İstanbul"] },
+    "TR21": { "ad": "Tekirdağ, Edirne, Kırklareli", "iller": ["Tekirdağ", "Edirne", "Kırklareli"] },
+    "TR22": { "ad": "Balıkesir, Çanakkale", "iller": ["Balıkesir", "Çanakkale"] },
+    "TR31": { "ad": "İzmir", "iller": ["İzmir"] },
+    "TR32": { "ad": "Aydın, Denizli, Muğla", "iller": ["Aydın", "Denizli", "Muğla"] },
+    "TR33": { "ad": "Manisa, Afyonkarahisar, Kütahya, Uşak", "iller": ["Manisa", "Afyonkarahisar", "Kütahya", "Uşak"] },
+    "TR41": { "ad": "Bursa, Eskişehir, Bilecik", "iller": ["Bursa", "Eskişehir", "Bilecik"] },
+    "TR42": { "ad": "Kocaeli, Sakarya, Düzce, Bolu, Yalova", "iller": ["Kocaeli", "Sakarya", "Düzce", "Bolu", "Yalova"] },
+    "TR51": { "ad": "Ankara", "iller": ["Ankara"] },
+    "TR52": { "ad": "Konya, Karaman", "iller": ["Konya", "Karaman"] },
+    "TR61": { "ad": "Antalya, Isparta, Burdur", "iller": ["Antalya", "Isparta", "Burdur"] },
+    "TR62": { "ad": "Adana, Mersin", "iller": ["Adana", "Mersin"] },
+    "TR63": { "ad": "Hatay, Kahramanmaraş, Osmaniye", "iller": ["Hatay", "Kahramanmaraş", "Osmaniye"] },
+    "TR71": { "ad": "Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir", "iller": ["Kırıkkale", "Aksaray", "Niğde", "Nevşehir", "Kırşehir"] },
+    "TR72": { "ad": "Kayseri, Sivas, Yozgat", "iller": ["Kayseri", "Sivas", "Yozgat"] },
+    "TR81": { "ad": "Zonguldak, Karabük, Bartın", "iller": ["Zonguldak", "Karabük", "Bartın"] },
+    "TR82": { "ad": "Kastamonu, Çankırı, Sinop", "iller": ["Kastamonu", "Çankırı", "Sinop"] },
+    "TR83": { "ad": "Samsun, Tokat, Çorum, Amasya", "iller": ["Samsun", "Tokat", "Çorum", "Amasya"] },
+    "TR90": { "ad": "Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane", "iller": ["Trabzon", "Ordu", "Giresun", "Rize", "Artvin", "Gümüşhane"] },
+    "TRA1": { "ad": "Erzurum, Erzincan, Bayburt", "iller": ["Erzurum", "Erzincan", "Bayburt"] },
+    "TRA2": { "ad": "Ağrı, Kars, Iğdır, Ardahan", "iller": ["Ağrı", "Kars", "Iğdır", "Ardahan"] },
+    "TRB1": { "ad": "Malatya, Elazığ, Bingöl, Tunceli", "iller": ["Malatya", "Elazığ", "Bingöl", "Tunceli"] },
+    "TRB2": { "ad": "Van, Muş, Bitlis, Hakkari", "iller": ["Van", "Muş", "Bitlis", "Hakkari"] },
+    "TRC1": { "ad": "Gaziantep, Adıyaman, Kilis", "iller": ["Gaziantep", "Adıyaman", "Kilis"] },
+    "TRC2": { "ad": "Şanlıurfa, Diyarbakır", "iller": ["Şanlıurfa", "Diyarbakır"] },
+    "TRC3": { "ad": "Mardin, Batman, Şırnak, Siirt", "iller": ["Mardin", "Batman", "Şırnak", "Siirt"] }
+  }
+}

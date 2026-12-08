@@ -1,4 +1,4 @@
-import { District, findDistrict } from '../data/locations';
+import { District, findDistrict, priceHistory } from '../data/locations';
 
 export type PropertyType = 'daire' | 'mustakil' | 'arsa' | 'tarla';
 
@@ -76,6 +76,8 @@ export interface ValuationResult {
   amortisman?: number;
   /** Geçmiş 5 yıl + bugün (6 değer), tahmini birim fiyat endeksi */
   gecmis: { yil: number; deger: number }[];
+  /** Geçmiş serinin kaynağı: TCMB KFE ya da trend tahmini (eski kayıtlarda yok) */
+  gecmisKaynagi?: 'kfe' | 'tahmin';
   /** Önümüzdeki 3 yıl için senaryo */
   projeksiyon: { yil: number; deger: number }[];
   /** 0-100 yatırım skoru */
@@ -257,16 +259,10 @@ export function valuate(input: ValuationInput): ValuationResult | null {
     amortisman = deger / (aylikKira * 12);
   }
 
-  // Geçmiş: trend kademeli azalan şekilde geriye doğru uygulanır (basit endeks modeli)
-  const now = new Date().getFullYear();
-  const gecmis: { yil: number; deger: number }[] = [];
-  let v = birimFiyat;
-  const yearlyBack = [district.trend, district.trend * 1.45, district.trend * 1.9, district.trend * 1.3, district.trend * 0.9];
-  gecmis.unshift({ yil: now, deger: v });
-  for (let k = 0; k < yearlyBack.length; k++) {
-    v = v / pct(yearlyBack[k]);
-    gecmis.unshift({ yil: now - k - 1, deger: v });
-  }
+  // Geçmiş: bölgenin TCMB KFE yıllık endeksi (varsa), yoksa trendden türetilmiş tahmin
+  const hist = priceHistory(birimFiyat, district.bolge, district.trend);
+  const gecmis = hist.data;
+  const now = gecmis[gecmis.length - 1].yil;
 
   const projeksiyon: { yil: number; deger: number }[] = [];
   let p = deger;
@@ -297,6 +293,7 @@ export function valuate(input: ValuationInput): ValuationResult | null {
     aylikKira,
     amortisman,
     gecmis,
+    gecmisKaynagi: hist.kaynak,
     projeksiyon,
     yatirimSkoru,
   };

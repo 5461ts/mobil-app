@@ -20,7 +20,9 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "veri:guncelle": "node scripts/update-market-data.mjs",
+    "veri:offline": "node scripts/update-market-data.mjs --offline"
   },
   "private": true
 }
