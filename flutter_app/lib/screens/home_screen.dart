@@ -20,6 +20,11 @@ const _desc = {
   PropertyType.tarla: 'Tarım arazisi',
 };
 
+const _populerIller = [
+  'İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Bursa', 'Muğla',
+  'Kocaeli', 'Mersin', 'Adana', 'Konya', 'Gaziantep', 'Kayseri',
+];
+
 class HomeScreen extends StatelessWidget {
   final ValueChanged<PropertyType> onStart;
   final ValueChanged<String> onOpenRegion;
@@ -114,16 +119,24 @@ class HomeScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final p in m.provinces)
+                  for (final il in _populerIller.where((il) => m.province(il) != null))
                     ActionChip(
-                      label: Text(p.name),
-                      onPressed: () => onOpenRegion(p.name),
+                      label: Text(il),
+                      onPressed: () => onOpenRegion(il),
                       backgroundColor: AppColors.primarySoft,
                       side: BorderSide.none,
                       shape: const StadiumBorder(),
                       labelStyle: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w600),
                     ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              SelectField(
+                title: 'Tüm iller (${m.provinces.length})',
+                value: '',
+                placeholder: 'Tüm iller (${m.provinces.length}) — arayın ve seçin',
+                options: [for (final p in m.provinces) p.name],
+                onChanged: onOpenRegion,
               ),
             ],
           ),

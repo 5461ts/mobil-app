@@ -1,11 +1,13 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BarList } from '../components/charts';
-import { Card, SectionTitle } from '../components/ui';
+import { Card, SectionTitle, SelectField } from '../components/ui';
 import { allDistricts, dataSourceSummary, getProvinces, nationalAverage, provinceAverage } from '../data/locations';
 import { PROPERTY_LABELS, PropertyType, ValuationResult } from '../engine/valuation';
 import { sayi, tlKisa } from '../lib/format';
 import { colors, typeColors } from '../theme';
+
+const POPULER_ILLER = ['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Bursa', 'Muğla', 'Kocaeli', 'Mersin', 'Adana', 'Konya', 'Gaziantep', 'Kayseri'];
 
 const ICONS: Record<PropertyType, string> = { daire: '🏢', mustakil: '🏡', arsa: '📐', tarla: '🌾' };
 const DESC: Record<PropertyType, string> = {
@@ -81,12 +83,20 @@ export default function HomeScreen({
       <Card>
         <SectionTitle>Bölge raporları</SectionTitle>
         <View style={styles.provinceWrap}>
-          {getProvinces().map((p) => (
-            <Pressable key={p.name} onPress={() => onOpenRegion(p.name)} style={styles.provinceChip}>
-              <Text style={styles.provinceText}>{p.name}</Text>
+          {POPULER_ILLER.filter((il) => getProvinces().some((p) => p.name === il)).map((il) => (
+            <Pressable key={il} onPress={() => onOpenRegion(il)} style={styles.provinceChip}>
+              <Text style={styles.provinceText}>{il}</Text>
             </Pressable>
           ))}
         </View>
+        <View style={{ height: 12 }} />
+        <SelectField
+          label={`Tüm iller (${getProvinces().length})`}
+          value={undefined}
+          options={getProvinces().map((p) => p.name)}
+          onChange={onOpenRegion}
+          placeholder="İl arayın ve seçin"
+        />
       </Card>
 
       {recent.length ? (

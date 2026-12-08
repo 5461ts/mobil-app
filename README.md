@@ -39,7 +39,9 @@ Mağaza derlemesi için: `npx eas-cli@latest build -p android` / `-p ios`.
 App.tsx                      Sekme navigasyonu, kayıt yönetimi
 src/data/locations.ts        Veri katmanı (market.json okuma, uzaktan güncelleme)
 src/data/market.json         Üretilmiş piyasa verisi
-data/fiyatlar.csv            İlçe m² fiyatları (düzenlenebilir)
+data/fiyatlar.csv            İlçe m² fiyatları (düzenlenebilir) — 81 il, 973 ilçe
+data/il-ilce.json            Resmi il/ilçe listesi (81 il, 973 ilçe)
+scripts/ornek-fiyat-uret.mjs Eksik ilçelere örnek fiyat üretir
 scripts/update-market-data.mjs  EVDS + CSV → market.json
 src/engine/valuation.ts      Değerleme motoru (hedonik çarpan modeli)
 src/screens/                 Ana Sayfa, Değerle, Rapor, Bölgeler, Portföy
@@ -95,7 +97,11 @@ Ankara,Çankaya,41000,20500,1435,5.1,33,2026-11,ilan-analizi
 - `yillik_degisim`: sadece KFE yoksa kullanılır.
 - `kaynak`: raporda kullanıcıya gösterilir. Mevcut satırlar `ornek-tahmin` olarak işaretlidir
   ve uygulama bunları "doğrulanmamış" diye gösterir; gerçek veriyle değiştirin.
-- Yeni il/ilçe eklemek için satır eklemeniz yeterli (81 ilin bölge eşlemesi hazır).
+- Tablo Türkiye'nin **81 ili ve 973 ilçesinin tamamını** içerir. İlk 82 ilçe elle tahmin edildi;
+  kalanlar `scripts/ornek-fiyat-uret.mjs` ile il merkezi referans fiyatı × ilçe çarpanından
+  üretildi (hepsi `ornek-tahmin`). Gerçek veri girdiğiniz satırlar script tekrar çalışınca korunur:
+  `node scripts/ornek-fiyat-uret.mjs && node scripts/update-market-data.mjs --offline`
+- İl/ilçe listesi: `data/il-ilce.json` (turkey-neighbourhoods paketi, MIT lisansı).
 
 > İlan sitelerinden veri kazımak (scraping) çoğu sitenin kullanım koşullarına aykırıdır.
 > Lisanslı veri sağlayıcıları, kendi topladığınız ilanlar veya resmi kaynakları kullanın.
