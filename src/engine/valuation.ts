@@ -30,6 +30,12 @@ export interface ValuationInput {
   havuz?: boolean;
   manzara?: 'yok' | 'sehir' | 'doga' | 'deniz';
   bahceAlani?: number; // müstakil için m²
+  netAlan?: number; // isteğe bağlı; brüt alan `alan`
+  banyoSayisi?: number;
+  binaKatSayisi?: number; // daire: binanın toplam kat sayısı
+  cephe?: 'belirsiz' | 'guney' | 'dogu' | 'bati' | 'kuzey';
+  tapuDurumu?: 'katMulkiyeti' | 'katIrtifaki' | 'hisseli' | 'kooperatif'; // daire
+  kullanim?: 'bos' | 'mulkSahibi' | 'kiracili';
 
   // Arsa
   imar?: 'konut' | 'ticari' | 'konutTicari' | 'turizm' | 'sanayi' | 'imarsiz';
@@ -42,6 +48,7 @@ export interface ValuationInput {
   toprak?: 'iyi' | 'orta' | 'zayif';
   merkezeUzaklik?: number; // km
   elektrik?: boolean;
+  urunDurumu?: 'bos' | 'ekili' | 'dikili';
 
   // Ortak arazi
   yolCephesi?: boolean;
@@ -148,6 +155,25 @@ function konutFactors(i: ValuationInput): Factor[] {
   if (oda === '1+0' || oda === '1+1') f.push({ label: 'Küçük daire talebi', multiplier: pct(4) });
   if (oda === '5+1' || oda === '6+') f.push({ label: 'Geniş tip (dar alıcı kitlesi)', multiplier: pct(-3) });
 
+  // Net / brüt oranı: ortak alan payı yüksekse kullanılabilir alan azdır
+  if (i.netAlan && i.netAlan > 0 && i.alan > 0) {
+    const oran = i.netAlan / i.alan;
+    if (oran < 0.75) f.push({ label: `Düşük net/brüt oranı (%${Math.round(oran * 100)})`, multiplier: pct(-3) });
+    else if (oran >= 0.85) f.push({ label: `Yüksek net/brüt oranı (%${Math.round(oran * 100)})`, multiplier: pct(2) });
+  }
+  if ((i.banyoSayisi ?? 1) >= 2) f.push({ label: `${i.banyoSayisi} banyo`, multiplier: pct(2) });
+  if (i.cephe === 'guney') f.push({ label: 'Güney cephe', multiplier: pct(2) });
+  if (i.cephe === 'kuzey') f.push({ label: 'Kuzey cephe', multiplier: pct(-2) });
+
+  if (i.type === 'daire') {
+    if (i.tapuDurumu === 'katIrtifaki') f.push({ label: 'Kat irtifakı (iskân yok)', multiplier: pct(-3) });
+    if (i.tapuDurumu === 'hisseli') f.push({ label: 'Hisseli tapu', multiplier: pct(-15) });
+    if (i.tapuDurumu === 'kooperatif') f.push({ label: 'Kooperatif / tapusu yok', multiplier: pct(-12) });
+  } else if (i.hisseli) {
+    f.push({ label: 'Hisseli tapu', multiplier: pct(-15) });
+  }
+  if (i.kullanim === 'kiracili') f.push({ label: 'Kiracılı (boş teslim değil)', multiplier: pct(-2) });
+
   f.push({ label: 'Alan ölçek etkisi', multiplier: sizeFactor(i.alan, 110, 0.1) });
   return f;
 }
@@ -191,6 +217,10 @@ function tarlaFactors(i: ValuationInput): Factor[] {
   if (i.toprak === 'iyi') f.push({ label: 'Verimli toprak', multiplier: pct(10) });
   if (i.toprak === 'zayif') f.push({ label: 'Zayıf toprak', multiplier: pct(-15) });
   if (i.elektrik) f.push({ label: 'Elektrik mevcut', multiplier: pct(8) });
+  // Ürün / kullanım durumu (bağ, bahçe, zeytinlikte ağaç değeri zaten arazi tipinde)
+  const agacli = i.araziTipi === 'bahce' || i.araziTipi === 'zeytinlik';
+  if (i.urunDurumu === 'ekili') f.push({ label: 'Ekili (yıllık ürün)', multiplier: pct(2) });
+  if (i.urunDurumu === 'dikili' && !agacli) f.push({ label: 'Dikili ağaçlı', multiplier: pct(8) });
 
   const km = i.merkezeUzaklik ?? 20;
   let u: Factor;
@@ -222,7 +252,9 @@ function confidence(i: ValuationInput, factors: Factor[]): number {
   let g = 82;
   if (i.type === 'tarla') g -= 8;
   if (i.type === 'arsa') g -= 4;
-  if (i.hisseli) g -= 8;
+  if (i.hisseli || (i.type === 'daire' && i.tapuDurumu === 'hisseli')) g -= 8;
+  if (i.type === 'daire' && i.tapuDurumu === 'kooperatif') g -= 6;
+  if ((i.netAlan ?? 0) > 0) g += 2;
   if (i.imar === 'imarsiz') g -= 6;
   const total = factors.reduce((p, x) => p * x.multiplier, 1);
   g -= Math.min(20, Math.abs(Math.log(total)) * 18);

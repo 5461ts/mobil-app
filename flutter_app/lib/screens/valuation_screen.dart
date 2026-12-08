@@ -114,6 +114,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 '${f.type == PropertyType.tarla && f.alan > 0 ? '  (${donum(f.alan)} dönüm)' : ''}',
               ),
               NumberField(label: 'Alan (m²)', initial: f.alan, suffix: 'm²', hint: f.isKonut ? 'Örn. 110' : 'Örn. 500', onChanged: (n) => _set(() => f.alan = n ?? 0)),
+              if (f.isKonut) ...[
+                const FieldLabel('Net alan (isteğe bağlı)'),
+                NumberField(label: 'Net alan', initial: f.netAlan, suffix: 'm²', hint: 'Örn. 95', onChanged: (n) => _set(() => f.netAlan = n)),
+              ],
             ],
           ),
         ),
@@ -199,6 +203,12 @@ class _ValuationScreenState extends State<ValuationScreen> {
               value: f.odaSayisi,
               onChanged: (v) => _set(() => f.odaSayisi = v),
             ),
+            const FieldLabel('Banyo sayısı'),
+            ChoiceChips(
+              options: const [('1', '1'), ('2', '2'), ('3', '3'), ('4', '4+')],
+              value: '${f.banyoSayisi.clamp(1, 4)}',
+              onChanged: (v) => _set(() => f.banyoSayisi = int.parse(v)),
+            ),
             const FieldLabel('Bina yaşı'),
             NumberField(label: 'Bina yaşı', initial: f.binaYasi, suffix: 'yıl', hint: 'Örn. 8', onChanged: (n) => _set(() => f.binaYasi = n ?? 0)),
             if (f.type == PropertyType.daire) ...[
@@ -214,6 +224,12 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 value: f.kat,
                 onChanged: (v) => _set(() => f.kat = v),
               ),
+              const FieldLabel('Binanın kat sayısı (isteğe bağlı)'),
+              NumberField(
+                  label: 'Binanın kat sayısı',
+                  initial: f.binaKatSayisi?.toDouble(),
+                  hint: 'Örn. 6',
+                  onChanged: (n) => _set(() => f.binaKatSayisi = n?.round())),
             ] else ...[
               const FieldLabel('Bahçe / arsa payı'),
               NumberField(label: 'Bahçe alanı', initial: f.bahceAlani, suffix: 'm²', hint: 'Örn. 300', onChanged: (n) => _set(() => f.bahceAlani = n)),
@@ -230,6 +246,12 @@ class _ValuationScreenState extends State<ValuationScreen> {
               value: f.isitma,
               onChanged: (v) => _set(() => f.isitma = v),
             ),
+            const FieldLabel('Cephe'),
+            ChoiceChips(
+              options: const [('belirsiz', 'Bilmiyorum'), ('guney', 'Güney'), ('dogu', 'Doğu'), ('bati', 'Batı'), ('kuzey', 'Kuzey')],
+              value: f.cephe,
+              onChanged: (v) => _set(() => f.cephe = v),
+            ),
             const FieldLabel('Manzara'),
             ChoiceChips(
               options: const [('yok', 'Yok'), ('sehir', 'Şehir'), ('doga', 'Doğa'), ('deniz', 'Deniz')],
@@ -243,6 +265,26 @@ class _ValuationScreenState extends State<ValuationScreen> {
             ],
             ToggleRow(label: 'Otopark / garaj', value: f.otopark, onChanged: (v) => _set(() => f.otopark = v)),
             ToggleRow(label: 'Havuz', value: f.havuz, onChanged: (v) => _set(() => f.havuz = v)),
+            const FieldLabel('Tapu durumu'),
+            if (f.type == PropertyType.daire)
+              ChoiceChips(
+                options: const [
+                  ('katMulkiyeti', 'Kat mülkiyeti'),
+                  ('katIrtifaki', 'Kat irtifakı'),
+                  ('hisseli', 'Hisseli'),
+                  ('kooperatif', 'Kooperatif'),
+                ],
+                value: f.tapuDurumu,
+                onChanged: (v) => _set(() => f.tapuDurumu = v),
+              )
+            else
+              ToggleRow(label: 'Hisseli tapu', value: f.hisseli, onChanged: (v) => _set(() => f.hisseli = v)),
+            const FieldLabel('Kullanım durumu'),
+            ChoiceChips(
+              options: const [('bos', 'Boş'), ('mulkSahibi', 'Mülk sahibi oturuyor'), ('kiracili', 'Kiracılı')],
+              value: f.kullanim,
+              onChanged: (v) => _set(() => f.kullanim = v),
+            ),
           ],
         ),
       );
@@ -299,6 +341,12 @@ class _ValuationScreenState extends State<ValuationScreen> {
               ],
               value: f.araziTipi,
               onChanged: (v) => _set(() => f.araziTipi = v),
+            ),
+            const FieldLabel('Ürün / kullanım durumu'),
+            ChoiceChips(
+              options: const [('bos', 'Boş'), ('ekili', 'Ekili (yıllık ürün)'), ('dikili', 'Dikili (ağaçlı)')],
+              value: f.urunDurumu,
+              onChanged: (v) => _set(() => f.urunDurumu = v),
             ),
             const FieldLabel('Su kaynağı'),
             ChoiceChips(

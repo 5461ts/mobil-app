@@ -82,7 +82,11 @@ class ResultScreen extends StatelessWidget {
                 Stat(
                     label: 'Alan',
                     value: '${sayi(i.alan)} m²',
-                    sub: i.type == PropertyType.tarla ? '${donum(i.alan)} dönüm' : null),
+                    sub: i.type == PropertyType.tarla
+                        ? '${donum(i.alan)} dönüm'
+                        : (i.netAlan ?? 0) > 0
+                            ? 'brüt · net ${sayi(i.netAlan!)} m²'
+                            : null),
                 Stat(
                   label: 'Yıllık bölge artışı',
                   value: '%${sayi(r.district.trend, 1)}',

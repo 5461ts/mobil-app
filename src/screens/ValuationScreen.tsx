@@ -117,6 +117,12 @@ export default function ValuationScreen({
             {form.type === 'tarla' && form.alan ? `  (${donum(form.alan)} dönüm)` : ''}
           </Label>
           <NumberField key={form.type} value={form.alan} onChange={(n) => set('alan', n ?? 0)} suffix="m²" />
+          {isKonut ? (
+            <>
+              <Label>Net alan (isteğe bağlı)</Label>
+              <NumberField key={`net-${form.type}`} value={form.netAlan} onChange={(n) => set('netAlan', n)} suffix="m²" placeholder="Örn. 95" />
+            </>
+          ) : null}
         </Card>
 
         {isKonut ? (
@@ -127,6 +133,12 @@ export default function ValuationScreen({
               options={['1+0', '1+1', '2+1', '3+1', '4+1', '5+1', '6+'].map((x) => ({ value: x, label: x }))}
               value={form.odaSayisi}
               onChange={(v) => set('odaSayisi', v)}
+            />
+            <Label>Banyo sayısı</Label>
+            <Chips
+              options={[1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 4 ? '4+' : String(n) }))}
+              value={String(Math.min(4, form.banyoSayisi ?? 1))}
+              onChange={(v) => set('banyoSayisi', Number(v))}
             />
             <Label>Bina yaşı</Label>
             <NumberField key={`yas-${form.type}`} value={form.binaYasi} onChange={(n) => set('binaYasi', n)} suffix="yıl" />
@@ -144,6 +156,8 @@ export default function ValuationScreen({
                   value={form.kat}
                   onChange={(v) => set('kat', v)}
                 />
+                <Label>Binanın kat sayısı (isteğe bağlı)</Label>
+                <NumberField key="katSayisi" value={form.binaKatSayisi} onChange={(n) => set('binaKatSayisi', n == null ? undefined : Math.round(n))} placeholder="Örn. 6" />
               </>
             ) : (
               <>
@@ -162,6 +176,18 @@ export default function ValuationScreen({
               ]}
               value={form.isitma}
               onChange={(v) => set('isitma', v)}
+            />
+            <Label>Cephe</Label>
+            <Chips
+              options={[
+                { value: 'belirsiz', label: 'Bilmiyorum' },
+                { value: 'guney', label: 'Güney' },
+                { value: 'dogu', label: 'Doğu' },
+                { value: 'bati', label: 'Batı' },
+                { value: 'kuzey', label: 'Kuzey' },
+              ]}
+              value={form.cephe ?? 'belirsiz'}
+              onChange={(v) => set('cephe', v)}
             />
             <Label>Manzara</Label>
             <Chips
@@ -184,6 +210,31 @@ export default function ValuationScreen({
               <ToggleRow label="Otopark / garaj" value={form.otopark} onChange={(v) => set('otopark', v)} />
               <ToggleRow label="Havuz" value={form.havuz} onChange={(v) => set('havuz', v)} />
             </View>
+            <Label>Tapu durumu</Label>
+            {form.type === 'daire' ? (
+              <Chips
+                options={[
+                  { value: 'katMulkiyeti', label: 'Kat mülkiyeti' },
+                  { value: 'katIrtifaki', label: 'Kat irtifakı' },
+                  { value: 'hisseli', label: 'Hisseli' },
+                  { value: 'kooperatif', label: 'Kooperatif' },
+                ]}
+                value={form.tapuDurumu ?? 'katMulkiyeti'}
+                onChange={(v) => set('tapuDurumu', v)}
+              />
+            ) : (
+              <ToggleRow label="Hisseli tapu" value={form.hisseli} onChange={(v) => set('hisseli', v)} />
+            )}
+            <Label>Kullanım durumu</Label>
+            <Chips
+              options={[
+                { value: 'bos', label: 'Boş' },
+                { value: 'mulkSahibi', label: 'Mülk sahibi oturuyor' },
+                { value: 'kiracili', label: 'Kiracılı' },
+              ]}
+              value={form.kullanim ?? 'bos'}
+              onChange={(v) => set('kullanim', v)}
+            />
           </Card>
         ) : null}
 
@@ -242,6 +293,16 @@ export default function ValuationScreen({
               ]}
               value={form.araziTipi}
               onChange={(v) => set('araziTipi', v)}
+            />
+            <Label>Ürün / kullanım durumu</Label>
+            <Chips
+              options={[
+                { value: 'bos', label: 'Boş' },
+                { value: 'ekili', label: 'Ekili (yıllık ürün)' },
+                { value: 'dikili', label: 'Dikili (ağaçlı)' },
+              ]}
+              value={form.urunDurumu ?? 'bos'}
+              onChange={(v) => set('urunDurumu', v)}
             />
             <Label>Su kaynağı</Label>
             <Chips

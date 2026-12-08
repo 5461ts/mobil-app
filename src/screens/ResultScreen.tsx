@@ -78,7 +78,11 @@ export default function ResultScreen({
           />
         </View>
         <View style={[styles.stats, { marginTop: 10 }]}>
-          <Stat label="Alan" value={`${sayi(i.alan)} m²`} sub={i.type === 'tarla' ? `${donum(i.alan)} dönüm` : undefined} />
+          <Stat
+            label="Alan"
+            value={`${sayi(i.alan)} m²`}
+            sub={i.type === 'tarla' ? `${donum(i.alan)} dönüm` : i.netAlan ? `brüt · net ${sayi(i.netAlan)} m²` : undefined}
+          />
           <Stat
             label="Yıllık bölge artışı"
             value={`%${sayi(r.district.trend, 1)}`}

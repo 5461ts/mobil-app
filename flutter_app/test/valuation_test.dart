@@ -10,6 +10,13 @@ import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/util/format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+extension on ValuationInput {
+  ValuationInput apply(void Function(ValuationInput) f) {
+    f(this);
+    return this;
+  }
+}
+
 void main() {
   final market = MarketData.fromJson(
     jsonDecode(File('assets/market.json').readAsStringSync()) as Map<String, dynamic>,
@@ -111,5 +118,34 @@ void main() {
     for (final p in market.provinces) {
       expect(ilMerkezleri.containsKey(p.name), isTrue, reason: p.name);
     }
+  });
+
+  test('Endeksa tipi ek bilgiler fiyatı doğru yönde etkiler ve kaydedilir', () {
+    ValuationInput daire() => ValuationInput.defaults(PropertyType.daire, il: 'İstanbul', ilce: 'Kadıköy');
+    final temel = valuate(daire(), market)!.deger;
+
+    double d(void Function(ValuationInput) ayar) => valuate(daire()..apply(ayar), market)!.deger;
+    expect(d((x) => x.banyoSayisi = 2), greaterThan(temel));
+    expect(d((x) => x.cephe = 'guney'), greaterThan(temel));
+    expect(d((x) => x.cephe = 'kuzey'), lessThan(temel));
+    expect(d((x) => x.netAlan = 75), lessThan(temel)); // 75/110 düşük oran
+    expect(d((x) => x.tapuDurumu = 'katIrtifaki'), lessThan(temel));
+    expect(d((x) => x.tapuDurumu = 'kooperatif'), lessThan(d((x) => x.tapuDurumu = 'katIrtifaki')));
+    expect(d((x) => x.kullanim = 'kiracili'), lessThan(temel));
+    expect(d((x) => x.binaKatSayisi = 12), temel); // bilgi amaçlı
+
+    final tarla = ValuationInput.defaults(PropertyType.tarla, il: 'Konya', ilce: 'Çumra');
+    final t0 = valuate(tarla, market)!.deger;
+    expect(valuate(tarla..urunDurumu = 'dikili', market)!.deger, greaterThan(t0));
+
+    final x = daire()
+      ..netAlan = 95
+      ..banyoSayisi = 2
+      ..binaKatSayisi = 8
+      ..cephe = 'guney'
+      ..tapuDurumu = 'katIrtifaki'
+      ..kullanim = 'kiracili';
+    final y = ValuationInput.fromJson(jsonDecode(jsonEncode(x.toJson())) as Map<String, dynamic>);
+    expect(y.toJson(), x.toJson());
   });
 }

@@ -34,6 +34,12 @@ class ValuationInput {
   bool havuz;
   String manzara; // yok | sehir | doga | deniz
   double? bahceAlani;
+  double? netAlan; // isteğe bağlı; brüt alan [alan]
+  int banyoSayisi;
+  int? binaKatSayisi; // daire: binanın toplam kat sayısı
+  String cephe; // belirsiz | guney | dogu | bati | kuzey
+  String tapuDurumu; // katMulkiyeti | katIrtifaki | hisseli | kooperatif (daire)
+  String kullanim; // bos | mulkSahibi | kiracili
 
   // Arsa
   String imar; // konut | ticari | konutTicari | turizm | sanayi | imarsiz
@@ -46,6 +52,7 @@ class ValuationInput {
   String toprak; // iyi | orta | zayif
   double merkezeUzaklik;
   bool elektrik;
+  String urunDurumu; // bos | ekili | dikili
 
   // Ortak arazi
   bool yolCephesi;
@@ -71,6 +78,12 @@ class ValuationInput {
     this.havuz = false,
     this.manzara = 'yok',
     this.bahceAlani,
+    this.netAlan,
+    this.banyoSayisi = 1,
+    this.binaKatSayisi,
+    this.cephe = 'belirsiz',
+    this.tapuDurumu = 'katMulkiyeti',
+    this.kullanim = 'bos',
     this.imar = 'konut',
     this.emsal = 1.5,
     this.koseParsel = false,
@@ -79,6 +92,7 @@ class ValuationInput {
     this.toprak = 'orta',
     this.merkezeUzaklik = 20,
     this.elektrik = false,
+    this.urunDurumu = 'bos',
     this.yolCephesi = true,
     this.altyapi = true,
     this.egim = 'duz',
@@ -114,6 +128,12 @@ class ValuationInput {
         'havuz': havuz,
         'manzara': manzara,
         'bahceAlani': bahceAlani,
+        'netAlan': netAlan,
+        'banyoSayisi': banyoSayisi,
+        'binaKatSayisi': binaKatSayisi,
+        'cephe': cephe,
+        'tapuDurumu': tapuDurumu,
+        'kullanim': kullanim,
         'imar': imar,
         'emsal': emsal,
         'koseParsel': koseParsel,
@@ -122,6 +142,7 @@ class ValuationInput {
         'toprak': toprak,
         'merkezeUzaklik': merkezeUzaklik,
         'elektrik': elektrik,
+        'urunDurumu': urunDurumu,
         'yolCephesi': yolCephesi,
         'altyapi': altyapi,
         'egim': egim,
@@ -148,6 +169,12 @@ class ValuationInput {
       havuz: j['havuz'] == true,
       manzara: (j['manzara'] as String?) ?? 'yok',
       bahceAlani: (j['bahceAlani'] as num?)?.toDouble(),
+      netAlan: (j['netAlan'] as num?)?.toDouble(),
+      banyoSayisi: (j['banyoSayisi'] as num?)?.toInt() ?? 1,
+      binaKatSayisi: (j['binaKatSayisi'] as num?)?.toInt(),
+      cephe: (j['cephe'] as String?) ?? 'belirsiz',
+      tapuDurumu: (j['tapuDurumu'] as String?) ?? 'katMulkiyeti',
+      kullanim: (j['kullanim'] as String?) ?? 'bos',
       imar: (j['imar'] as String?) ?? 'konut',
       emsal: d('emsal', 1.5),
       koseParsel: j['koseParsel'] == true,
@@ -156,6 +183,7 @@ class ValuationInput {
       toprak: (j['toprak'] as String?) ?? 'orta',
       merkezeUzaklik: d('merkezeUzaklik', 20),
       elektrik: j['elektrik'] == true,
+      urunDurumu: (j['urunDurumu'] as String?) ?? 'bos',
       yolCephesi: j['yolCephesi'] != false,
       altyapi: j['altyapi'] != false,
       egim: (j['egim'] as String?) ?? 'duz',
@@ -325,6 +353,38 @@ List<Factor> _konutFactors(ValuationInput i) {
   if (i.odaSayisi == '1+0' || i.odaSayisi == '1+1') f.add(Factor('Küçük daire talebi', _pct(4)));
   if (i.odaSayisi == '5+1' || i.odaSayisi == '6+') f.add(Factor('Geniş tip (dar alıcı kitlesi)', _pct(-3)));
 
+  // Net / brüt oranı: ortak alan payı yüksekse kullanılabilir alan azdır
+  final net = i.netAlan;
+  if (net != null && net > 0 && i.alan > 0) {
+    final oran = net / i.alan;
+    if (oran < 0.75) {
+      f.add(Factor('Düşük net/brüt oranı (%${(oran * 100).round()})', _pct(-3)));
+    } else if (oran >= 0.85) {
+      f.add(Factor('Yüksek net/brüt oranı (%${(oran * 100).round()})', _pct(2)));
+    }
+  }
+  if (i.banyoSayisi >= 2) f.add(Factor('${i.banyoSayisi} banyo', _pct(2)));
+
+  final c = switch (i.cephe) {
+    'guney' => Factor('Güney cephe', _pct(2)),
+    'kuzey' => Factor('Kuzey cephe', _pct(-2)),
+    _ => null,
+  };
+  if (c != null) f.add(c);
+
+  if (i.type == PropertyType.daire) {
+    final t = switch (i.tapuDurumu) {
+      'katIrtifaki' => Factor('Kat irtifakı (iskân yok)', _pct(-3)),
+      'hisseli' => Factor('Hisseli tapu', _pct(-15)),
+      'kooperatif' => Factor('Kooperatif / tapusu yok', _pct(-12)),
+      _ => null,
+    };
+    if (t != null) f.add(t);
+  } else if (i.hisseli) {
+    f.add(Factor('Hisseli tapu', _pct(-15)));
+  }
+  if (i.kullanim == 'kiracili') f.add(Factor('Kiracılı (boş teslim değil)', _pct(-2)));
+
   f.add(Factor('Alan ölçek etkisi', _sizeFactor(i.alan, 110, 0.1)));
   return f;
 }
@@ -375,6 +435,10 @@ List<Factor> _tarlaFactors(ValuationInput i) {
   if (i.toprak == 'iyi') f.add(Factor('Verimli toprak', _pct(10)));
   if (i.toprak == 'zayif') f.add(Factor('Zayıf toprak', _pct(-15)));
   if (i.elektrik) f.add(Factor('Elektrik mevcut', _pct(8)));
+  // Ürün / kullanım durumu (bağ, bahçe, zeytinlikte ağaç değeri zaten arazi tipinde)
+  final agacli = i.araziTipi == 'bahce' || i.araziTipi == 'zeytinlik';
+  if (i.urunDurumu == 'ekili') f.add(Factor('Ekili (yıllık ürün)', _pct(2)));
+  if (i.urunDurumu == 'dikili' && !agacli) f.add(Factor('Dikili ağaçlı', _pct(8)));
 
   final km = i.merkezeUzaklik;
   if (km <= 5) {
@@ -398,7 +462,9 @@ int _confidence(ValuationInput i, List<Factor> factors) {
   var g = 82.0;
   if (i.type == PropertyType.tarla) g -= 8;
   if (i.type == PropertyType.arsa) g -= 4;
-  if (!i.isKonut && i.hisseli) g -= 8;
+  if (i.hisseli || i.tapuDurumu == 'hisseli' && i.type == PropertyType.daire) g -= 8;
+  if (i.type == PropertyType.daire && i.tapuDurumu == 'kooperatif') g -= 6;
+  if ((i.netAlan ?? 0) > 0) g += 2;
   if (i.type == PropertyType.arsa && i.imar == 'imarsiz') g -= 6;
   final total = factors.fold<double>(1, (p, x) => p * x.multiplier);
   g -= math.min(20, math.log(total).abs() * 18);
