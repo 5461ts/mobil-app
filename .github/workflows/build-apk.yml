@@ -1,0 +1,56 @@
+name: Android APK oluştur
+
+# flutter_app/ değiştiğinde (veya elle "Run workflow" ile) Android kurulum dosyası üretir
+# ve depodaki "Releases" sayfasına telefondan indirilebilir şekilde koyar.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['flutter_app/**', '.github/workflows/build-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write # Release oluşturmak için
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter test
+
+      # Not: imzalama için Flutter'ın debug anahtarı kullanılır; kendi telefonunuza kurmak için yeterlidir.
+      # Play Store'a yüklemek için ayrı bir yükleme anahtarı (keystore) gerekir.
+      - name: APK derle
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - name: Release olarak yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk degerim.apk
+          gh release create "apk-${{ github.run_number }}" degerim.apk \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Değerim APK #${{ github.run_number }} (${GITHUB_REF_NAME})" \
+            --notes "Telefondan bu sayfayı açın, degerim.apk dosyasını indirip kurun. Kaynak: ${{ github.sha }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: degerim-apk
+          path: flutter_app/degerim.apk
