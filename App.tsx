@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AKTIF_TIPLER } from './src/config';
 import { subscribeMarket } from './src/data/locations';
 import { PropertyType, ValuationResult } from './src/engine/valuation';
 import { refreshMarketData } from './src/lib/remoteData';
@@ -25,7 +26,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
 function Shell() {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('home');
-  const [valType, setValType] = useState<PropertyType>('daire');
+  const [valType, setValType] = useState<PropertyType>(AKTIF_TIPLER[0]);
   const [valKey, setValKey] = useState(0);
   const [regionIl, setRegionIl] = useState('İstanbul');
   const [result, setResult] = useState<ValuationResult | null>(null);
@@ -102,7 +103,7 @@ function Shell() {
   } else if (tab === 'region') {
     body = <RegionScreen il={regionIl} onChangeIl={setRegionIl} />;
   } else {
-    body = <SavedScreen items={saved} onOpen={setResult} onNew={() => startValuation('daire')} />;
+    body = <SavedScreen items={saved} onOpen={setResult} onNew={() => startValuation(AKTIF_TIPLER[0])} />;
   }
 
   return (

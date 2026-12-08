@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../config.dart';
 import '../engine/valuation.dart';
 import '../theme.dart';
 import '../util/format.dart';
@@ -54,7 +55,7 @@ class HomeScreen extends StatelessWidget {
               const Text('DEĞERİM',
                   style: TextStyle(color: Color(0xFFC9F2E6), fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1)),
               const SizedBox(height: 8),
-              const Text('Ev, arsa ve tarlanızın değerini saniyeler içinde öğrenin',
+              Text('${konutAktif ? 'Ev, arsa' : 'Arsa'} ve tarlanızın değerini saniyeler içinde öğrenin',
                   style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.25)),
               const SizedBox(height: 8),
               Text(
@@ -72,7 +73,7 @@ class HomeScreen extends StatelessWidget {
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
           childAspectRatio: 1.35,
-          children: [for (final t in PropertyType.values) _TypeTile(type: t, onTap: () => onStart(t))],
+          children: [for (final t in aktifTipler) _TypeTile(type: t, onTap: () => onStart(t))],
         ),
         const SizedBox(height: 16),
         AppCard(
@@ -81,7 +82,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               const SectionTitle('Türkiye ortalamaları'),
               Row(children: [
-                _Avg('Konut', m.nationalAverage('konut'), typeColors[PropertyType.daire]!),
+                if (konutAktif) _Avg('Konut', m.nationalAverage('konut'), typeColors[PropertyType.daire]!),
                 _Avg('Arsa', m.nationalAverage('arsa'), typeColors[PropertyType.arsa]!),
                 _Avg('Tarla', m.nationalAverage('tarla'), typeColors[PropertyType.tarla]!),
               ]),

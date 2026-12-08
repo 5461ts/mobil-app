@@ -1,5 +1,16 @@
+import 'engine/valuation.dart';
+
 /// Güncel piyasa verisinin (assets/market.json ile aynı biçimde) yayımlandığı adres.
 /// Boş bırakılırsa uygulama yalnızca paket içindeki veriyi kullanır.
 ///
 /// Örnek: `https://raw.githubusercontent.com/KULLANICI/REPO/main/flutter_app/assets/market.json`
 const marketDataUrl = '';
+
+/// Uygulamada gösterilen gayrimenkul tipleri.
+/// Daire ve Müstakil / Villa şimdilik gizli. Geri açmak için:
+///   const aktifTipler = PropertyType.values;
+/// Formüller, form alanları ve testler olduğu gibi duruyor; yalnızca ekranda gösterilmiyorlar.
+const aktifTipler = [PropertyType.arsa, PropertyType.tarla];
+
+/// Konut (daire / müstakil) tiplerinden biri açık mı?
+final konutAktif = aktifTipler.any((t) => t == PropertyType.daire || t == PropertyType.mustakil);

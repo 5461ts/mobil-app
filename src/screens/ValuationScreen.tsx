@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chips, Label, NumberField, SelectField, TextField, ToggleRow } from '../components/ui';
+import { AKTIF_TIPLER } from '../config';
 import { getProvinces } from '../data/locations';
 import { PROPERTY_LABELS, PropertyType, valuate, ValuationInput, ValuationResult } from '../engine/valuation';
 import { donum } from '../lib/format';
 import { colors, typeColors } from '../theme';
 
-const TYPES: PropertyType[] = ['daire', 'mustakil', 'arsa', 'tarla'];
+const TYPES = AKTIF_TIPLER;
 
 
 function defaults(type: PropertyType, prev?: Partial<ValuationInput>): ValuationInput {
@@ -31,7 +32,7 @@ export default function ValuationScreen({
   initialType: PropertyType;
   onResult: (r: ValuationResult) => void;
 }) {
-  const [form, setForm] = useState<ValuationInput>(() => defaults(initialType));
+  const [form, setForm] = useState<ValuationInput>(() => defaults(TYPES.includes(initialType) ? initialType : TYPES[0]));
   const set = <K extends keyof ValuationInput>(k: K, v: ValuationInput[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const province = useMemo(() => getProvinces().find((p) => p.name === form.il), [form.il]);

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../config.dart';
 import '../engine/valuation.dart';
 import '../theme.dart';
 import '../util/format.dart';
@@ -18,7 +19,8 @@ class ValuationScreen extends StatefulWidget {
 }
 
 class _ValuationScreenState extends State<ValuationScreen> {
-  late ValuationInput f = ValuationInput.defaults(widget.initialType);
+  late ValuationInput f =
+      ValuationInput.defaults(aktifTipler.contains(widget.initialType) ? widget.initialType : aktifTipler.first);
   int _formKey = 0; // tip değişince sayı alanlarını sıfırlamak için
 
   void _set(VoidCallback fn) => setState(fn);
@@ -41,7 +43,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
             children: [
               const FieldLabel('Gayrimenkul tipi'),
               ColorChips<PropertyType>(
-                options: [for (final t in PropertyType.values) (t, propertyLabels[t]!, typeColors[t]!)],
+                options: [for (final t in aktifTipler) (t, propertyLabels[t]!, typeColors[t]!)],
                 value: f.type,
                 onChanged: (t) => _set(() {
                   // Tip değişse de konum ve tapu bilgisi (aynı taşınmaz) korunur

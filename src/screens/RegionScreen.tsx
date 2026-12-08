@@ -2,16 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BarList, ColumnChart } from '../components/charts';
 import { Card, Chips, SectionTitle, SelectField, Stat } from '../components/ui';
+import { KONUT_AKTIF } from '../config';
 import { District, getProvinces, priceHistory, provinceAverage, regionKfe } from '../data/locations';
 import { sayi } from '../lib/format';
 import { colors, typeColors } from '../theme';
 
 type Metric = 'konut' | 'arsa' | 'tarla';
 const METRIC_LABEL: Record<Metric, string> = { konut: 'Konut', arsa: 'Arsa', tarla: 'Tarla' };
+const METRICS: Metric[] = KONUT_AKTIF ? ['konut', 'arsa', 'tarla'] : ['arsa', 'tarla'];
 const METRIC_COLOR: Record<Metric, string> = { konut: typeColors.daire, arsa: typeColors.arsa, tarla: typeColors.tarla };
 
 export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeIl: (il: string) => void }) {
-  const [metric, setMetric] = useState<Metric>('konut');
+  const [metric, setMetric] = useState<Metric>(METRICS[0]);
   const [ilce, setIlce] = useState<string | undefined>();
   const province = getProvinces().find((p) => p.name === il) ?? getProvinces()[0];
   const selected: District | undefined = province.districts.find((d) => d.name === ilce);
@@ -53,7 +55,7 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
         />
         <View style={{ height: 12 }} />
         <Chips
-          options={(Object.keys(METRIC_LABEL) as Metric[]).map((m) => ({ value: m, label: METRIC_LABEL[m] }))}
+          options={METRICS.map((m) => ({ value: m, label: METRIC_LABEL[m] }))}
           value={metric}
           onChange={setMetric}
         />
@@ -96,19 +98,25 @@ export default function RegionScreen({ il, onChangeIl }: { il: string; onChangeI
         {selected ? (
           <View style={{ marginTop: 12, gap: 10 }}>
             <View style={styles.stats}>
-              <Stat compact label="Konut" value={`${sayi(selected.konut)} ₺`} sub="₺/m²" />
+              {KONUT_AKTIF ? <Stat compact label="Konut" value={`${sayi(selected.konut)} ₺`} sub="₺/m²" /> : null}
               <Stat compact label="Arsa" value={`${sayi(selected.arsa)} ₺`} sub="₺/m²" />
               <Stat compact label="Tarla" value={`${sayi(selected.tarla)} ₺`} sub="₺/m²" />
             </View>
             <View style={styles.stats}>
               <Stat compact label="12 ay değişim" value={`%${sayi(selected.trend, 1)}`} tone="up" sub={selected.trendKaynagi === 'kfe' ? 'TCMB KFE' : 'tahmini'} />
-              <Stat compact label="Kira getirisi" value={`%${sayi(selected.kiraGetirisi, 1)}`} />
-              <Stat compact label="Amortisman" value={`${sayi(100 / selected.kiraGetirisi, 1)} yıl`} />
+              {KONUT_AKTIF ? (
+                <>
+                  <Stat compact label="Kira getirisi" value={`%${sayi(selected.kiraGetirisi, 1)}`} />
+                  <Stat compact label="Amortisman" value={`${sayi(100 / selected.kiraGetirisi, 1)} yıl`} />
+                </>
+              ) : null}
             </View>
-            <Text style={styles.small}>
-              100 m² ortalama daire ≈ {sayi(selected.konut * 100)} ₺ · aylık kira ≈{' '}
-              {sayi((selected.konut * 100 * selected.kiraGetirisi) / 100 / 12)} ₺
-            </Text>
+            {KONUT_AKTIF ? (
+              <Text style={styles.small}>
+                100 m² ortalama daire ≈ {sayi(selected.konut * 100)} ₺ · aylık kira ≈{' '}
+                {sayi((selected.konut * 100 * selected.kiraGetirisi) / 100 / 12)} ₺
+              </Text>
+            ) : null}
             <Text style={styles.small}>
               Fiyat kaynağı: {selected.kaynak === 'ornek-tahmin' ? 'örnek tahmin (doğrulanmamış)' : selected.kaynak}
               {selected.veriTarihi ? ` · ${selected.veriTarihi}` : ''}

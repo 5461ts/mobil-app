@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'config.dart';
 import 'data/market.dart';
 import 'engine/valuation.dart';
 import 'screens/home_screen.dart';
@@ -52,7 +53,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int tab = 0;
-  PropertyType valType = PropertyType.daire;
+  PropertyType valType = aktifTipler.first;
   int valKey = 0;
   String regionIl = 'İstanbul';
 
@@ -84,7 +85,7 @@ class _ShellState extends State<Shell> {
         ),
       1 => ValuationScreen(key: ValueKey(valKey), initialType: valType, onResult: _openResult),
       2 => RegionScreen(il: regionIl, onChangeIl: (il) => setState(() => regionIl = il)),
-      _ => SavedScreen(onOpen: _openResult, onNew: () => _startValuation(PropertyType.daire)),
+      _ => SavedScreen(onOpen: _openResult, onNew: () => _startValuation(aktifTipler.first)),
     };
 
     return PopScope(

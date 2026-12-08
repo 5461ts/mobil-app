@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BarList } from '../components/charts';
 import { Card, SectionTitle, SelectField } from '../components/ui';
+import { AKTIF_TIPLER, KONUT_AKTIF } from '../config';
 import { allDistricts, dataSourceSummary, getProvinces, nationalAverage, provinceAverage } from '../data/locations';
 import { PROPERTY_LABELS, PropertyType, ValuationResult } from '../engine/valuation';
 import { sayi, tlKisa } from '../lib/format';
@@ -42,7 +43,7 @@ export default function HomeScreen({
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
         <Text style={styles.brand}>Değerim</Text>
-        <Text style={styles.heroTitle}>Ev, arsa ve tarlanızın değerini saniyeler içinde öğrenin</Text>
+        <Text style={styles.heroTitle}>{KONUT_AKTIF ? 'Ev, arsa' : 'Arsa'} ve tarlanızın değerini saniyeler içinde öğrenin</Text>
         <Text style={styles.heroSub}>
           {getProvinces().length} il, {allDistricts().length} ilçe için bölge fiyatları, trendler ve yatırım analizi.
         </Text>
@@ -50,7 +51,7 @@ export default function HomeScreen({
 
       <SectionTitle>Ne değerlemek istersiniz?</SectionTitle>
       <View style={styles.grid}>
-        {(Object.keys(PROPERTY_LABELS) as PropertyType[]).map((t) => (
+        {AKTIF_TIPLER.map((t) => (
           <Pressable
             key={t}
             onPress={() => onStart(t)}
@@ -66,7 +67,7 @@ export default function HomeScreen({
       <Card>
         <SectionTitle>Türkiye ortalamaları</SectionTitle>
         <View style={styles.avgRow}>
-          <Avg label="Konut" value={nationalAverage('konut')} color={typeColors.daire} />
+          {KONUT_AKTIF ? <Avg label="Konut" value={nationalAverage('konut')} color={typeColors.daire} /> : null}
           <Avg label="Arsa" value={nationalAverage('arsa')} color={typeColors.arsa} />
           <Avg label="Tarla" value={nationalAverage('tarla')} color={typeColors.tarla} />
         </View>
