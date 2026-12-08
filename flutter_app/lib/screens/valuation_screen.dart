@@ -1,10 +1,21 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../engine/valuation.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
+
+/// TKGM'nin resmi Parsel Sorgu uygulaması (açık bir API'si yok; kullanıcı sorgulayıp sonucu girer)
+final parselSorguUrl = Uri.parse('https://parselsorgu.tkgm.gov.tr/');
+
+const _parselIpucu = {
+  PropertyType.daire: 'Binanın bulunduğu ada/parsel. Daire alanı olarak tapudaki brüt m²’yi girin.',
+  PropertyType.mustakil: 'Parsel Sorgu’daki yüzölçümünü aşağıdaki “Bahçe / arsa payı” alanına yazın.',
+  PropertyType.arsa: 'Parsel Sorgu’daki yüzölçümünü ve niteliği kontrol edip aşağıya yazın.',
+  PropertyType.tarla: 'Parsel Sorgu’daki yüzölçümünü (m²) ve niteliği kontrol edip aşağıya yazın.',
+};
 
 const _egim = [('duz', 'Düz'), ('hafif', 'Hafif eğimli'), ('dik', 'Dik')];
 
@@ -44,7 +55,12 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 options: [for (final t in PropertyType.values) (t, propertyLabels[t]!, typeColors[t]!)],
                 value: f.type,
                 onChanged: (t) => _set(() {
-                  f = ValuationInput.defaults(t, il: f.il, ilce: f.ilce);
+                  // Tip değişse de konum ve tapu bilgisi (aynı taşınmaz) korunur
+                  final prev = f;
+                  f = ValuationInput.defaults(t, il: prev.il, ilce: prev.ilce)
+                    ..mahalle = prev.mahalle
+                    ..ada = prev.ada
+                    ..parsel = prev.parsel;
                   _formKey++;
                 }),
               ),
@@ -70,22 +86,39 @@ class _ValuationScreenState extends State<ValuationScreen> {
               ),
               const FieldLabel('Mahalle (isteğe bağlı)'),
               AppTextField(label: 'Mahalle', initial: f.mahalle, hint: 'Örn. Cumhuriyet Mah.', onChanged: (v) => f.mahalle = v),
-              if (!f.isKonut)
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const FieldLabel('Ada'),
-                      AppTextField(label: 'Ada', initial: f.ada, hint: 'Örn. 123', onChanged: (v) => f.ada = v),
-                    ]),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const FieldLabel('Ada'),
+                    AppTextField(label: 'Ada', initial: f.ada, hint: 'Örn. 123', onChanged: (v) => f.ada = v),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const FieldLabel('Parsel'),
+                    AppTextField(label: 'Parsel', initial: f.parsel, hint: 'Örn. 45', onChanged: (v) => f.parsel = v),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => launchUrl(parselSorguUrl, mode: LaunchMode.externalApplication),
+                  icon: const Icon(Icons.travel_explore, size: 18),
+                  label: const Text('TKGM Parsel Sorgu’da bak'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const FieldLabel('Parsel'),
-                      AppTextField(label: 'Parsel', initial: f.parsel, hint: 'Örn. 45', onChanged: (v) => f.parsel = v),
-                    ]),
-                  ),
-                ]),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(_parselIpucu[f.type]!, style: smallText),
               FieldLabel(
                 '${f.isKonut ? 'Brüt alan' : 'Yüzölçümü'}'
                 '${f.type == PropertyType.tarla && f.alan > 0 ? '  (${donum(f.alan)} dönüm)' : ''}',
