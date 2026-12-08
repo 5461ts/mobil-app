@@ -1,0 +1,232 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../app_state.dart';
+import '../engine/valuation.dart';
+import '../theme.dart';
+import '../util/format.dart';
+import '../widgets/charts.dart';
+import '../widgets/ui.dart';
+
+class ResultScreen extends StatelessWidget {
+  final ValuationResult result;
+  final ValueChanged<PropertyType> onNew;
+  const ResultScreen({super.key, required this.result, required this.onNew});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final r = result;
+    final i = r.input;
+    final saved = app.isSaved(r);
+    final fark = r.birimFiyat / r.bolgeBirimFiyat;
+    final konum = [i.mahalle, i.ilce, i.il].where((s) => s != null && s.isNotEmpty).join(', ');
+    final tColor = typeColors[i.type]!;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Analiz Raporu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Başlık kartı
+          Container(
+            padding: const EdgeInsets.all(20),
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(20)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: tColor, borderRadius: BorderRadius.circular(99)),
+                    child: Text(propertyLabels[i.type]!,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+                  ),
+                  const Spacer(),
+                  Text(tarih(r.createdAt), style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
+                ]),
+                const SizedBox(height: 12),
+                Text(konum, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                if ((i.ada ?? '').isNotEmpty && (i.parsel ?? '').isNotEmpty)
+                  Text('Ada ${i.ada} / Parsel ${i.parsel}',
+                      style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 13)),
+                const SizedBox(height: 16),
+                const Text('Tahmini piyasa değeri', style: TextStyle(color: Color(0xFF9FB3C8), fontSize: 13)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(tl(r.deger),
+                      style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800)),
+                ),
+                Text('${tlKisa(r.altSinir)} – ${tlKisa(r.ustSinir)}  ·  Güven %${r.guven}',
+                    style: const TextStyle(color: Color(0xFFC9F2E6), fontSize: 14)),
+              ],
+            ),
+          ),
+
+          AppCard(
+            child: Column(children: [
+              StatRow([
+                Stat(label: 'Birim fiyat', value: '${sayi(r.birimFiyat)} ₺/m²', sub: 'Bölge: ${sayi(r.bolgeBirimFiyat)} ₺/m²'),
+                Stat(
+                  label: 'Bölgeye göre',
+                  value: yuzde(fark),
+                  sub: fark >= 1 ? 'ortalamanın üstünde' : 'ortalamanın altında',
+                  subColor: fark >= 1 ? AppColors.success : AppColors.danger,
+                ),
+              ]),
+              const SizedBox(height: 10),
+              StatRow([
+                Stat(
+                    label: 'Alan',
+                    value: '${sayi(i.alan)} m²',
+                    sub: i.type == PropertyType.tarla ? '${donum(i.alan)} dönüm' : null),
+                Stat(
+                  label: 'Yıllık bölge artışı',
+                  value: '%${sayi(r.district.trend, 1)}',
+                  sub: r.district.trendKaynagi == 'kfe' ? 'TCMB KFE, 12 ay' : 'son 12 ay (tahmini)',
+                  subColor: AppColors.success,
+                ),
+              ]),
+              RangeBar(
+                  low: r.altSinir, mid: r.deger, high: r.ustSinir, avg: r.bolgeBirimFiyat * i.alan, format: tlKisa),
+            ]),
+          ),
+
+          if (i.isKonut && r.aylikKira != null)
+            AppCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const SectionTitle('Kira ve amortisman'),
+                StatRow([
+                  Stat(label: 'Tahmini aylık kira', value: tl(r.aylikKira!)),
+                  Stat(
+                    label: 'Amortisman',
+                    value: '${sayi(r.amortisman!, 1)} yıl',
+                    sub: 'Brüt getiri %${sayi(r.district.kiraGetirisi, 1)}',
+                  ),
+                ]),
+              ]),
+            ),
+
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SectionTitle('Değeri etkileyen faktörler'),
+              for (final f in r.factors.where((f) => (f.multiplier - 1).abs() > 0.004)) _FactorRow(f),
+              if (i.type == PropertyType.mustakil && (i.bahceAlani ?? 0) > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text('Değere ayrıca ${sayi(i.bahceAlani!)} m² bahçe / arsa payı eklendi.', style: smallText),
+                ),
+            ]),
+          ),
+
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SectionTitle('Birim fiyat geçmişi ve tahmin'),
+              ColumnChart(
+                data: [
+                  for (final g in r.gecmis) (kisaYil(g.yil), g.deger),
+                  for (final p in r.projeksiyon) (kisaYil(p.yil), r.birimFiyat * p.deger / r.deger),
+                ],
+                format: kisaBin,
+                forecastFrom: r.gecmis.length,
+                color: tColor,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${r.gecmisKaynagi == 'kfe' ? 'Geçmiş yıllar TCMB Konut Fiyat Endeksi (${r.district.bolge}) ile hesaplandı. ' : 'Geçmiş yıllar bölge trendinden türetilmiş tahmindir. '}'
+                'Kesikli sütunlar senaryo tahminidir (₺/m²).',
+                style: smallText,
+              ),
+              const SizedBox(height: 12),
+              StatRow([
+                for (final p in r.projeksiyon) Stat(compact: true, label: '${p.yil}', value: tlKisa(p.deger)),
+              ]),
+            ]),
+          ),
+
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SectionTitle('Yatırım değerlendirmesi'),
+              ScoreMeter(value: r.yatirimSkoru, label: 'Yatırım skoru'),
+              const SizedBox(height: 10),
+              Text(
+                'Skor; bölgenin son 12 aylık fiyat artışı, ${i.isKonut ? 'kira getirisi' : 'arazi likiditesi'} ve '
+                'tahmini değerin bölge ortalamasına göre konumuyla hesaplanır.',
+                style: smallText,
+              ),
+            ]),
+          ),
+
+          if (!saved)
+            AppButton('Analizi Kaydet', onPressed: () {
+              app.save(r);
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Portföye kaydedildi'), duration: Duration(milliseconds: 1500)));
+            })
+          else
+            AppButton('Kayıttan Sil', kind: ButtonKind.danger, onPressed: () {
+              app.remove(r);
+              Navigator.of(context).pop();
+            }),
+          const SizedBox(height: 10),
+          AppButton('Raporu Kopyala', kind: ButtonKind.outline, onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: _summary(r, konum)));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rapor özeti panoya kopyalandı'), duration: Duration(milliseconds: 1500)));
+            }
+          }),
+          const SizedBox(height: 10),
+          AppButton('Yeni Analiz', kind: ButtonKind.outline, onPressed: () => onNew(i.type)),
+          const SizedBox(height: 16),
+          Text(
+            'Fiyat kaynağı: ${r.district.kaynak != 'ornek-tahmin' ? r.district.kaynak : 'örnek tahmini veri'}'
+            '${r.district.veriTarihi != null ? ' (${r.district.veriTarihi})' : ''}. '
+            'Bu rapor bilgilendirme amaçlıdır. Kesin değer için yerinde inceleme yapan lisanslı bir değerleme uzmanına başvurun.',
+            textAlign: TextAlign.center,
+            style: smallText,
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  String _summary(ValuationResult r, String konum) {
+    final i = r.input;
+    return [
+      '${propertyLabels[i.type]} değer analizi — $konum',
+      'Alan: ${sayi(i.alan)} m²${i.type == PropertyType.tarla ? ' (${donum(i.alan)} dönüm)' : ''}',
+      'Tahmini değer: ${tl(r.deger)}',
+      'Aralık: ${tl(r.altSinir)} – ${tl(r.ustSinir)}',
+      'Birim fiyat: ${tl(r.birimFiyat)}/m²',
+      'Güven: %${r.guven}',
+    ].join('\n');
+  }
+}
+
+class _FactorRow extends StatelessWidget {
+  final Factor f;
+  const _FactorRow(this.f);
+
+  @override
+  Widget build(BuildContext context) {
+    final up = f.multiplier >= 1;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5))),
+      child: Row(children: [
+        Expanded(child: Text(f.label, style: const TextStyle(fontSize: 14))),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: up ? AppColors.successSoft : AppColors.dangerSoft,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(yuzde(f.multiplier),
+              style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w700, color: up ? AppColors.success : AppColors.danger)),
+        ),
+      ]),
+    );
+  }
+}

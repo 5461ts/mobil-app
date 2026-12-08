@@ -24,7 +24,9 @@ export function sayi(n: number, basamak = 0): string {
 export function yuzde(mult: number): string {
   const p = (mult - 1) * 100;
   const sign = p > 0 ? '+' : p < 0 ? '−' : '';
-  return `${sign}%${sayi(Math.abs(p), Math.abs(p) < 10 && p % 1 !== 0 ? 1 : 0)}`;
+  // 8.000000000000007 gibi kayan nokta artıklarını temizle
+  const abs = Math.round(Math.abs(p) * 10) / 10;
+  return `${sign}%${sayi(abs, abs < 10 && abs % 1 !== 0 ? 1 : 0)}`;
 }
 
 export function tarih(ts: number): string {

@@ -18,7 +18,12 @@ iOS ve Android'de çalışır (web önizlemesi de mevcut).
 - **Portföy** — analizleri cihazda kaydetme (AsyncStorage), toplam portföy değeri
 - TCMB Konut Fiyat Endeksi entegrasyonu ve CSV ile güncellenebilir ilçe fiyatları (bkz. *Gerçek veri*)
 
-## Çalıştırma
+## Flutter sürümü
+
+Aynı uygulamanın Flutter ile yazılmış hali `flutter_app/` klasöründedir
+(`cd flutter_app && flutter run -d chrome`). Ayrıntılar: [flutter_app/README.md](flutter_app/README.md).
+
+## Çalıştırma (Expo)
 
 ```bash
 npm install

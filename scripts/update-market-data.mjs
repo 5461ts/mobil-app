@@ -14,7 +14,8 @@
  *   API anahtarı EVDS'ye üye olunarak ücretsiz alınır; istekte `key` HTTP başlığında gönderilir.
  *
  * Çıktı:
- *   src/data/market.json  Uygulamanın paket içinde taşıdığı (ve uzaktan güncelleyebildiği) veri.
+ *   src/data/market.json          Expo uygulamasının verisi
+ *   flutter_app/assets/market.json Flutter uygulamasının verisi (aynı içerik)
  *
  * Yöntem:
  *   - Her bölgenin yıllık değişimi = son ay KFE / 12 ay önceki KFE − 1
@@ -29,7 +30,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CSV_PATH = path.join(ROOT, 'data/fiyatlar.csv');
 const NUTS_PATH = path.join(ROOT, 'data/nuts2.json');
-const OUT_PATH = path.join(ROOT, 'src/data/market.json');
+// Expo (src/) ve Flutter (flutter_app/assets/) uygulamaları aynı veriyi kullanır
+const OUT_PATHS = [path.join(ROOT, 'src/data/market.json'), path.join(ROOT, 'flutter_app/assets/market.json')];
 
 const args = new Set(process.argv.slice(2));
 const OFFLINE = args.has('--offline');
@@ -237,9 +239,12 @@ async function main() {
     kfe,
     fiyatlar: prices,
   };
-  fs.writeFileSync(OUT_PATH, JSON.stringify(out, null, 1) + '\n');
+  const json = JSON.stringify(out, null, 1) + '\n';
+  for (const p of OUT_PATHS) {
+    if (fs.existsSync(path.dirname(p))) fs.writeFileSync(p, json);
+  }
 
-  console.log(`✓ ${prices.length} ilçe yazıldı → ${path.relative(ROOT, OUT_PATH)}`);
+  console.log(`✓ ${prices.length} ilçe yazıldı → ${OUT_PATHS.map((p) => path.relative(ROOT, p)).join(', ')}`);
   console.log(kfe ? `✓ KFE son dönem: ${kfe.sonDonem}, Türkiye yıllık: %${kfe.turkiye?.annualChange?.toFixed(1) ?? '—'}` : '• KFE: yok (CSV trendleri kullanıldı)');
   for (const w of warnings) console.warn(`! ${w}`);
 }
