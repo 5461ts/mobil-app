@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Harita karoları ve uygulama içi Parsel Sorgu için -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Değerim"
         android:name="${applicationName}"

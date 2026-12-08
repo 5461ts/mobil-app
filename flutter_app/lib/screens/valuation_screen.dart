@@ -1,20 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../engine/valuation.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
-
-/// TKGM'nin resmi Parsel Sorgu uygulaması (açık bir API'si yok; kullanıcı sorgulayıp sonucu girer)
-final parselSorguUrl = Uri.parse('https://parselsorgu.tkgm.gov.tr/');
+import 'map_area_screen.dart';
+import 'parsel_sorgu_screen.dart';
 
 const _parselIpucu = {
-  PropertyType.daire: 'Binanın bulunduğu ada/parsel. Daire alanı olarak tapudaki brüt m²’yi girin.',
-  PropertyType.mustakil: 'Parsel Sorgu’daki yüzölçümünü aşağıdaki “Bahçe / arsa payı” alanına yazın.',
-  PropertyType.arsa: 'Parsel Sorgu’daki yüzölçümünü ve niteliği kontrol edip aşağıya yazın.',
-  PropertyType.tarla: 'Parsel Sorgu’daki yüzölçümünü (m²) ve niteliği kontrol edip aşağıya yazın.',
+  PropertyType.daire: 'Binanın bulunduğu ada/parseli Parsel Sorgu’da görebilirsiniz. Daire alanı olarak tapudaki brüt m²’yi girin.',
+  PropertyType.mustakil: 'Parsel Sorgu’dan ya da haritada çizerek bulduğunuz alan “Bahçe / arsa payı” kutusuna yazılır.',
+  PropertyType.arsa: 'Parsel Sorgu’dan ya da haritada köşelere dokunarak bulduğunuz alan yüzölçümüne yazılır.',
+  PropertyType.tarla: 'Parsel Sorgu’dan ya da haritada köşelere dokunarak bulduğunuz alan yüzölçümüne yazılır.',
 };
 
 const _egim = [('duz', 'Düz'), ('hafif', 'Hafif eğimli'), ('dik', 'Dik')];
@@ -102,21 +100,13 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 ),
               ]),
               const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => launchUrl(parselSorguUrl, mode: LaunchMode.externalApplication),
-                  icon: const Icon(Icons.travel_explore, size: 18),
-                  label: const Text('TKGM Parsel Sorgu’da bak'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                  ),
-                ),
-              ),
+              Row(children: [
+                Expanded(child: _araciDugme(Icons.travel_explore, 'Parsel Sorgu', _parselSorgu)),
+                if (f.type != PropertyType.daire) ...[
+                  const SizedBox(width: 10),
+                  Expanded(child: _araciDugme(Icons.draw_outlined, 'Haritada ölç', _haritadaOlc)),
+                ],
+              ]),
               const SizedBox(height: 6),
               Text(_parselIpucu[f.type]!, style: smallText),
               FieldLabel(
@@ -149,6 +139,51 @@ class _ValuationScreenState extends State<ValuationScreen> {
       ],
     );
   }
+
+  /// Parsel Sorgu / harita sonucunun yazılacağı alan: müstakilde bahçe, arsa ve tarlada yüzölçümü
+  String? get _alanHedefi => switch (f.type) {
+        PropertyType.daire => null,
+        PropertyType.mustakil => 'Bahçe / arsa payı',
+        _ => 'Yüzölçümü',
+      };
+
+  void _alanUygula(double? m2) {
+    if (m2 == null || m2 <= 0 || !mounted) return;
+    _set(() {
+      if (f.type == PropertyType.mustakil) {
+        f.bahceAlani = m2;
+      } else {
+        f.alan = m2;
+      }
+      _formKey++; // sayı kutularını yeni değerle yeniden kur
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('${_alanHedefi!}: ${sayi(m2)} m² forma yazıldı'),
+      duration: const Duration(milliseconds: 1800),
+    ));
+  }
+
+  Future<void> _parselSorgu() async => _alanUygula(await parselSorguAc(context, hedef: _alanHedefi));
+
+  Future<void> _haritadaOlc() async {
+    final m2 = await Navigator.of(context).push<double>(
+      MaterialPageRoute(builder: (_) => MapAreaScreen(il: f.il, hedef: _alanHedefi!)),
+    );
+    _alanUygula(m2);
+  }
+
+  Widget _araciDugme(IconData icon, String text, VoidCallback onPressed) => OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(text),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        ),
+      );
 
   Widget _cardTitle(String t) =>
       Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.text));
