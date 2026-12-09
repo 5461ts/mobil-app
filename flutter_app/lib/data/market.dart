@@ -214,10 +214,12 @@ class MarketData {
     );
   }
 
-  static Future<MarketData> loadBundled() async {
-    final raw = await rootBundle.loadString('assets/market.json');
-    return MarketData.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  }
+  static Future<MarketData> loadBundled() async => parse(await rootBundle.loadString('assets/market.json'));
+
+  /// JSON ayrı bir iş parçacığında çözülür; açılış ekranı ve arayüz takılmaz.
+  static Future<MarketData> parse(String raw) => compute(_coz, raw);
+
+  static MarketData _coz(String raw) => MarketData.fromJson(jsonDecode(raw) as Map<String, dynamic>);
 }
 
 /// Uygulama genelinde paylaşılan veri; uzaktan güncellenince dinleyiciler yeniden çizilir.

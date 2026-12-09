@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/market.json
     - assets/ikon.png
+    - assets/acilis.png
     - assets/yasal/
 
   # To add assets to your application, add an assets section, like this:

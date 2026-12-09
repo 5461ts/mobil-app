@@ -39,7 +39,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Hakkında', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaBoslugu(context),
         children: [
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -162,7 +162,7 @@ class YasalMetinScreen extends StatelessWidget {
             if (!snap.hasData) return const Center(child: CircularProgressIndicator());
             return SelectionArea(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                padding: sayfaBoslugu(context, yatay: 20, ust: 8, alt: 32),
                 children: markdownBloklari(snap.data!),
               ),
             );

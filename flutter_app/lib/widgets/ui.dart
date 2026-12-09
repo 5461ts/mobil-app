@@ -260,12 +260,16 @@ class ToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5))),
-        child: SwitchListTile.adaptive(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          title: Text(label, style: const TextStyle(fontSize: 15, color: AppColors.text)),
-          value: value,
-          onChanged: onChanged,
+        // Beyaz kartın üstünde dokunma efekti görünsün diye kendi (saydam) Material katmanı
+        child: Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile.adaptive(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(label, style: const TextStyle(fontSize: 15, color: AppColors.text)),
+            value: value,
+            onChanged: onChanged,
+          ),
         ),
       );
 }
@@ -464,3 +468,10 @@ const smallText = TextStyle(fontSize: 12, color: AppColors.muted);
 
 /// Türkçe kurallarına uygun küçük harf (İ→i, I→ı); arama için.
 String trLower(String s) => s.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+
+/// Üstten açılan sayfaların kaydırılan içerik boşluğu: çentik, yan kenarlar ve
+/// iPhone'un alttaki çizgisi (ana ekran göstergesi) hesaba katılır; son satır onun altına girmez.
+EdgeInsets sayfaBoslugu(BuildContext context, {double yatay = 16, double ust = 16, double alt = 16}) {
+  final p = MediaQuery.paddingOf(context);
+  return EdgeInsets.fromLTRB(yatay + p.left, ust, yatay + p.right, alt + p.bottom);
+}

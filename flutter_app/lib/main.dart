@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show DeviceOrientation, SystemChrome, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -11,15 +12,84 @@ import 'screens/saved_screen.dart';
 import 'screens/valuation_screen.dart';
 import 'services/remote_data.dart';
 import 'theme.dart';
+import 'widgets/logo.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final market = MarketStore(await MarketData.loadBundled());
-  final state = AppState(market);
-  runApp(DegerimApp(state: state));
-  await state.loadSaved();
-  state.hesabiBaslat();
-  refreshMarketData(market);
+void main() {
+  // Telefonun kendi açılış ekranı, logo görseli belleğe alınana dek ekranda kalır (birkaç ms);
+  // sonra Flutter aynı görseli çizer, geçiş fark edilmez. Veri arka planda hazırlanır.
+  WidgetsFlutterBinding.ensureInitialized().deferFirstFrame();
+  // Telefonda dikey kullanılır (yatayda formlar sığmaz). Büyük ekranlı tablet/katlanabilirlerde
+  // Android 16+ bunu yok sayabilir; o durumda düzen ortada telefon genişliğinde kalır (DegerimApp).
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(const Baslangic());
+}
+
+/// Logonun açılışta en az bu kadar görünmesi (telefonun kendi açılış ekranı süresine ek olarak).
+const _enAzAcilis = Duration(milliseconds: 600);
+
+class Baslangic extends StatefulWidget {
+  const Baslangic({super.key});
+
+  @override
+  State<Baslangic> createState() => _BaslangicState();
+}
+
+class _BaslangicState extends State<Baslangic> {
+  AppState? _state;
+  bool _gorselIstendi = false;
+  bool _ilkKareSerbest = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hazirla();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_gorselIstendi) return;
+    _gorselIstendi = true;
+    final yapilandirma = ImageConfiguration(bundle: rootBundle, devicePixelRatio: View.of(context).devicePixelRatio);
+    final akis = acilisGorseli.resolve(yapilandirma);
+    late final ImageStreamListener dinleyici;
+    void serbest() {
+      if (_ilkKareSerbest) return;
+      _ilkKareSerbest = true;
+      akis.removeListener(dinleyici);
+      WidgetsBinding.instance.allowFirstFrame();
+    }
+
+    dinleyici = ImageStreamListener((_, _) => serbest(), onError: (_, _) => serbest());
+    akis.addListener(dinleyici);
+    Future<void>.delayed(const Duration(seconds: 1), serbest); // görsel gecikirse açılışı bekletme
+  }
+
+  Future<void> _hazirla() async {
+    final sure = Stopwatch()..start();
+    final market = MarketStore(await baslangicVerisi());
+    final state = AppState(market);
+    await state.loadSaved();
+    final kalan = _enAzAcilis - sure.elapsed;
+    if (kalan > Duration.zero) await Future<void>.delayed(kalan);
+    if (!mounted) return;
+    setState(() => _state = state);
+    // Ağ gerektirenler ana ekran açıldıktan sonra başlar
+    state.hesabiBaslat();
+    refreshMarketData(market);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _state;
+    return MediaQuery.fromView(
+      view: View.of(context),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        child: s == null ? const AcilisEkrani() : DegerimApp(state: s),
+      ),
+    );
+  }
 }
 
 class DegerimApp extends StatelessWidget {

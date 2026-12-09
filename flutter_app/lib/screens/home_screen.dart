@@ -80,15 +80,25 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         const SectionTitle('Ne değerlemek istersiniz?'),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.35,
-          children: [for (final t in aktifTipler) _TypeTile(type: t, onTap: () => onStart(t))],
-        ),
+        // İkişerli satırlar; kutu yüksekliği yazı büyüklüğüne göre uzar (sabit oranlı ızgara taşıyordu)
+        for (var k = 0; k < aktifTipler.length; k += 2)
+          Padding(
+            padding: EdgeInsets.only(top: k == 0 ? 0 : 12),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _TypeTile(type: aktifTipler[k], onTap: () => onStart(aktifTipler[k]))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: k + 1 < aktifTipler.length
+                        ? _TypeTile(type: aktifTipler[k + 1], onTap: () => onStart(aktifTipler[k + 1]))
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(height: 16),
         AppCard(
           child: Column(
@@ -206,13 +216,15 @@ class _TypeTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 118),
           decoration: BoxDecoration(border: Border(top: BorderSide(color: c, width: 4))),
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Icon(_icons[type], color: c, size: 30),
-              const Spacer(),
+              const SizedBox(height: 14),
               Text(propertyLabels[type]!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               Text(_desc[type]!, style: smallText),
             ],

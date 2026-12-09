@@ -26,7 +26,7 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Analiz Raporu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaBoslugu(context),
         children: [
           // Başlık kartı
           Container(
@@ -37,12 +37,16 @@ class ResultScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: tColor, borderRadius: BorderRadius.circular(99)),
-                    child: Text(propertyLabels[i.type]!,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: tColor, borderRadius: BorderRadius.circular(99)),
+                      child: Text(propertyLabels[i.type]!,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   const Spacer(),
                   Text(tarih(r.createdAt), style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
                 ]),

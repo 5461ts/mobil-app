@@ -24,6 +24,9 @@ class ColumnChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final max = data.map((d) => d.$2).fold<double>(1, (a, b) => b > a ? b : a);
+    // Sütun üstündeki değer yazısının yeri; büyük yazı ayarında da sütun sığsın
+    final etiket = MediaQuery.textScalerOf(context).scale(9) * 1.5 + 4;
+    final enUzun = (height - etiket).clamp(8.0, height);
     return Column(
       children: [
         SizedBox(
@@ -45,7 +48,7 @@ class ColumnChart extends StatelessWidget {
                       FractionallySizedBox(
                         widthFactor: 0.78,
                         child: _Bar(
-                          height: (data[i].$2 / max * (height - 22)).clamp(4, height),
+                          height: (data[i].$2 / max * enUzun).clamp(4, enUzun),
                           color: color,
                           dashed: forecastFrom != null && i >= forecastFrom!,
                         ),
@@ -269,15 +272,19 @@ class RangeBar extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text('Alt: ${format(low)}', style: smallText), Text('Üst: ${format(high)}', style: smallText)],
+            children: [
+              Flexible(child: Text('Alt: ${format(low)}', style: smallText)),
+              const SizedBox(width: 8),
+              Flexible(child: Text('Üst: ${format(high)}', style: smallText, textAlign: TextAlign.end)),
+            ],
           ),
           const SizedBox(height: 6),
-          Row(children: [
-            _dot(AppColors.navy),
-            const Text('Tahmin', style: smallText),
-            const SizedBox(width: 12),
-            _dot(AppColors.accent),
-            const Flexible(child: Text('Bölge ortalaması (aynı alan)', style: smallText)),
+          Wrap(spacing: 12, runSpacing: 4, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [_dot(AppColors.navy), const Text('Tahmin', style: smallText)]),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              _dot(AppColors.accent),
+              const Flexible(child: Text('Bölge ortalaması (aynı alan)', style: smallText)),
+            ]),
           ]),
         ],
       ),

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0E7C66</color>
+    <!-- Açılış ekranı zemini (bkz. drawable/launch_background.xml, values-v31/styles.xml).
+         scripts/ikon-uret.py yazar; elle değiştirmeyin. -->
+    <color name="acilis_zemin">#07342E</color>
 </resources>
