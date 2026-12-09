@@ -204,11 +204,17 @@ class ScoreMeter extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
-            Text.rich(TextSpan(
-              text: '$value',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: c),
-              children: [TextSpan(text: ' / 100 · $t', style: smallText)],
-            )),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text.rich(
+                TextSpan(
+                  text: '$value',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: c),
+                  children: [TextSpan(text: ' / 100 · $t', style: smallText)],
+                ),
+                textAlign: TextAlign.end,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),

@@ -87,10 +87,16 @@ class SavedScreen extends StatelessWidget {
                         ]),
                       ),
                       const SizedBox(width: 8),
-                      Center(
-                        child: Text(tlKisa(r.deger),
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                      // Büyük yazıda tutar kendi payına sığacak kadar küçülür, satırı taşırmaz
+                      Flexible(
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(tlKisa(r.deger),
+                                style: const TextStyle(
+                                    fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                          ),
+                        ),
                       ),
                     ]),
                   ),

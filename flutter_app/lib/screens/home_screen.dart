@@ -186,8 +186,16 @@ class HomeScreen extends StatelessWidget {
                             Text('${sayi(r.input.alan)} m²', style: smallText),
                           ]),
                         ),
-                        Text(tlKisa(r.deger),
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                        const SizedBox(width: 8),
+                        // Büyük yazıda tutar kendi payına sığacak kadar küçülür, satırı taşırmaz
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(tlKisa(r.deger),
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                          ),
+                        ),
                       ]),
                     ),
                   ),

@@ -36,20 +36,22 @@ class ResultScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Flexible(
-                    child: Container(
+                // Dar ekranda / büyük yazıda tarih etiketin altına iner
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(color: tColor, borderRadius: BorderRadius.circular(99)),
                       child: Text(propertyLabels[i.type]!,
-                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Spacer(),
-                  Text(tarih(r.createdAt), style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
-                ]),
+                    Text(tarih(r.createdAt), style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Text(konum, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
                 if ((i.ada ?? '').isNotEmpty && (i.parsel ?? '').isNotEmpty)
@@ -293,10 +295,15 @@ class _SenaryoSatir extends StatelessWidget {
           Expanded(
             child: Text(sc.baslik, style: TextStyle(fontWeight: FontWeight.w700, color: renk, fontSize: 14)),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-            child: Text(sc.sure, style: const TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+              child: Text(sc.sure,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
+            ),
           ),
         ]),
         const SizedBox(height: 6),
@@ -310,7 +317,9 @@ class _SenaryoSatir extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(fark, style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          Flexible(
+            child: Text(fark, style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          ),
         ]),
         const SizedBox(height: 4),
         Text(sc.aciklama, style: smallText),

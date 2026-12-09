@@ -27,6 +27,7 @@ Future<void> _yaziTipleriniYukle() async {
   }
   await roboto.load();
   if (Platform.environment['GITHUB_ACTIONS'] == 'true') {
+    // ignore: avoid_print
     print('::notice title=ekran-uyum yazı tipi::$klasor bulundu=${File('$klasor/roboto-regular.ttf').existsSync()}');
   }
   final ikon = FontLoader('MaterialIcons');
@@ -142,6 +143,7 @@ void main() {
 
       if (hatalar.isNotEmpty && Platform.environment['GITHUB_ACTIONS'] == 'true') {
         // GitHub'da hata özeti herkese açık not olarak görünür
+        // ignore: avoid_print
         print('::error title=ekran-uyum $ad x$olcek::${hatalar.toSet().join(' | ')}');
       }
       expect(hatalar, isEmpty, reason: hatalar.toSet().join('\n'));
