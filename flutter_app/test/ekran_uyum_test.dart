@@ -26,6 +26,9 @@ Future<void> _yaziTipleriniYukle() async {
     if (f.existsSync()) roboto.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
   }
   await roboto.load();
+  if (Platform.environment['GITHUB_ACTIONS'] == 'true') {
+    print('::notice title=ekran-uyum yazı tipi::$klasor bulundu=${File('$klasor/roboto-regular.ttf').existsSync()}');
+  }
   final ikon = FontLoader('MaterialIcons');
   final f = File('$klasor/materialicons-regular.otf');
   if (f.existsSync()) ikon.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
@@ -137,6 +140,10 @@ void main() {
         FlutterError.onError = eski;
       }
 
+      if (hatalar.isNotEmpty && Platform.environment['GITHUB_ACTIONS'] == 'true') {
+        // GitHub'da hata özeti herkese açık not olarak görünür
+        print('::error title=ekran-uyum $ad x$olcek::${hatalar.toSet().join(' | ')}');
+      }
       expect(hatalar, isEmpty, reason: hatalar.toSet().join('\n'));
     });
   }
