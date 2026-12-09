@@ -8,6 +8,7 @@ import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/screens/harita_screen.dart';
 import 'package:degerim/services/harita.dart';
 import 'package:degerim/services/tkgm_dosya.dart';
+import 'package:degerim/widgets/tkgm_rehberi.dart';
 
 import 'bos_karo.dart';
 
@@ -90,7 +91,7 @@ void main() {
   testWidgets('haritada dokunarak sınır çizilir, alan gösterilir, sonuç döner', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    List<(double, double)>? sonuc;
+    HaritaSonucu? sonuc;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -99,7 +100,7 @@ void main() {
               child: TextButton(
                 onPressed: () async {
                   sonuc = await Navigator.of(c)
-                      .push<List<(double, double)>>(MaterialPageRoute(builder: (_) => const HaritaEkrani()));
+                      .push<HaritaSonucu>(MaterialPageRoute(builder: (_) => const HaritaEkrani()));
                 },
                 child: const Text('aç'),
               ),
@@ -131,7 +132,98 @@ void main() {
 
     await tester.tap(dugme);
     await tester.pumpAndSettle();
-    expect(sonuc, hasLength(3));
-    expect(jeodezikAlan(sonuc!), greaterThan(0));
+    expect(sonuc!.sinir, hasLength(3));
+    expect(sonuc!.tkgm, isNull);
+    expect(jeodezikAlan(sonuc!.sinir), greaterThan(0));
+  });
+
+  test('konumdan adres okunur (il, ilçe adayları, mahalle)', () {
+    final a = adresOku(jsonEncode({
+      'address': {
+        'suburb': 'Gaziosmanpaşa Mahallesi',
+        'town': 'Gölbaşı',
+        'province': 'Ankara',
+        'country_code': 'tr',
+      },
+    }))!;
+    expect(a.il, 'Ankara');
+    expect(a.ilceAdaylari, ['Gölbaşı']);
+    expect(a.mahalle, 'Gaziosmanpaşa Mah.');
+    final koy = adresOku(jsonEncode({
+      'address': {'village': 'Alibeyhöyüğü', 'county': 'Çumra', 'state': 'Konya', 'country_code': 'tr'},
+    }))!;
+    expect((koy.il, koy.mahalle), ('Konya', 'Alibeyhöyüğü'));
+    expect(koy.ilceAdaylari, ['Çumra']);
+    expect(adresOku(jsonEncode({'address': {'country_code': 'gr', 'state': 'Attica'}})), isNull);
+    expect(adresOku(jsonEncode({'error': 'Unable to geocode'})), isNull);
+  });
+
+  test('TKGM dosyasında en büyük parça, kapanış noktası olmadan seçilir', () {
+    final p = tkgmDosyasiniOku(jsonEncode({
+      'type': 'Feature',
+      'properties': {},
+      'geometry': {
+        'type': 'MultiPolygon',
+        'coordinates': [
+          [
+            [[32.7, 37.1], [32.7001, 37.1], [32.7001, 37.1001], [32.7, 37.1]],
+          ],
+          [
+            [[32.8, 37.2], [32.81, 37.2], [32.81, 37.21], [32.8, 37.21], [32.8, 37.2]],
+          ],
+        ],
+      },
+    }));
+    expect(p.enBuyukSinir, [(37.2, 32.8), (37.2, 32.81), (37.21, 32.81), (37.21, 32.8)]);
+  });
+
+  testWidgets('TKGM rehberi: adımlar görünür, seçilen dosyadaki parsel haritaya aynen çizilir', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tkgmDosyaSeciciTest = () async => jsonEncode({
+      'type': 'Feature',
+      'properties': {'Ada': '101', 'ParselNo': '5', 'Alan': '1.250,50', 'Nitelik': 'TARLA'},
+      'geometry': {
+        'type': 'Polygon',
+        'coordinates': [
+          [[32.7, 37.1], [32.701, 37.1], [32.701, 37.101], [32.7, 37.101], [32.7, 37.1]],
+        ],
+      },
+    });
+    addTearDown(() => tkgmDosyaSeciciTest = null);
+
+    HaritaSonucu? sonuc;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (c) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () async {
+                sonuc = await Navigator.of(c).push<HaritaSonucu>(MaterialPageRoute(builder: (_) => const HaritaEkrani()));
+              },
+              child: const Text('aç'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('aç'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text("TKGM'den parseli aynen al"));
+    await tester.pumpAndSettle();
+    expect(find.text("TKGM Parsel Sorgu'yu aç"), findsOneWidget);
+    expect(find.textContaining('"İndir"e dokunun'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('İndirdiğim dosyayı seç'));
+    await tester.tap(find.text('İndirdiğim dosyayı seç'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Ada 101 / Parsel 5'), findsOneWidget);
+    expect(find.textContaining('Tapu alanı 1.251 m²'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Bu sınırı kullan'));
+    await tester.pumpAndSettle();
+    expect(sonuc!.sinir, hasLength(4));
+    expect(sonuc!.tkgm!.parsel, '5');
   });
 }

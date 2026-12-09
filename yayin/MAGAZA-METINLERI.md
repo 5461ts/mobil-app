@@ -54,7 +54,7 @@ TARLA İÇİN
 Arazi niteliği (kuru, sulu, bağ-bahçe, zeytinlik, çayır), su kaynağı, toprak kalitesi, merkeze uzaklık, elektrik, yol ve eğim. Alan dönüm olarak da gösterilir.
 
 PARSELİ HARİTADA İŞARETLEME
-Uydu görüntüsünde parselinizi bulun, köşelerine dokunun; alan (m² ve dönüm) otomatik hesaplansın, parsel raporda haritayla gösterilsin. Yer arama ve "Konumuma git" ile arazinizi hızla bulun.
+Uydu görüntüsünde parselinizi bulun, köşelerine dokunun; alan (m² ve dönüm), il, ilçe ve mahalle otomatik dolsun, parsel raporda haritayla gösterilsin. TKGM Parsel Sorgu'dan indirdiğiniz parsel ise haritada aynen çizilir. Yer arama ve "Konumuma git" ile arazinizi hızla bulun.
 
 TKGM PARSEL DOSYASINDAN DOLDURMA
 TKGM Parsel Sorgu'dan indirdiğiniz GeoJSON veya KML dosyasını seçin; il, ilçe, mahalle, ada, parsel ve yüzölçümü forma otomatik aktarılsın. Dosya yalnızca telefonunuzda okunur.
@@ -145,7 +145,7 @@ küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşım�
 | Kişisel bilgiler → E-posta adresi | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
 | Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri, Hesap yönetimi |
 
-Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama konum yalnızca cihazda haritayı ortalamak için kullanılır, kaydedilmez ve gönderilmez (Google Play: cihazda kalan veri "toplanan veri" sayılmaz; Apple: "Data Not Collected"). Haritada çizilen parsel sınırı rapor içeriğidir; hesap açılıp yedeklenirse rapor verisi olarak yukarıda bildirildi.
+Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama konum yalnızca cihazda haritayı ortalamak için kullanılır, kaydedilmez ve gönderilmez (Google Play: cihazda kalan veri "toplanan veri" sayılmaz; Apple: "Data Not Collected"). Haritada çizilen parselin orta noktası il/ilçe/mahalleyi bulmak için OpenStreetMap Nominatim'e bir kez gönderilir; bu, kullanıcının/cihazın konumu değil, işaretlenen arazinin konumudur ve kayıt altına alınmaz. Haritada çizilen parsel sınırı rapor içeriğidir; hesap açılıp yedeklenirse rapor verisi olarak yukarıda bildirildi.
 
 ---
 

@@ -17,12 +17,12 @@ Her özellik (imar durumu, emsal, yol cephesi, su kaynağı, eğim vb.) değeri 
 
 - **Harita:** © OpenStreetMap katkıcıları (ODbL lisansı) — openstreetmap.org/copyright
 - **Uydu görüntüsü:** Esri World Imagery (Esri, Maxar, Earthstar Geographics)
-- **Yer arama:** OpenStreetMap Nominatim
+- **Yer arama ve il/ilçe/mahalle bulma:** OpenStreetMap Nominatim
 - Haritada çizilen sınırdan hesaplanan alan yaklaşıktır; tapudaki yüzölçümü esastır.
 
 ## TKGM
 
-Uygulama TKGM servislerine bağlanmaz. "TKGM parsel dosyasından doldur" özelliği yalnızca TKGM Parsel Sorgu'dan kendi indirdiğiniz dosyayı cihazınızda okur; dosyadaki parsel sınırı haritada gösterilir. "TKGM Parsel Sorgu'da bul" bağlantısı TKGM'nin kendi sayfasını tarayıcıda açar.
+Uygulama TKGM servislerine bağlanmaz. "TKGM parsel dosyasından doldur" özelliği yalnızca TKGM Parsel Sorgu'dan kendi indirdiğiniz dosyayı cihazınızda okur; dosyadaki parsel sınırı haritada aynen gösterilir. "TKGM'den parseli aynen al" rehberi TKGM'nin kendi sayfasını tarayıcıda açar; sorguyu orada kullanıcı yapar.
 
 ## Önemli
 

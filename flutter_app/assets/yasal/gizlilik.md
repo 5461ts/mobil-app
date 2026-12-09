@@ -31,8 +31,9 @@ Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel veril
 - **Konumuma git:** Yalnızca bu düğmeye bastığınızda ve izin verirseniz telefonunuzun konumu alınır; harita o noktaya getirilir. Konumunuz kaydedilmez ve hiçbir sunucuya gönderilmez.
 - **Harita görüntüleri:** Harita ve uydu görüntüleri OpenStreetMap Vakfı (harita) ve Esri (uydu) sunucularından indirilir. Bu sırada yalnızca görüntülenen harita parçası istenir; her web isteğinde olduğu gibi IP adresiniz bu sunucuların teknik kayıtlarında kısa süre tutulabilir.
 - **Yer arama:** Arama kutusuna yazdığınız metin, "Ara" dediğinizde OpenStreetMap Nominatim hizmetine gönderilir. Başka bilgi gönderilmez.
+- **İl / ilçe / mahalleyi doldurma:** Haritada "Bu sınırı kullan" dediğinizde, çizdiğiniz parselin orta noktasının koordinatı il, ilçe ve mahalleyi bulmak için bir kez OpenStreetMap Nominatim hizmetine gönderilir. Bu, telefonunuzun konumu değil, haritada işaretlediğiniz yerdir; başka bilgi gönderilmez. TKGM dosyasından il ve ilçe geldiyse bu sorgu yapılmaz.
 - Haritada çizdiğiniz parsel sınırı cihazınızda hesaplanır ve yalnızca raporunuzla birlikte saklanır.
-- **TKGM:** Uygulama TKGM'ye bağlanmaz. "TKGM Parsel Sorgu'da bul" bağlantısı TKGM'nin kendi sayfasını tarayıcınızda açar.
+- **TKGM:** Uygulama TKGM'ye bağlanmaz. "TKGM'den parseli aynen al" rehberindeki bağlantı TKGM'nin kendi sayfasını tarayıcınızda açar; sorguyu orada siz yaparsınız ve indirdiğiniz dosya yalnızca telefonunuzda okunur.
 
 ## 6. İşleme amaçları ve hukuki sebepler
 

@@ -1,16 +1,15 @@
-import 'dart:convert';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../config.dart';
 import '../data/market.dart';
 import '../engine/valuation.dart';
+import '../services/harita.dart';
 import '../services/tkgm_dosya.dart';
 import 'harita_screen.dart';
 import '../theme.dart';
 import '../util/format.dart';
+import '../widgets/tkgm_rehberi.dart';
 import '../widgets/ui.dart';
 
 const _egim = [('duz', 'Düz'), ('hafif', 'Hafif eğimli'), ('dik', 'Dik')];
@@ -34,77 +33,117 @@ class _ValuationScreenState extends State<ValuationScreen> {
 
   void _set(VoidCallback fn) => setState(fn);
 
-  /// Kullanıcının TKGM Parsel Sorgu'dan indirdiği GeoJSON / KML dosyasını okur ve formu doldurur.
+  /// TKGM rehberini açar; kullanıcının TKGM Parsel Sorgu'dan indirdiği dosyayla formu doldurur.
   Future<void> _tkgmDosyasiYukle(MarketData m) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final dosya = await FilePicker.pickFile(dialogTitle: 'TKGM parsel dosyası (GeoJSON / KML)');
-      if (dosya == null) return;
-      final bytes = await dosya.readAsBytes();
-      final p = tkgmDosyasiniOku(utf8.decode(bytes, allowMalformed: true));
-      final uyarilar = <String>[];
-
-      final il = _eslestir(p.il, [for (final x in m.provinces) x.name]);
-      final ilce = il == null ? null : _eslestir(p.ilce, [for (final d in m.province(il)!.districts) d.name]);
-      if (p.il != null && il == null) uyarilar.add('"${p.il}" ili listede bulunamadı');
-      if (p.ilce != null && il != null && ilce == null) uyarilar.add('"${p.ilce}" ilçesi bulunamadı, elle seçin');
-
-      final onerilen = switch (p.tipOnerisi) { 'arsa' => PropertyType.arsa, 'tarla' => PropertyType.tarla, _ => null };
-      setState(() {
-        if (onerilen != null && onerilen != f.type && aktifTipler.contains(onerilen)) {
-          f = ValuationInput.defaults(onerilen, il: f.il, ilce: f.ilce);
-        }
-        if (il != null) {
-          f.il = il;
-          f.ilce = ilce ?? '';
-        }
-        if (p.mahalle != null) f.mahalle = p.mahalle;
-        if (p.ada != null) f.ada = p.ada;
-        if (p.parsel != null) f.parsel = p.parsel;
-        if (p.alan != null && p.alan! > 0) f.alan = p.alan!;
-        // Birden çok parça varsa en büyüğü haritada gösterilir
-        if (p.sinirlar.isNotEmpty) {
-          f.sinir = p.sinirlar.reduce((a, b) => jeodezikAlan(a) >= jeodezikAlan(b) ? a : b);
-        }
-        final arazi = p.araziTipiOnerisi;
-        if (f.type == PropertyType.tarla && arazi != null) f.araziTipi = arazi;
-        if (f.type == PropertyType.arsa) {
-          uyarilar.add('İmar durumu tapuda yazmaz: belediyenin e-İmar sayfasından bakıp aşağıda seçin');
-        }
-        _tkgm = p;
-        _tkgmUyari = uyarilar.isEmpty ? null : uyarilar.join('\n');
-        _formKey++;
-      });
-      messenger.showSnackBar(const SnackBar(content: Text('Parsel bilgileri dosyadan alındı'), duration: Duration(seconds: 2)));
-    } on TkgmDosyaHatasi catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.mesaj)));
-    } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('Dosya okunamadı. TKGM Parsel Sorgu → İndir → GeoJSON ya da KML seçin.')));
-    }
+    final p = await tkgmRehberiniAc(context);
+    if (p == null || !mounted) return;
+    _tkgmUygula(p, m);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Parsel bilgileri TKGM dosyasından alındı'), duration: Duration(seconds: 2)),
+    );
   }
 
-  /// Parseli haritada işaretletir; çizilen sınırdan alan hesaplanır ve forma yazılır.
-  Future<void> _haritadaIsaretle() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final yer = [f.mahalle, f.ilce, f.il].where((s) => s != null && s.trim().isNotEmpty).join(', ');
-    final sinir = await Navigator.of(context).push<List<(double, double)>>(
-      MaterialPageRoute(builder: (_) => HaritaEkrani(sinir: f.sinir, baslangicYeri: yer.isEmpty ? null : yer)),
-    );
-    if (sinir == null || !mounted) return;
-    final alan = jeodezikAlan(sinir).roundToDouble();
-    // Tapu alanı dosyadan geldiyse o esastır; yoksa çizimden hesaplanan alan yazılır
-    final tapuAlani = _tkgm?.alan != null && !_tkgm!.alanHesaplandi;
+  /// TKGM dosyasındaki bilgileri forma yazar. [sinir] verilirse dosyadaki yerine o kullanılır (haritada düzenlenmiş).
+  void _tkgmUygula(ParselBilgisi p, MarketData m, {List<(double, double)>? sinir}) {
+    final uyarilar = <String>[];
+    final il = _eslestir(p.il, [for (final x in m.provinces) x.name]);
+    final ilce = il == null ? null : _eslestir(p.ilce, [for (final d in m.province(il)!.districts) d.name]);
+    if (p.il != null && il == null) uyarilar.add('"${p.il}" ili listede bulunamadı');
+    if (p.ilce != null && il != null && ilce == null) uyarilar.add('"${p.ilce}" ilçesi bulunamadı, elle seçin');
+
+    final onerilen = switch (p.tipOnerisi) { 'arsa' => PropertyType.arsa, 'tarla' => PropertyType.tarla, _ => null };
     setState(() {
-      f.sinir = sinir;
-      if (!tapuAlani && alan > 0) f.alan = alan;
+      if (onerilen != null && onerilen != f.type && aktifTipler.contains(onerilen)) {
+        f = ValuationInput.defaults(onerilen, il: f.il, ilce: f.ilce);
+      }
+      if (il != null) {
+        f.il = il;
+        f.ilce = ilce ?? '';
+      }
+      if (p.mahalle != null) f.mahalle = p.mahalle;
+      if (p.ada != null) f.ada = p.ada;
+      if (p.parsel != null) f.parsel = p.parsel;
+      if (p.alan != null && p.alan! > 0) f.alan = p.alan!;
+      f.sinir = sinir ?? p.enBuyukSinir ?? f.sinir;
+      final arazi = p.araziTipiOnerisi;
+      if (f.type == PropertyType.tarla && arazi != null) f.araziTipi = arazi;
+      if (f.type == PropertyType.arsa) {
+        uyarilar.add('İmar durumu tapuda yazmaz: belediyenin e-İmar sayfasından bakıp aşağıda seçin');
+      }
+      _tkgm = p;
+      _tkgmUyari = uyarilar.isEmpty ? null : uyarilar.join('\n');
       _formKey++;
     });
-    messenger.showSnackBar(SnackBar(
-      content: Text(tapuAlani
-          ? 'Sınır kaydedildi (çizim: ${sayi(alan)} m²); alan olarak tapudaki yüzölçümü kullanılıyor.'
-          : 'Alan haritadan hesaplandı: ${sayi(alan)} m². Tapudaki yüzölçümünü biliyorsanız aşağıda düzeltin.'),
-      duration: const Duration(seconds: 4),
-    ));
+  }
+
+  /// Parseli haritada işaretletir; alan ve il/ilçe/mahalle haritadan doldurulur.
+  Future<void> _haritadaIsaretle(MarketData m) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final yer = [f.mahalle, f.ilce, f.il].where((s) => s != null && s.trim().isNotEmpty).join(', ');
+    final sonuc = await Navigator.of(context).push<HaritaSonucu>(
+      MaterialPageRoute(builder: (_) => HaritaEkrani(sinir: f.sinir, baslangicYeri: yer.isEmpty ? null : yer)),
+    );
+    if (sonuc == null || !mounted) return;
+    final sinir = sonuc.sinir;
+    final alan = jeodezikAlan(sinir).roundToDouble();
+
+    if (sonuc.tkgm case final t? when !identical(t, _tkgm)) {
+      _tkgmUygula(t, m, sinir: sinir);
+    } else {
+      // Tapu alanı dosyadan geldiyse o esastır; yoksa çizimden hesaplanan alan yazılır
+      final tapuAlani = _tkgm?.alan != null && !_tkgm!.alanHesaplandi;
+      setState(() {
+        f.sinir = sinir;
+        if (!tapuAlani && alan > 0) f.alan = alan;
+        _formKey++;
+      });
+    }
+    final tapuAlani = _tkgm?.alan != null && !_tkgm!.alanHesaplandi;
+    final alanMesaji = tapuAlani
+        ? 'Alan: tapudaki yüzölçümü (${sayi(f.alan)} m²)'
+        : 'Alan haritadan: ${sayi(alan)} m² (tapudaki yüzölçümünü biliyorsanız düzeltin)';
+
+    // İl / ilçe / mahalle: TKGM dosyası verdiyse o, yoksa haritadaki konumdan
+    String? konumMesaji;
+    final tkgmAdresi = _tkgm != null && f.il.isNotEmpty && f.ilce.isNotEmpty && identical(sonuc.tkgm, _tkgm);
+    if (!tkgmAdresi) {
+      final merkezE = sinir.fold<double>(0, (t, k) => t + k.$1) / sinir.length;
+      final merkezB = sinir.fold<double>(0, (t, k) => t + k.$2) / sinir.length;
+      final adres = await adresBul(merkezE, merkezB);
+      if (!mounted) return;
+      konumMesaji = _adresUygula(adres, m);
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text([?konumMesaji, alanMesaji].join('\n')), duration: const Duration(seconds: 5)),
+      );
+  }
+
+  /// Haritadan bulunan adresi forma yazar; kullanıcıya gösterilecek kısa mesajı döner.
+  String? _adresUygula(AdresBilgisi? a, MarketData m) {
+    if (a == null) return 'Konumdan il/ilçe bulunamadı, aşağıdan seçin';
+    final il = _eslestir(a.il, [for (final x in m.provinces) x.name]);
+    if (il == null) return 'Konumdan il/ilçe bulunamadı, aşağıdan seçin';
+    final ilceler = [for (final d in m.province(il)!.districts) d.name];
+    String? ilce;
+    for (final aday in a.ilceAdaylari) {
+      ilce = _eslestir(aday, ilceler);
+      if (ilce != null) break;
+    }
+    final yerDegisti = f.il != il || (ilce != null && f.ilce != ilce);
+    setState(() {
+      f.il = il;
+      if (ilce != null) {
+        f.ilce = ilce;
+      } else if (yerDegisti) {
+        f.ilce = '';
+      }
+      if (a.mahalle != null && (yerDegisti || (f.mahalle ?? '').trim().isEmpty)) f.mahalle = a.mahalle;
+      _formKey++;
+    });
+    final yer = [if (a.mahalle != null) a.mahalle, ?ilce, il].join(', ');
+    return ilce == null ? 'Konum: $il (ilçeyi aşağıdan seçin)' : 'Konum: $yer';
   }
 
   /// "ÇUMRA" ile "Çumra"yı, "Merkez" ekli adları vb. eşleştirir.
@@ -132,20 +171,20 @@ class _ValuationScreenState extends State<ValuationScreen> {
           const SizedBox(height: 8),
         ],
         AppButton(f.sinir == null ? 'Parseli haritada işaretle' : 'Haritada düzenle',
-            kind: ButtonKind.outline, onPressed: _haritadaIsaretle),
+            kind: ButtonKind.outline, onPressed: () => _haritadaIsaretle(m)),
         const SizedBox(height: 8),
-        AppButton('TKGM parsel dosyasından doldur', kind: ButtonKind.outline, onPressed: () => _tkgmDosyasiYukle(m)),
+        AppButton("TKGM'den parseli aynen al", kind: ButtonKind.outline, onPressed: () => _tkgmDosyasiYukle(m)),
         const SizedBox(height: 8),
         if (p == null)
           const Text(
-            'TKGM Parsel Sorgu uygulamasında veya sitesinde parselinizi bulun → "İndir" → GeoJSON ya da KML. '
-            'İndirdiğiniz dosyayı buradan seçin; il, ilçe, mahalle, ada, parsel ve yüzölçümü otomatik dolar.',
+            'Haritada köşelere dokunarak çizin: alan, il, ilçe ve mahalle otomatik dolar. '
+            "Ya da TKGM'deki parseli aynen alın: sınır, ada/parsel ve tapudaki yüzölçümü gelir.",
             style: smallText,
           )
         else
           Text(
             [
-              'Dosyadan alındı: ${[p.mahalle, p.ilce, p.il].whereType<String>().join(', ')}',
+              'TKGM dosyasından: ${[p.mahalle, p.ilce, p.il].whereType<String>().join(', ')}',
               if (p.ada != null || p.parsel != null) 'Ada ${p.ada ?? '—'} / Parsel ${p.parsel ?? '—'}',
               if (p.nitelik != null) 'Nitelik: ${p.nitelik}${p.mevkii != null ? ' · Mevkii: ${p.mevkii}' : ''}',
               if (p.alan != null) '${p.alanHesaplandi ? 'Sınırdan hesaplanan alan' : 'Tapu alanı'}: ${sayi(p.alan!)} m²',

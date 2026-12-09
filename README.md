@@ -157,7 +157,10 @@ Değerle ekranındaki **"Parseli haritada işaretle"** düğmesi harita ekranın
 `lib/services/harita.dart`): uydu/harita görünümü, yer arama (OpenStreetMap Nominatim, yalnızca "Ara" deyince),
 "Konumuma git" (konum cihazda kalır) ve köşelere dokunarak sınır çizme. Çizilen sınırdan alan (m²/dönüm) hesaplanır
 ve forma yazılır (TKGM dosyasından tapu alanı geldiyse o korunur); sınır `ValuationInput.sinir` olarak raporla
-saklanır ve raporda küçük haritada gösterilir. TKGM dosyasındaki sınır da aynı haritada çizilir.
+saklanır ve raporda küçük haritada gösterilir. Sınır onaylanınca orta noktası Nominatim `reverse` ile bir kez
+sorgulanır ve il/ilçe/mahalle forma yazılır (`adresBul`). **"TKGM'den parseli aynen al"** rehberi
+(`lib/widgets/tkgm_rehberi.dart`) kullanıcıyı adım adım TKGM Parsel Sorgu → İndir → GeoJSON'a yönlendirir;
+seçilen dosyadaki sınır haritada aynen çizilir, ada/parsel/nitelik/tapu alanı forma gelir.
 
 Karo kaynakları: OpenStreetMap (`tile.openstreetmap.org`, ağır trafik için uygun değildir — kullanıcı sayısı
 artınca MapTiler/Stadia gibi ücretli bir sağlayıcıya geçin) ve Esri World Imagery (uydu; ticari/reklamlı yayında

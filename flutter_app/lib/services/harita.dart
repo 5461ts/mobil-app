@@ -132,3 +132,63 @@ Future<(double, double)> konumAl() async {
     throw const HaritaHatasi('Konum alınamadı. Açık bir alanda tekrar deneyin.');
   }
 }
+
+/// Bir noktanın idari adresi (OpenStreetMap). Ada/parsel bilgisi içermez.
+class AdresBilgisi {
+  final String? il;
+
+  /// İlçe adayları, olasılık sırasıyla (OSM'de ilçe farklı alanlarda olabilir)
+  final List<String> ilceAdaylari;
+  final String? mahalle;
+  const AdresBilgisi({this.il, this.ilceAdaylari = const [], this.mahalle});
+
+  String get ozet => [mahalle, ilceAdaylari.firstOrNull, il].whereType<String>().join(', ');
+}
+
+/// Noktanın il / ilçe / mahallesini bulur (OpenStreetMap Nominatim, tek istek). Yalnızca kullanıcı haritada
+/// sınırı onayladığında çağrılır. Gönderilen tek bilgi noktanın koordinatıdır.
+Future<AdresBilgisi?> adresBul(double enlem, double boylam, {http.Client? istemci}) async {
+  final c = istemci ?? http.Client();
+  try {
+    final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+      'lat': enlem.toStringAsFixed(6),
+      'lon': boylam.toStringAsFixed(6),
+      'format': 'jsonv2',
+      'zoom': '16',
+      'accept-language': 'tr',
+    });
+    final r = await c.get(uri, headers: yerAramaBasliklari).timeout(const Duration(seconds: 12));
+    if (r.statusCode != 200) return null;
+    return adresOku(utf8.decode(r.bodyBytes));
+  } catch (_) {
+    return null; // adres bulunamazsa kullanıcı elle seçer
+  } finally {
+    if (istemci == null) c.close();
+  }
+}
+
+/// Nominatim reverse yanıtını okur (ayrı fonksiyon: test edilebilsin diye).
+AdresBilgisi? adresOku(String govde) {
+  final j = jsonDecode(govde);
+  if (j is! Map || j['address'] is! Map) return null;
+  final a = (j['address'] as Map).map((k, v) => MapEntry('$k', '$v'));
+  if (a['country_code'] != null && a['country_code'] != 'tr') return null;
+  String? ilk(List<String> anahtarlar) {
+    for (final k in anahtarlar) {
+      final v = a[k]?.trim();
+      if (v != null && v.isNotEmpty) return v;
+    }
+    return null;
+  }
+
+  final ilceler = <String>[
+    for (final k in const ['town', 'county', 'city_district', 'municipality', 'district', 'city'])
+      if (a[k] case final v? when v.trim().isNotEmpty) v.trim(),
+  ];
+  final mahalle = ilk(const ['suburb', 'neighbourhood', 'village', 'quarter', 'hamlet']);
+  return AdresBilgisi(
+    il: ilk(const ['province', 'state']),
+    ilceAdaylari: ilceler.toSet().toList(),
+    mahalle: mahalle?.replaceFirst(RegExp(r'\s+Mahallesi$'), ' Mah.'),
+  );
+}

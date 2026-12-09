@@ -63,6 +63,14 @@ class ParselBilgisi {
   }
 
   bool get bos => [il, ilce, ada, parsel, alan].every((x) => x == null);
+
+  /// Haritada gösterilecek sınır: birden çok parça varsa en büyüğü, kapanış noktası (ilk = son) olmadan.
+  List<(double, double)>? get enBuyukSinir {
+    if (sinirlar.isEmpty) return null;
+    final h = [...sinirlar.reduce((a, b) => jeodezikAlan(a) >= jeodezikAlan(b) ? a : b)];
+    if (h.length > 1 && h.first == h.last) h.removeLast();
+    return h.length >= 3 ? h : null;
+  }
 }
 
 class TkgmDosyaHatasi implements Exception {

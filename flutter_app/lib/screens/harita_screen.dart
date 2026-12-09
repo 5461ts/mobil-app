@@ -7,11 +7,19 @@ import '../services/harita.dart';
 import '../services/tkgm_dosya.dart';
 import '../theme.dart';
 import '../util/format.dart';
+import '../widgets/tkgm_rehberi.dart';
 import '../widgets/ui.dart';
+
+/// Harita ekranının sonucu: çizilen (ya da TKGM dosyasından alınan) sınır ve varsa TKGM parsel bilgisi.
+class HaritaSonucu {
+  final List<(double, double)> sinir;
+  final ParselBilgisi? tkgm;
+  const HaritaSonucu(this.sinir, [this.tkgm]);
+}
 
 /// Parseli haritada işaretleme: kullanıcı köşelere dokunarak sınırı çizer, alan ve konum hesaplanır.
 /// TKGM'ye bağlanmaz; TKGM dosyasından gelen sınır varsa başlangıçta gösterilir.
-/// Sonuç: köşe listesi (enlem, boylam) ya da vazgeçilirse null.
+/// Sonuç: [HaritaSonucu] ya da vazgeçilirse null.
 class HaritaEkrani extends StatefulWidget {
   final List<(double, double)>? sinir;
 
@@ -35,6 +43,7 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   bool _araniyor = false;
   bool _konumAliniyor = false;
   LatLng? _konum;
+  ParselBilgisi? _tkgm; // TKGM dosyasından alınan parsel (sınır ondan geldiyse)
 
   @override
   void initState() {
@@ -126,9 +135,22 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
     }
   }
 
-  Future<void> _tkgmAc() async {
-    final ok = await launchUrl(tkgmParselSorguAdresi, mode: LaunchMode.externalApplication);
-    if (!ok && mounted) _mesaj('Tarayıcı açılamadı: parselsorgu.tkgm.gov.tr');
+  /// TKGM rehberini açar; seçilen dosyadaki sınırı haritaya aynen çizer.
+  Future<void> _tkgmdenAl() async {
+    final p = await tkgmRehberiniAc(context);
+    if (p == null || !mounted) return;
+    final sinir = p.enBuyukSinir;
+    if (sinir == null) {
+      _mesaj("Dosyada parsel sınırı yok. TKGM'de \"İndir\" → GeoJSON ile yeniden indirin.");
+      return;
+    }
+    setState(() {
+      _koseler
+        ..clear()
+        ..addAll([for (final (e, b) in sinir) LatLng(e, b)]);
+      _tkgm = p;
+    });
+    _harita.fitCamera(CameraFit.coordinates(coordinates: _koseler, padding: const EdgeInsets.all(48), maxZoom: 18));
   }
 
   @override
@@ -280,7 +302,12 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
                         _YuvarlakDugme(
                           ipucu: 'Çizimi temizle',
                           ikon: Icons.delete_outline,
-                          onTap: bas ? () => setState(_koseler.clear) : null,
+                          onTap: bas
+                              ? () => setState(() {
+                                  _koseler.clear();
+                                  _tkgm = null;
+                                })
+                              : null,
                         ),
                       ],
                     ),
@@ -315,23 +342,32 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
                               'Alan: ${sayi(alan)} m²  ·  ${donum(alan)} dönüm',
                               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.text),
                             ),
-                            Text(
-                              '${_koseler.length} köşe · Yaklaşık ölçümdür; tapudaki yüzölçümü esastır.',
-                              style: smallText,
-                            ),
+                            if (_tkgm case final t?)
+                              Text(
+                                [
+                                  'TKGM parseli',
+                                  if (t.ada != null || t.parsel != null) 'Ada ${t.ada ?? '—'} / Parsel ${t.parsel ?? '—'}',
+                                  if (t.alan != null && !t.alanHesaplandi) 'Tapu alanı ${sayi(t.alan!)} m²',
+                                ].join(' · '),
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                              )
+                            else
+                              Text(
+                                '${_koseler.length} köşe · Yaklaşık ölçümdür; tapudaki yüzölçümü esastır.',
+                                style: smallText,
+                              ),
                           ],
                           const SizedBox(height: 10),
                           AppButton(
                             'Bu sınırı kullan',
                             onPressed: _koseler.length >= 3
-                                ? () => Navigator.of(context).pop([for (final k in _koseler) (k.latitude, k.longitude)])
+                                ? () => Navigator.of(context).pop(
+                                    HaritaSonucu([for (final k in _koseler) (k.latitude, k.longitude)], _tkgm),
+                                  )
                                 : null,
                           ),
-                          TextButton.icon(
-                            onPressed: _tkgmAc,
-                            icon: const Icon(Icons.open_in_new, size: 18),
-                            label: const Text("Ada/parseli TKGM Parsel Sorgu'da bul"),
-                          ),
+                          const SizedBox(height: 8),
+                          AppButton("TKGM'den parseli aynen al", kind: ButtonKind.outline, onPressed: _tkgmdenAl),
                         ],
                       ),
                     ),
