@@ -33,8 +33,7 @@ const gizlilikUrl = '';              // ← 0.4'teki gizlilik sayfası adresi
 `[E-POSTA]` değiştirilmeden yayınlamayın: hem uygulamada hem web sayfalarında görünür.
 
 ### 0.2 Piyasa verisi adresi
-`config.dart` → `marketDataUrl` şu an `claude/zen-hopper-60uzn4` dalını gösteriyor. Kodu `main` dalına alınca
-adresteki dal adını `main` yapın. Depo **gizliyse** bu adres uygulamadan okunamaz (uygulama paketteki veriyle çalışır);
+`config.dart` → `marketDataUrl` `main` dalındaki `market.json`'u okur (ayarlı). Depo **gizliyse** bu adres uygulamadan okunamaz (uygulama paketteki veriyle çalışır);
 uzaktan fiyat güncellemesi istiyorsanız depoyu herkese açık yapın ya da `market.json`'u herkese açık bir yere koyun.
 
 ### 0.3 Fiyat verisi (önemli)
