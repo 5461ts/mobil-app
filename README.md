@@ -152,6 +152,17 @@ Değerle ekranındaki **"TKGM parsel dosyasından doldur"** düğmesi, kullanıc
 il, ilçe, mahalle, ada, parsel, yüzölçümü (yoksa sınırdan hesaplanır), nitelik (→ Arsa/Tarla ve arazi tipi) ve konum.
 Kod: `flutter_app/lib/services/tkgm_dosya.dart`.
 
+### Parseli haritada işaretleme (Flutter)
+Değerle ekranındaki **"Parseli haritada işaretle"** düğmesi harita ekranını açar (`lib/screens/harita_screen.dart`,
+`lib/services/harita.dart`): uydu/harita görünümü, yer arama (OpenStreetMap Nominatim, yalnızca "Ara" deyince),
+"Konumuma git" (konum cihazda kalır) ve köşelere dokunarak sınır çizme. Çizilen sınırdan alan (m²/dönüm) hesaplanır
+ve forma yazılır (TKGM dosyasından tapu alanı geldiyse o korunur); sınır `ValuationInput.sinir` olarak raporla
+saklanır ve raporda küçük haritada gösterilir. TKGM dosyasındaki sınır da aynı haritada çizilir.
+
+Karo kaynakları: OpenStreetMap (`tile.openstreetmap.org`, ağır trafik için uygun değildir — kullanıcı sayısı
+artınca MapTiler/Stadia gibi ücretli bir sağlayıcıya geçin) ve Esri World Imagery (uydu; ticari/reklamlı yayında
+Esri hesabı ve koşulları gerekir). Adresler `lib/services/harita.dart` içindedir.
+
 Uygulama TKGM servislerine **bağlanmaz**. TKGM Parsel Sorgu kullanım koşulları m.3 web servislerine izinsiz
 doğrudan/dolaylı erişimi, m.4 sorgu sonuçlarının ticari amaçla kullanılmasını yasaklar. Uygulama ücretli/ticari
 yayımlanacaksa TKGM'den yazılı izin (kurumsal web servis protokolü) alınmalıdır; izin gelince ada/parsel'den

@@ -22,6 +22,9 @@ class ParselBilgisi {
   final double? enlem;
   final double? boylam;
 
+  /// Parsel sınırının dış halkaları (enlem, boylam); haritada çizilir
+  final List<List<(double, double)>> sinirlar;
+
   const ParselBilgisi({
     this.il,
     this.ilce,
@@ -35,6 +38,7 @@ class ParselBilgisi {
     this.alanHesaplandi = false,
     this.enlem,
     this.boylam,
+    this.sinirlar = const [],
   });
 
   /// Nitelikten gayrimenkul tipi önerisi: 'arsa' | 'tarla' | null
@@ -255,6 +259,9 @@ ParselBilgisi _olustur(Map<String, String> ham, List<List<List<double>>> halkala
     alanHesaplandi: hesaplandi,
     enlem: merkez?.$2,
     boylam: merkez?.$1,
+    sinirlar: [
+      for (final h in halkalar) [for (final c in h) (c[1], c[0])],
+    ],
   );
 }
 
@@ -283,6 +290,9 @@ String? _ozelIsim(String? s) {
     return buyuk + k.substring(1);
   }).join(' ');
 }
+
+/// Köşeleri (enlem, boylam) verilen çokgenin alanı (m²); haritada çizilen sınır için.
+double jeodezikAlan(List<(double, double)> koseler) => _jeodezikAlan([for (final (e, b) in koseler) [b, e]]);
 
 /// WGS84 halkasının yaklaşık alanı (m²), küresel çokgen formülü (parsel ölçeğinde hata < %0,5)
 double _jeodezikAlan(List<List<double>> h) {

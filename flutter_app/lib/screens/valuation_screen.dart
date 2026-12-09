@@ -8,6 +8,7 @@ import '../config.dart';
 import '../data/market.dart';
 import '../engine/valuation.dart';
 import '../services/tkgm_dosya.dart';
+import 'harita_screen.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
@@ -61,6 +62,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
         if (p.ada != null) f.ada = p.ada;
         if (p.parsel != null) f.parsel = p.parsel;
         if (p.alan != null && p.alan! > 0) f.alan = p.alan!;
+        // Birden çok parça varsa en büyüğü haritada gösterilir
+        if (p.sinirlar.isNotEmpty) {
+          f.sinir = p.sinirlar.reduce((a, b) => jeodezikAlan(a) >= jeodezikAlan(b) ? a : b);
+        }
         final arazi = p.araziTipiOnerisi;
         if (f.type == PropertyType.tarla && arazi != null) f.araziTipi = arazi;
         if (f.type == PropertyType.arsa) {
@@ -76,6 +81,30 @@ class _ValuationScreenState extends State<ValuationScreen> {
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('Dosya okunamadı. TKGM Parsel Sorgu → İndir → GeoJSON ya da KML seçin.')));
     }
+  }
+
+  /// Parseli haritada işaretletir; çizilen sınırdan alan hesaplanır ve forma yazılır.
+  Future<void> _haritadaIsaretle() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final yer = [f.mahalle, f.ilce, f.il].where((s) => s != null && s.trim().isNotEmpty).join(', ');
+    final sinir = await Navigator.of(context).push<List<(double, double)>>(
+      MaterialPageRoute(builder: (_) => HaritaEkrani(sinir: f.sinir, baslangicYeri: yer.isEmpty ? null : yer)),
+    );
+    if (sinir == null || !mounted) return;
+    final alan = jeodezikAlan(sinir).roundToDouble();
+    // Tapu alanı dosyadan geldiyse o esastır; yoksa çizimden hesaplanan alan yazılır
+    final tapuAlani = _tkgm?.alan != null && !_tkgm!.alanHesaplandi;
+    setState(() {
+      f.sinir = sinir;
+      if (!tapuAlani && alan > 0) f.alan = alan;
+      _formKey++;
+    });
+    messenger.showSnackBar(SnackBar(
+      content: Text(tapuAlani
+          ? 'Sınır kaydedildi (çizim: ${sayi(alan)} m²); alan olarak tapudaki yüzölçümü kullanılıyor.'
+          : 'Alan haritadan hesaplandı: ${sayi(alan)} m². Tapudaki yüzölçümünü biliyorsanız aşağıda düzeltin.'),
+      duration: const Duration(seconds: 4),
+    ));
   }
 
   /// "ÇUMRA" ile "Çumra"yı, "Merkez" ekli adları vb. eşleştirir.
@@ -96,6 +125,15 @@ class _ValuationScreenState extends State<ValuationScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: AppColors.navy.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (f.sinir case final s? when s.length >= 3) ...[
+          ParselOnizleme(sinir: s),
+          const SizedBox(height: 6),
+          Text('Haritadaki sınır: ${sayi(jeodezikAlan(s))} m² · ${donum(jeodezikAlan(s))} dönüm', style: smallText),
+          const SizedBox(height: 8),
+        ],
+        AppButton(f.sinir == null ? 'Parseli haritada işaretle' : 'Haritada düzenle',
+            kind: ButtonKind.outline, onPressed: _haritadaIsaretle),
+        const SizedBox(height: 8),
         AppButton('TKGM parsel dosyasından doldur', kind: ButtonKind.outline, onPressed: () => _tkgmDosyasiYukle(m)),
         const SizedBox(height: 8),
         if (p == null)
@@ -149,7 +187,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
                   f = ValuationInput.defaults(t, il: prev.il, ilce: prev.ilce)
                     ..mahalle = prev.mahalle
                     ..ada = prev.ada
-                    ..parsel = prev.parsel;
+                    ..parsel = prev.parsel
+                    ..sinir = prev.sinir;
                   _formKey++;
                 }),
               ),

@@ -28,6 +28,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Haritada "Konumuma git" dediğinizde haritayı bulunduğunuz yere getirmek için kullanılır. Konumunuz kaydedilmez ve hiçbir sunucuya gönderilmez.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Değerim fotoğraf arşivinize erişmez. Bu izin yalnızca dosya seçici bileşeninin gerektirdiği sistem açıklamasıdır.</string>
 	<key>NSCameraUsageDescription</key>

@@ -23,6 +23,10 @@ class ValuationInput {
   String? parsel;
   double alan;
 
+  /// Parsel sınırı (enlem, boylam) — haritada çizilen ya da TKGM dosyasından gelen. Değeri etkilemez;
+  /// raporda haritada gösterilir.
+  List<(double, double)>? sinir;
+
   // Konut
   String odaSayisi;
   double binaYasi;
@@ -68,6 +72,7 @@ class ValuationInput {
     this.ada,
     this.parsel,
     this.alan = 0,
+    this.sinir,
     this.odaSayisi = '3+1',
     this.binaYasi = 10,
     this.kat = 'ara',
@@ -118,6 +123,7 @@ class ValuationInput {
         'ada': ada,
         'parsel': parsel,
         'alan': alan,
+        if (sinir != null) 'sinir': [for (final (e, b) in sinir!) [e, b]],
         'odaSayisi': odaSayisi,
         'binaYasi': binaYasi,
         'kat': kat,
@@ -159,6 +165,10 @@ class ValuationInput {
       ada: j['ada'] as String?,
       parsel: j['parsel'] as String?,
       alan: d('alan', 0),
+      sinir: switch (j['sinir']) {
+        final List<dynamic> l => [for (final k in l.cast<List<dynamic>>()) ((k[0] as num).toDouble(), (k[1] as num).toDouble())],
+        _ => null,
+      },
       odaSayisi: (j['odaSayisi'] as String?) ?? '3+1',
       binaYasi: d('binaYasi', 10),
       kat: (j['kat'] as String?) ?? 'ara',

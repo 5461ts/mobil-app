@@ -13,6 +13,10 @@ import 'package:degerim/data/market.dart';
 import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/main.dart';
 import 'package:degerim/screens/about_screen.dart';
+import 'package:degerim/screens/harita_screen.dart';
+import 'package:degerim/services/harita.dart';
+
+import 'bos_karo.dart';
 import 'package:degerim/screens/account_screen.dart';
 import 'package:degerim/screens/result_screen.dart';
 
@@ -66,8 +70,10 @@ void main() {
     market = MarketData.fromJson(jsonDecode(File('assets/market.json').readAsStringSync()) as Map<String, dynamic>);
     final i = ValuationInput.defaults(PropertyType.arsa, il: 'Ankara', ilce: 'Gölbaşı')
       ..imar = 'ticari'
-      ..koseParsel = true;
+      ..koseParsel = true
+      ..sinir = const [(39.7840, 32.8020), (39.7846, 32.8031), (39.7838, 32.8037), (39.7833, 32.8025)];
     ornek = valuate(i, market)!;
+    haritaKaroSaglayiciTest = BosKaroSaglayici();
   });
 
   final senaryolar = [
@@ -129,6 +135,7 @@ void main() {
           ('Sonuç', ResultScreen(result: ornek, onNew: (_) {})),
           ('Hakkında', const AboutScreen()),
           ('Hesap', const AccountScreen()),
+          ('Harita', HaritaEkrani(sinir: ornek.input.sinir)),
         ]) {
           nav.push(MaterialPageRoute<void>(builder: (_) => sayfa));
           await gez(ekranAdi);
