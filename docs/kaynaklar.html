@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veri Kaynakları · Değerim</title>
+<link rel="icon" href="ikon.png">
+<style>
+:root{--yesil:#0E7C66;--koyu:#095C4C;--metin:#0F1B2D;--soluk:#64748B;--zemin:#F3F6F9;--kenar:#E2E8F0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--metin);background:var(--zemin)}
+header{background:var(--yesil);color:#fff}
+header .ic{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+header img{width:36px;height:36px;border-radius:9px}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+nav{max-width:760px;margin:0 auto;padding:10px 20px 0;display:flex;flex-wrap:wrap;gap:6px 16px}
+nav a{color:var(--koyu);font-size:14px;font-weight:600;text-decoration:none}
+nav a[aria-current]{text-decoration:underline}
+main{max-width:760px;margin:16px auto 40px;padding:28px 24px;background:#fff;border-radius:18px;
+  box-shadow:0 4px 12px rgba(15,23,42,.06)}
+h1{font-size:26px;line-height:1.25;margin:0 0 12px}
+h2{font-size:18px;margin:28px 0 8px}
+ul{padding-left:22px}
+li{margin:4px 0}
+a{color:var(--yesil)}
+footer{max-width:760px;margin:0 auto 32px;padding:0 20px;color:var(--soluk);font-size:13px}
+.buyuk{font-size:18px;color:var(--soluk)}
+</style>
+</head>
+<body>
+<header><div class="ic"><img src="ikon.png" alt=""><a href="index.html">Değerim</a></div></header>
+<nav><a href="gizlilik.html">Gizlilik Politikası</a><a href="kullanim-kosullari.html">Kullanım Koşulları</a><a href="hesap-silme.html">Hesap Silme</a><a href="kaynaklar.html" aria-current=page>Veri Kaynakları</a></nav>
+<main>
+<h1>Veri Kaynakları ve Yöntem</h1>
+<h2>Değer nasıl hesaplanır?</h2>
+<p>Tahmini değer = bölgenin m² fiyatı × özelliklerin etkisi × alan.</p>
+<p>Her özellik (imar durumu, emsal, yol cephesi, su kaynağı, eğim vb.) değeri artıran ya da azaltan bir çarpan üretir; büyük alanlarda birim fiyatın düşmesi için ölçek etkisi uygulanır. Güven skoru, girdilerin tamlığına ve fiyatın gerçek emsale mi tahmine mi dayandığına göre hesaplanır; değer aralığı bu skora göre genişler.</p>
+<h2>Kaynaklar</h2>
+<ul><li><strong>TCMB Konut Fiyat Endeksi (EVDS):</strong> 26 istatistiki bölge için aylık resmi endeks. Yıllık değişim, fiyat geçmişi ve eski fiyatların bugüne taşınmasında kullanılır.</li><li><strong>Emsal kayıtları:</strong> gerçekleşen satışlar ve ilanlar. İlanlardan pazarlık payı düşülür; aykırı değerler elenir.</li><li><strong>Bölge tahminleri:</strong> gerçek kaydı olmayan ilçelerde il merkezi referans fiyatından türetilen tahminler. Bu durum raporda ayrıca belirtilir.</li><li><strong>İl ve ilçe listesi:</strong> turkey-neighbourhoods açık veri paketi (MIT lisansı).</li></ul>
+<h2>TKGM</h2>
+<p>Uygulama TKGM servislerine bağlanmaz. &quot;TKGM parsel dosyasından doldur&quot; özelliği yalnızca TKGM Parsel Sorgu&#x27;dan kendi indirdiğiniz dosyayı cihazınızda okur.</p>
+<h2>Önemli</h2>
+<p>Sonuçlar bilgilendirme amaçlıdır ve SPK lisanslı değerleme raporu yerine geçmez.</p>
+</main>
+<footer>© Değerim · Değerim — arsa ve tarla değer analizi</footer>
+</body>
+</html>

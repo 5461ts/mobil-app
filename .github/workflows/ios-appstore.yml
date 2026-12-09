@@ -1,0 +1,156 @@
+name: App Store (TestFlight) yüklemesi
+
+# İmzalı .ipa üretir ve App Store Connect'e (TestFlight) yükler. Mac gerekmez.
+# Çalıştırma: Actions → "App Store (TestFlight) yüklemesi" → Run workflow   (ya da v1.0.0 gibi bir etiket gönderin)
+#
+# Gerekli ayarlar (Settings → Secrets and variables → Actions) — kurulum: yayin/YAYIN-REHBERI.md → App Store
+#   Variables: APPLE_TEAM_ID                    Apple Developer → Membership → Team ID (10 karakter)
+#   Secrets:   IOS_DIST_CERT_P12_BASE64         "Apple Distribution" sertifikası (.p12), base64
+#              IOS_DIST_CERT_PASSWORD           .p12 şifresi
+#              IOS_PROVISIONING_PROFILE_BASE64  com.degerim.degerim için "App Store" profili (.mobileprovision), base64
+#              APPSTORE_API_KEY_ID              App Store Connect → Users and Access → Integrations → Keys
+#              APPSTORE_API_ISSUER_ID           aynı sayfadaki Issuer ID
+#              APPSTORE_API_PRIVATE_KEY         indirilen AuthKey_XXXX.p8 dosyasının içeriği
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  appstore:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: flutter_app
+    env:
+      BUNDLE_ID: com.degerim.degerim
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+      IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+      APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+      APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerekli ayarlar tanımlı mı?
+        run: |
+          eksik=""
+          for v in APPLE_TEAM_ID IOS_DIST_CERT_P12_BASE64 IOS_DIST_CERT_PASSWORD IOS_PROVISIONING_PROFILE_BASE64 \
+                   APPSTORE_API_KEY_ID APPSTORE_API_ISSUER_ID APPSTORE_API_PRIVATE_KEY; do
+            if [ -z "${!v}" ]; then eksik="$eksik $v"; fi
+          done
+          if [ -n "$eksik" ]; then
+            echo "::error::Eksik ayar:$eksik — bkz. yayin/YAYIN-REHBERI.md → App Store."
+            exit 1
+          fi
+
+      # App Store, güncel iOS SDK ile derlenmiş uygulama ister: yüklü en yeni kararlı Xcode seçilir
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter test
+
+      - name: İmza sertifikasını ve profili kur
+        run: |
+          set -euo pipefail
+          KEYCHAIN="$RUNNER_TEMP/imza.keychain-db"
+          KEYCHAIN_PW="$(openssl rand -hex 16)"
+          echo "$IOS_DIST_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/sertifika.p12"
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profil.mobileprovision"
+
+          security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/sertifika.p12" -P "$IOS_DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PW" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          security cms -D -i "$RUNNER_TEMP/profil.mobileprovision" > "$RUNNER_TEMP/profil.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profil.plist")
+          PROFIL=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profil.plist")
+          PROFIL_ID=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profil.plist" | cut -d. -f2-)
+          if [ "$PROFIL_ID" != "$BUNDLE_ID" ]; then
+            echo "::error::Profil '$PROFIL' $PROFIL_ID için; $BUNDLE_ID için bir App Store profili gerekli."
+            exit 1
+          fi
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"
+            cp "$RUNNER_TEMP/profil.mobileprovision" "$d/$UUID.mobileprovision"
+          done
+
+          # ios/Flutter/Release.xcconfig bu dosyayı (varsa) içeri alır
+          cat > ios/Flutter/Signing.xcconfig <<EOF
+          DEVELOPMENT_TEAM = $APPLE_TEAM_ID
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY = Apple Distribution
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER = $PROFIL
+          EOF
+
+          cat > ios/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$BUNDLE_ID</key><string>$PROFIL</string></dict>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+
+      - name: IPA derle
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+        run: |
+          flutter build ipa --release \
+            --build-number=${{ github.run_number }} \
+            --export-options-plist=ios/ExportOptions.plist \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
+          ls -la build/ios/ipa
+
+      - name: App Store Connect'e yükle
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s\n' "$APPSTORE_API_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "$APPSTORE_API_KEY_ID" --apiIssuer "$APPSTORE_API_ISSUER_ID"
+          {
+            echo "### App Store Connect'e yüklendi"
+            echo "Derleme numarası: ${{ github.run_number }}. İşlenmesi 10–30 dk sürer; ardından App Store Connect → TestFlight'ta görünür."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: degerim-appstore-ipa
+          path: flutter_app/build/ios/ipa/*.ipa
+          if-no-files-found: ignore
+
+      - name: Anahtarları temizle
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/imza.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/sertifika.p12" "$RUNNER_TEMP/profil.mobileprovision" ios/Flutter/Signing.xcconfig
+          rm -rf "$HOME/.appstoreconnect/private_keys"

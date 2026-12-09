@@ -26,3 +26,19 @@ const aktifTipler = [PropertyType.arsa, PropertyType.tarla];
 
 /// Konut (daire / müstakil) tiplerinden biri açık mı?
 final konutAktif = aktifTipler.any((t) => t == PropertyType.daire || t == PropertyType.mustakil);
+
+// ---------------------------------------------------------------------------
+// YAYIN BİLGİLERİ — mağazaya göndermeden önce doldurun.
+// Gizlilik politikası, kullanım koşulları ve hesap silme sayfası (uygulama içi ve web)
+// bu değerleri kullanır. Web sayfalarını yenilemek için: python scripts/yasal-sayfalari-uret.py
+// ---------------------------------------------------------------------------
+
+/// Kullanıcıların ve mağaza incelemecilerinin ulaşacağı destek e-postası (herkese açık görünür).
+const destekEposta = '[E-POSTA]';
+
+/// KVKK "veri sorumlusu": uygulamayı yayımlayan gerçek kişinin adı soyadı ya da şirket unvanı.
+const yayinciAdi = 'Değerim';
+
+/// Gizlilik politikası ve kullanım koşullarının yayımlandığı web adresi (mağaza formlarına da bu yazılır).
+/// GitHub Pages açılınca: https://KULLANICI.github.io/REPO/gizlilik.html
+const gizlilikUrl = '';

@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/charts.dart';
 import '../widgets/ui.dart';
+import 'about_screen.dart';
 
 const _icons = {
   PropertyType.daire: Icons.apartment,
@@ -52,9 +53,22 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('DEĞERİM',
-                  style: TextStyle(color: Color(0xFFC9F2E6), fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1)),
-              const SizedBox(height: 8),
+              Row(children: [
+                const Expanded(
+                  child: Text('DEĞERİM',
+                      style: TextStyle(
+                          color: Color(0xFFC9F2E6), fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1)),
+                ),
+                IconButton(
+                  tooltip: 'Hakkında ve gizlilik',
+                  onPressed: () => hakkindaAc(context),
+                  icon: const Icon(Icons.info_outline, color: Color(0xFFC9F2E6)),
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                ),
+              ]),
+              const SizedBox(height: 4),
               Text('${konutAktif ? 'Ev, arsa' : 'Arsa'} ve tarlanızın değerini saniyeler içinde öğrenin',
                   style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.25)),
               const SizedBox(height: 8),

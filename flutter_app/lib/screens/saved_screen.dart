@@ -7,6 +7,7 @@ import '../services/bulut.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
+import 'about_screen.dart';
 import 'account_screen.dart';
 
 class SavedScreen extends StatelessWidget {
@@ -97,6 +98,14 @@ class SavedScreen extends StatelessWidget {
               ),
             ),
           ),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => hakkindaAc(context),
+            icon: const Icon(Icons.info_outline, size: 18),
+            label: const Text('Hakkında, gizlilik ve kullanım koşulları'),
+          ),
+        ),
       ],
     );
   }

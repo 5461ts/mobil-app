@@ -1,0 +1,159 @@
+# Değerim — Mağaza metinleri
+
+Kopyala-yapıştır için hazır metinler. Karakter sınırları parantez içinde; metinler sınırların altında.
+Not: Fiyat verisi şu an tamamen bölge tahminlerinden oluşuyor (gerçek emsal ve TCMB verisi henüz yüklenmedi).
+Bu yüzden metinlerde "resmi veri", "kesin değer" gibi iddialar yok. TCMB/emsal verisini ekledikten sonra
+açıklamaya "TCMB Konut Fiyat Endeksi ile güncellenir" cümlesini ekleyebilirsiniz.
+
+---
+
+## Ortak
+
+**Uygulama adı** (Play 30 / App Store 30)
+```
+Değerim: Arsa ve Tarla Değeri
+```
+App Store'da ad başkasına aitse: `Değerim - Arsa Tarla Değerleme`
+
+**Kategori**
+- Google Play: Ev ve Konut (House & Home)
+- App Store: Birincil **Yaşam Tarzı** (Lifestyle), ikincil **Yardımcı Araçlar** (Utilities)
+
+**Yaş sınırı:** Herkes / 4+ (aşağıdaki anket cevaplarıyla)
+**Fiyat:** Ücretsiz · Reklam yok · Uygulama içi satın alma yok
+
+---
+
+## Google Play
+
+**Kısa açıklama** (80)
+```
+Arsa ve tarlanızın tahmini değerini, değer aralığını ve bölge fiyatlarını görün.
+```
+
+**Tam açıklama** (4000)
+```
+Değerim, arsa ve tarlanız için saniyeler içinde tahmini piyasa değeri hesaplayan ücretsiz bir değer analizi uygulamasıdır.
+
+NASIL ÇALIŞIR?
+İl, ilçe ve alanı girin; imar durumu, emsal, yol cephesi, altyapı, eğim, su kaynağı ve toprak kalitesi gibi özellikleri seçin. Değerim, bölgenin m² fiyatını bu özelliklerin etkisiyle düzelterek tahmini değeri hesaplar.
+
+RAPORDA NELER VAR?
+• Tahmini piyasa değeri ve alt–üst değer aralığı
+• Güven skoru: fiyatın neye dayandığı açıkça yazılır
+• Ne kadara satarsınız? Hızlı satış, piyasa fiyatı ve bekleyerek satış senaryoları
+• m² birim fiyatı ve bölge ortalamasıyla karşılaştırma
+• Değeri artıran ve azaltan her faktörün etkisi (+/− %)
+• Birim fiyat geçmişi ve 3 yıllık senaryo tahmini
+• Yatırım skoru
+
+ARSA İÇİN
+İmar durumu (konut, ticari, turizm, sanayi, imarsız), emsal (KAKS), köşe parsel, yol cephesi, altyapı, eğim, hisseli tapu ve ada/parsel bilgisi.
+
+TARLA İÇİN
+Arazi niteliği (kuru, sulu, bağ-bahçe, zeytinlik, çayır), su kaynağı, toprak kalitesi, merkeze uzaklık, elektrik, yol ve eğim. Alan dönüm olarak da gösterilir.
+
+TKGM PARSEL DOSYASINDAN DOLDURMA
+TKGM Parsel Sorgu'dan indirdiğiniz GeoJSON veya KML dosyasını seçin; il, ilçe, mahalle, ada, parsel ve yüzölçümü forma otomatik aktarılsın. Dosya yalnızca telefonunuzda okunur.
+
+BÖLGE ANALİZİ
+81 il ve 973 ilçe için arsa ve tarla m² fiyatları, yıllık değişim ve iller arası karşılaştırma.
+
+PORTFÖY
+Analizlerinizi kaydedin; her rapor güncel piyasa verisiyle yeniden hesaplanır ve değer değiştiyse gösterilir. İsterseniz ücretsiz hesap açarak raporlarınızı yedekleyin, telefon değişse de kaybolmasın.
+
+GİZLİLİK
+Hesap açmadan kullanılabilir. Reklam ve izleme yoktur. Raporlarınız siz hesap açmadıkça yalnızca cihazınızda saklanır.
+
+ÖNEMLİ
+Değerim'in hesapladığı değerler bölge verilerine dayalı tahminlerdir ve bilgilendirme amaçlıdır. SPK lisanslı değerleme raporu, ekspertiz veya yatırım tavsiyesi yerine geçmez. Alım-satım kararları için lisanslı bir değerleme uzmanına başvurun.
+```
+
+**Sürüm notları** (500)
+```
+İlk sürüm: arsa ve tarla değer analizi, satış senaryoları, bölge raporları ve portföy.
+```
+
+---
+
+## App Store
+
+**Alt başlık** (30)
+```
+Arsa ve tarla değer analizi
+```
+
+**Tanıtım metni** (170)
+```
+Arsa ve tarlanızın tahmini değerini saniyeler içinde öğrenin: değer aralığı, satış senaryoları, bölge karşılaştırması ve yatırım skoru. Ücretsiz, reklamsız.
+```
+
+**Anahtar kelimeler** (100, virgülle, boşluksuz)
+```
+arsa,tarla,değerleme,emlak,gayrimenkul,ekspertiz,m2,dönüm,parsel,tapu,imar,yatırım,fiyat,tkgm
+```
+
+**Açıklama** (4000): Google Play "Tam açıklama" metninin aynısını kullanın.
+
+**Bu sürümdeki yenilikler**
+```
+İlk sürüm.
+```
+
+**Destek URL'si:** `https://KULLANICI.github.io/REPO/` (yasal sayfalar yayımlanınca)
+**Gizlilik politikası URL'si:** `https://KULLANICI.github.io/REPO/gizlilik.html`
+
+**İnceleme notu (App Review Information → Notes)**
+```
+Değerim'in tüm değerleme özellikleri hesap açmadan kullanılabilir. Hesap isteğe bağlıdır ve yalnızca raporları buluta yedeklemek içindir.
+Hesap silme: Portföy sekmesi → hesap kartı → Hesabım → "Hesabımı sil".
+Gizlilik politikası uygulama içinde: Ana sayfa → sağ üstteki (i) simgesi → Gizlilik politikası.
+TKGM özelliği: Uygulama TKGM'ye bağlanmaz; yalnızca kullanıcının kendi indirdiği GeoJSON/KML dosyasını cihazda okur.
+Hesaplanan değerler bilgilendirme amaçlı tahminlerdir; uygulama içinde açıkça belirtilir.
+```
+Hesap özelliği açıksa (Supabase ayarlıysa) inceleme ekibi için bir **deneme hesabı** oluşturup e-posta/şifresini
+"Sign-in required" alanına yazın; hesap silmeyi denemek isteyebilirler.
+
+---
+
+## Google Play → Uygulama içeriği formları
+
+**Uygulama erişimi:** "Tüm işlevler özel erişim gerektirmeden kullanılabilir."
+**Reklamlar:** Hayır, uygulamamda reklam yok.
+**Hedef kitle:** 18 ve üzeri.
+**Haber uygulaması:** Hayır. **Devlet uygulaması:** Hayır. **Finansal özellikler:** "Uygulamam finansal özellik sunmuyor."
+**Sağlık:** Hayır.
+
+**İçerik derecelendirmesi anketi:** Kategori "Yardımcı Program, Verimlilik, İletişim veya Diğer". Şiddet, cinsellik,
+küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşımı, dijital ürün satın alma: hepsi **Hayır**.
+
+**Veri güvenliği (Data safety)**
+
+*A) Supabase hesap özelliği KAPALI ise* (SUPABASE_URL değişkeni boş):
+- "Uygulamanız gerekli kullanıcı veri türlerinden herhangi birini topluyor veya paylaşıyor mu?" → **Hayır**
+  (Raporlar yalnızca cihazda kalır; piyasa verisi indirmek veri toplama sayılmaz.)
+
+*B) Hesap özelliği AÇIK ise:*
+- Veri topluyor mu? **Evet** · Aktarım sırasında şifreleniyor mu? **Evet** · Kullanıcı silme isteyebilir mi? **Evet**
+- Hesap oluşturma: "Kullanıcı adı/e-posta ve şifre" · Hesap silme URL'si: `https://KULLANICI.github.io/REPO/hesap-silme.html`
+
+| Veri türü | Toplanıyor | Paylaşılıyor | Zorunlu mu? | Amaç |
+|---|---|---|---|---|
+| Kişisel bilgiler → E-posta adresi | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
+| Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri, Hesap yönetimi |
+
+Konum: **toplanmıyor** (girilen il/ilçe/parsel cihaz konumu değildir; rapor içeriği olarak yukarıda bildirildi).
+
+---
+
+## App Store Connect → Uygulama Gizliliği
+
+*Hesap özelliği KAPALI ise:* "Veri Toplanmıyor" (Data Not Collected).
+
+*Hesap özelliği AÇIK ise:*
+- **İletişim Bilgileri → E-posta Adresi:** Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
+- **Kullanıcı İçeriği → Diğer Kullanıcı İçerikleri** (raporlar): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
+- İzleme (tracking): **Hayır**
+
+**Yaş derecelendirmesi:** Tüm sorular "Yok/Hayır" → 4+.
+**İhracat uyumluluğu (şifreleme):** Info.plist'te `ITSAppUsesNonExemptEncryption = false` ayarlı; soru sorulmaz.

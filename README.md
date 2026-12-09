@@ -18,6 +18,19 @@ iOS ve Android'de çalışır (web önizlemesi de mevcut).
 - **Portföy** — analizleri cihazda kaydetme (AsyncStorage), toplam portföy değeri
 - TCMB Konut Fiyat Endeksi entegrasyonu ve CSV ile güncellenebilir ilçe fiyatları (bkz. *Gerçek veri*)
 
+## Mağazada yayınlama
+
+Google Play ve App Store'a gönderilecek sürüm `flutter_app/` klasöründeki Flutter uygulamasıdır.
+Adım adım rehber: **[yayin/YAYIN-REHBERI.md](yayin/YAYIN-REHBERI.md)** · Mağaza metinleri ve form cevapları:
+[yayin/MAGAZA-METINLERI.md](yayin/MAGAZA-METINLERI.md) · Görseller: `yayin/gorseller/`.
+
+| İş akışı | Ne üretir |
+|---|---|
+| `build-aab.yml` — Google Play paketi (AAB) | Yükleme anahtarıyla imzalı `.aab` (Play Console'a yüklenir) |
+| `ios-appstore.yml` — App Store (TestFlight) | İmzalı `.ipa`, App Store Connect'e otomatik yüklenir |
+| `yasal-sayfalar.yml` | Gizlilik politikası, kullanım koşulları ve hesap silme sayfaları (GitHub Pages) |
+| `build-apk.yml` / `build-ipa.yml` | Kendi telefonunuza kurulum için APK / imzasız IPA (değişmedi) |
+
 ## Flutter sürümü
 
 Aynı uygulamanın Flutter ile yazılmış hali `flutter_app/` klasöründedir

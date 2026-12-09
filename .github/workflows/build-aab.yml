@@ -1,0 +1,100 @@
+name: Google Play paketi (AAB)
+
+# Google Play Console'a yüklenecek, yükleme anahtarıyla imzalı .aab dosyasını üretir.
+# Çalıştırma: Actions → "Google Play paketi (AAB)" → Run workflow   (ya da v1.0.0 gibi bir etiket gönderin)
+#
+# Gerekli Secrets (Settings → Secrets and variables → Actions → Secrets) — kurulum: yayin/YAYIN-REHBERI.md
+#   ANDROID_KEYSTORE_BASE64     scripts/android-anahtar-olustur.ps1 çıktısı
+#   ANDROID_KEYSTORE_PASSWORD   anahtar deposu şifresi
+#   ANDROID_KEY_ALIAS           (isteğe bağlı, varsayılan: upload)
+#   ANDROID_KEY_PASSWORD        (isteğe bağlı, varsayılan: ANDROID_KEYSTORE_PASSWORD)
+# İsteğe bağlı otomatik yükleme:
+#   PLAY_SERVICE_ACCOUNT_JSON   Play Console API hizmet hesabı anahtarı (JSON). Varsa paket
+#                               "Dahili test" kanalına taslak olarak yüklenir. İLK yükleme elle yapılmalıdır.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Yükleme anahtarı tanımlı mı?
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 ve ANDROID_KEYSTORE_PASSWORD secret'ları eksik. Bkz. yayin/YAYIN-REHBERI.md → Google Play adım 2."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter test
+
+      - name: Anahtarı hazırla
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS:-upload}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: AAB derle
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+        run: |
+          flutter build appbundle --release \
+            --build-number=${{ github.run_number }} \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
+          cp build/app/outputs/bundle/release/app-release.aab degerim.aab
+          echo "### Google Play paketi hazır" >> "$GITHUB_STEP_SUMMARY"
+          echo "Sürüm: $(grep '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1) · versionCode: ${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Bu sayfanın altındaki **degerim-aab** dosyasını indirip Play Console'a yükleyin." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: degerim-aab
+          path: flutter_app/degerim.aab
+          if-no-files-found: error
+
+      - name: Play Console'a yükle (Dahili test, taslak)
+        if: env.PLAY_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.degerim.degerim
+          releaseFiles: flutter_app/degerim.aab
+          track: internal
+          status: draft

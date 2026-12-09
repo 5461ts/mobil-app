@@ -1,1 +1,5 @@
 #include "Generated.xcconfig"
+
+// App Store imzalama ayarları (yalnızca GitHub derlemesi oluşturur, depoya eklenmez).
+// Dosya yoksa bu satır yok sayılır ve proje eskisi gibi imzasız/otomatik imzayla derlenir.
+#include? "Signing.xcconfig"

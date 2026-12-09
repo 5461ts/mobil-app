@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../services/bulut.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import 'about_screen.dart';
 
 /// Giriş / kayıt ve hesap yönetimi. Raporlar giriş yapılınca buluta yedeklenir.
 class AccountScreen extends StatefulWidget {
@@ -172,6 +173,15 @@ class _AccountScreenState extends State<AccountScreen> {
                   decoration: const InputDecoration(hintText: 'En az 6 karakter'),
                   onSubmitted: (_) => _kodGonderildi ? _sifreyiDegistir() : _gonder(),
                 ),
+                if (_kayit && !_kodGonderildi)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: Text(
+                      'Hesap oluşturarak Kullanım Koşulları\'nı kabul etmiş ve Gizlilik Politikası\'nı '
+                      '(KVKK aydınlatma metni) okumuş olursunuz. Metinler bu sayfanın altındadır.',
+                      style: smallText,
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 if (_kodGonderildi)
                   AppButton(_bekle ? 'Bekleyin…' : 'Şifreyi değiştir', onPressed: _bekle ? null : _sifreyiDegistir)
@@ -205,6 +215,16 @@ class _AccountScreenState extends State<AccountScreen> {
             style: smallText,
             textAlign: TextAlign.center,
           ),
+          Wrap(alignment: WrapAlignment.center, children: [
+            TextButton(
+              onPressed: () => yasalMetniAc(context, YasalMetin.gizlilik),
+              child: const Text('Gizlilik politikası'),
+            ),
+            TextButton(
+              onPressed: () => yasalMetniAc(context, YasalMetin.kullanim),
+              child: const Text('Kullanım koşulları'),
+            ),
+          ]),
         ],
       ),
     );

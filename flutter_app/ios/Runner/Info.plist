@@ -24,8 +24,16 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Değerim fotoğraf arşivinize erişmez. Bu izin yalnızca dosya seçici bileşeninin gerektirdiği sistem açıklamasıdır.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Değerim kamerayı kullanmaz. Bu izin yalnızca dosya seçici bileşeninin gerektirdiği sistem açıklamasıdır.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Değerim müzik arşivinize erişmez. Bu izin yalnızca dosya seçici bileşeninin gerektirdiği sistem açıklamasıdır.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

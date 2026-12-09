@@ -27,6 +27,15 @@ lib/services/                 Cihazda kayıt (shared_preferences), uzaktan veri
 test/valuation_test.dart      Expo sürümüyle aynı sonuçları doğrulayan testler
 ```
 
+## Mağaza yayını
+
+Rehber: [../yayin/YAYIN-REHBERI.md](../yayin/YAYIN-REHBERI.md). Kısaca:
+- Yayın bilgileri (destek e-postası, yayıncı adı): `lib/config.dart` sonu.
+- Yasal metinler: `assets/yasal/*.md` — uygulama içinde (Ana sayfa → (i)) ve web'de aynı metin gösterilir.
+- Android imzası: `android/key.properties` varsa yükleme anahtarı, yoksa debug anahtarı (`android/app/build.gradle.kts`).
+- iOS imzası: GitHub derlemesi `ios/Flutter/Signing.xcconfig` dosyasını oluşturur; `Release.xcconfig` bunu varsa içeri alır.
+- Simgeler: depo kökünden `python scripts/ikon-uret.py`.
+
 ## Veri
 
 `assets/market.json` depo kökündeki `npm run veri:guncelle` (veya `veri:offline`) ile
