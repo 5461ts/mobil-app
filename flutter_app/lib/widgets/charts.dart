@@ -156,7 +156,16 @@ class BarList extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(format(value), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 8),
+                    // Dar ekranda / büyük yazıda değer en fazla satırın yarısını kaplar, sığmazsa küçülür
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(format(value), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
