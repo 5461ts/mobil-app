@@ -162,6 +162,17 @@ sorgulanır ve il/ilçe/mahalle forma yazılır (`adresBul`). **"TKGM'den parsel
 (`lib/widgets/tkgm_rehberi.dart`) kullanıcıyı adım adım TKGM Parsel Sorgu → İndir → GeoJSON'a yönlendirir;
 seçilen dosyadaki sınır haritada aynen çizilir, ada/parsel/nitelik/tapu alanı forma gelir.
 
+### Analiz raporu: çevre analizi ve bölge karşılaştırması
+- **Konum ve çevre analizi** (`lib/services/cevre.dart`, `lib/widgets/rapor_kartlari.dart`): parsel haritada
+  işaretlendiyse orta noktası için Overpass API'ye tek sorgu atılır; ana yol, otoyol bağlantısı, ilçe/köy merkezi,
+  okul, sağlık, market, eczane ve durağa en yakın mesafe ve tipe göre ağırlıklı **konum puanı** gösterilir (değere
+  eklenmez). Sonuç SharedPreferences'ta saklanır. Herkese açık Overpass sunucuları yoğun saatlerde yavaş/kapalı
+  olabilir; sırayla üç sunucu denenir. Kullanıcı sayısı artınca kendi Overpass sunucusu ya da ücretli bir sağlayıcı
+  gerekir (`overpassSunuculari`).
+- **Bölge karşılaştırması** (`lib/engine/karsilastirma.dart`): parselin m² fiyatı ilçe/il/Türkiye ortalamasıyla,
+  ilçenin ildeki sırası, en pahalı/uygun ilçeler ve yıllık artışlar. `market.json`'dan hesaplanır; fiyatlar örnek
+  tahminken raporda uyarı çıkar.
+
 Karo kaynakları: OpenStreetMap (`tile.openstreetmap.org`, ağır trafik için uygun değildir — kullanıcı sayısı
 artınca MapTiler/Stadia gibi ücretli bir sağlayıcıya geçin) ve Esri World Imagery (uydu; ticari/reklamlı yayında
 Esri hesabı ve koşulları gerekir). Adresler `lib/services/harita.dart` içindedir.

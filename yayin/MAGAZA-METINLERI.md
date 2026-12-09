@@ -56,6 +56,12 @@ Arazi niteliği (kuru, sulu, bağ-bahçe, zeytinlik, çayır), su kaynağı, top
 PARSELİ HARİTADA İŞARETLEME
 Uydu görüntüsünde parselinizi bulun, köşelerine dokunun; alan (m² ve dönüm), il, ilçe ve mahalle otomatik dolsun, parsel raporda haritayla gösterilsin. TKGM Parsel Sorgu'dan indirdiğiniz parsel ise haritada aynen çizilir. Yer arama ve "Konumuma git" ile arazinizi hızla bulun.
 
+KONUM VE ÇEVRE ANALİZİ
+Parselinize en yakın ana yol, otoyol bağlantısı, ilçe/köy merkezi, okul, hastane, market ve toplu taşıma mesafeleri haritada ve listede; tek bakışta konum puanı.
+
+BÖLGE KARŞILAŞTIRMASI
+Parselin m² fiyatını ilçe, il ve Türkiye ortalamasıyla karşılaştırın; ilçenin ildeki sırasını, en pahalı ve en uygun ilçeleri, yıllık artışları görün.
+
 TKGM PARSEL DOSYASINDAN DOLDURMA
 TKGM Parsel Sorgu'dan indirdiğiniz GeoJSON veya KML dosyasını seçin; il, ilçe, mahalle, ada, parsel ve yüzölçümü forma otomatik aktarılsın. Dosya yalnızca telefonunuzda okunur.
 

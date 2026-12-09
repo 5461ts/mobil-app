@@ -416,11 +416,15 @@ class _YuvarlakDugme extends StatelessWidget {
 class ParselOnizleme extends StatelessWidget {
   final List<(double, double)> sinir;
   final double yukseklik;
-  const ParselOnizleme({super.key, required this.sinir, this.yukseklik = 170});
+
+  /// Ek işaretler (enlem, boylam, renk); varsa harita hepsini gösterecek şekilde uzaklaşır
+  final List<(double, double, Color)> isaretler;
+  const ParselOnizleme({super.key, required this.sinir, this.yukseklik = 170, this.isaretler = const []});
 
   @override
   Widget build(BuildContext context) {
     final noktalar = [for (final (e, b) in sinir) LatLng(e, b)];
+    final hepsi = [...noktalar, for (final (e, b, _) in isaretler) LatLng(e, b)];
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
@@ -430,7 +434,7 @@ class ParselOnizleme extends StatelessWidget {
             initialCenter: noktalar.first,
             initialZoom: 16,
             initialCameraFit: CameraFit.coordinates(
-              coordinates: noktalar,
+              coordinates: hepsi,
               padding: const EdgeInsets.all(28),
               maxZoom: 18,
             ),
@@ -448,6 +452,24 @@ class ParselOnizleme extends StatelessWidget {
                 ),
               ],
             ),
+            if (isaretler.isNotEmpty)
+              MarkerLayer(
+                markers: [
+                  for (final (e, b, renk) in isaretler)
+                    Marker(
+                      point: LatLng(e, b),
+                      width: 16,
+                      height: 16,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: renk,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2.5),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             SimpleAttributionLayer(builder: (_) => const Text('Esri, Maxar', style: TextStyle(fontSize: 10))),
           ],
         ),

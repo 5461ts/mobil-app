@@ -18,6 +18,8 @@ Her özellik (imar durumu, emsal, yol cephesi, su kaynağı, eğim vb.) değeri 
 - **Harita:** © OpenStreetMap katkıcıları (ODbL lisansı) — openstreetmap.org/copyright
 - **Uydu görüntüsü:** Esri World Imagery (Esri, Maxar, Earthstar Geographics)
 - **Yer arama ve il/ilçe/mahalle bulma:** OpenStreetMap Nominatim
+- **Çevre analizi:** © OpenStreetMap katkıcıları, Overpass API ile. Mesafeler parselin ortasından kuş uçuşudur; haritada eksik kayıt olabilir. Konum puanı bilgi amaçlıdır, tahmini değere eklenmez.
+- **Bölge karşılaştırması:** uygulamanın bölge fiyat verisinden (ilçe, il ve Türkiye ortalamaları) hesaplanır.
 - Haritada çizilen sınırdan hesaplanan alan yaklaşıktır; tapudaki yüzölçümü esastır.
 
 ## TKGM

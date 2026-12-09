@@ -3,12 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../engine/valuation.dart';
-import '../services/tkgm_dosya.dart' show jeodezikAlan;
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/charts.dart';
+import '../widgets/rapor_kartlari.dart';
 import '../widgets/ui.dart';
-import 'harita_screen.dart' show ParselOnizleme;
 
 class ResultScreen extends StatelessWidget {
   final ValuationResult result;
@@ -72,17 +71,6 @@ class ResultScreen extends StatelessWidget {
             ),
           ),
 
-          if (i.sinir case final s? when s.length >= 3)
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const SectionTitle('Parsel konumu'),
-                ParselOnizleme(sinir: s, yukseklik: 190),
-                const SizedBox(height: 8),
-                Text('Haritada işaretlenen sınır: ${sayi(jeodezikAlan(s))} m² · ${donum(jeodezikAlan(s))} dönüm',
-                    style: smallText),
-              ]),
-            ),
-
           _VeriNotu(r),
 
           _Senaryolar(satisSenaryolari(r)),
@@ -119,6 +107,10 @@ class ResultScreen extends StatelessWidget {
                   low: r.altSinir, mid: r.deger, high: r.ustSinir, avg: r.bolgeBirimFiyat * i.alan, format: tlKisa),
             ]),
           ),
+
+          CevreAnaliziKarti(girdi: i),
+
+          BolgeKarsilastirmaKarti(sonuc: r, piyasa: app.data),
 
           if (i.isKonut && r.aylikKira != null)
             AppCard(

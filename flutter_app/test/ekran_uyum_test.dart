@@ -14,9 +14,11 @@ import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/main.dart';
 import 'package:degerim/screens/about_screen.dart';
 import 'package:degerim/screens/harita_screen.dart';
+import 'package:degerim/services/cevre.dart';
 import 'package:degerim/services/harita.dart';
 
 import 'bos_karo.dart';
+import 'rapor_analiz_test.dart' show ornekCevre;
 import 'package:degerim/screens/account_screen.dart';
 import 'package:degerim/screens/result_screen.dart';
 
@@ -74,6 +76,7 @@ void main() {
       ..sinir = const [(39.7840, 32.8020), (39.7846, 32.8031), (39.7838, 32.8037), (39.7833, 32.8025)];
     ornek = valuate(i, market)!;
     haritaKaroSaglayiciTest = BosKaroSaglayici();
+    cevreAnaliziTest = (_, _) async => ornekCevre;
   });
 
   final senaryolar = [
