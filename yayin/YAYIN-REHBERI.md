@@ -47,7 +47,7 @@ kullanıcıya açıkça söylüyor, mağaza kuralı açısından engel değil; a
 1. Değişiklikleri GitHub'a gönderin ve `main` dalına alın.
 2. GitHub → depo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. **Actions → "Yasal sayfaları yayımla (GitHub Pages)" → Run workflow**.
-4. Adresler: `https://KULLANICI.github.io/REPO/gizlilik.html` ve `.../hesap-silme.html`. Tarayıcıda açılıyor mu bakın.
+4. Adresler: `https://5461ts.github.io/mobil-app/gizlilik.html` ve `.../hesap-silme.html`. Tarayıcıda açılıyor mu bakın.
 
 GitHub Pages ücretsiz planda yalnızca **herkese açık** depolarda çalışır. Depo gizli kalacaksa
 `python scripts/yasal-sayfalari-uret.py` ile üretilen `docs/` klasörünü Netlify Drop veya Cloudflare Pages'e sürükleyip bırakın.

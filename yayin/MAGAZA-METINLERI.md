@@ -112,8 +112,8 @@ arsa,tarla,değerleme,emlak,gayrimenkul,ekspertiz,m2,dönüm,parsel,tapu,imar,ya
 İlk sürüm.
 ```
 
-**Destek URL'si:** `https://KULLANICI.github.io/REPO/` (yasal sayfalar yayımlanınca)
-**Gizlilik politikası URL'si:** `https://KULLANICI.github.io/REPO/gizlilik.html`
+**Destek URL'si:** `https://5461ts.github.io/mobil-app/`
+**Gizlilik politikası URL'si:** `https://5461ts.github.io/mobil-app/gizlilik.html`
 
 **İnceleme notu (App Review Information → Notes)**
 ```
@@ -151,7 +151,7 @@ küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşım�
 
 *B) Hesap özelliği AÇIK ise:*
 - Veri topluyor mu? **Evet** · Aktarım sırasında şifreleniyor mu? **Evet** · Kullanıcı silme isteyebilir mi? **Evet**
-- Hesap oluşturma: "Kullanıcı adı/e-posta ve şifre" · Hesap silme URL'si: `https://KULLANICI.github.io/REPO/hesap-silme.html`
+- Hesap oluşturma: "Kullanıcı adı/e-posta ve şifre" · Hesap silme URL'si: `https://5461ts.github.io/mobil-app/hesap-silme.html`
 
 | Veri türü | Toplanıyor | Paylaşılıyor | Zorunlu mu? | Amaç |
 |---|---|---|---|---|
