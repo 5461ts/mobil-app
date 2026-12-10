@@ -11,6 +11,8 @@ giriş / kayıt ekranı çıkar, alttaki menüde **Profil** sekmesi görünür.
    - **Name:** `degerim`
    - **Database Password:** güçlü bir şifre yazın ve bir yere not edin (uygulamaya girmez, sizde kalsın).
    - **Region:** **Central EU (Frankfurt)** — gizlilik metnimiz bunu yazıyor.
+   - Ücretsiz planda aynı anda en fazla 2 proje açık olabilir; gerekirse kullanılmayan birini
+     **Project Settings → General → Pause project** ile durdurun (veriler silinmez).
    - **Create new project** → 1-2 dakika hazırlanmasını bekleyin.
 
 ## 2. Veritabanı tablosu
@@ -19,9 +21,20 @@ giriş / kayıt ekranı çıkar, alttaki menüde **Profil** sekmesi görünür.
 2. Bilgisayarınızda `mobil-app-git/supabase/schema.sql` dosyasını Not Defteri ile açın, **tamamını** kopyalayıp
    buraya yapıştırın → sağ alttaki **Run**. "Success" yazmalı.
 
-## 3. E-posta şablonları (6 haneli kod)
+## 3. E-posta gönderimi (Brevo) ve şablonlar (6 haneli kod)
 
-Soldaki menüden **Authentication → Emails** (bazı sürümlerde **Email Templates**).
+Supabase ücretsiz planda kendi e-posta şablonlarını değiştirmeye izin vermiyor; varsayılan şablon kod
+değil bağlantı gönderir. Bu yüzden ücretsiz bir e-posta hizmeti (Brevo, günde 300 e-posta) bağlanır:
+
+1. **brevo.com** → ücretsiz hesap açın. Kayıt e-postanız otomatik olarak onaylı gönderen olur.
+2. Brevo → **SMTP & API** → **Generate SMTP key** → ad: `degerim` → anahtarı kopyalayın (bir kez gösterilir).
+3. Supabase → **Authentication → Emails → SMTP Settings** → **Enable custom SMTP** açın:
+   - Sender email: Brevo'da onaylı adresiniz · Sender name: `Değerim`
+   - Host: `smtp-relay.brevo.com` · Port: `587`
+   - Username: Brevo SMTP sayfasındaki **Login** (`...@smtp-brevo.com`)
+   - Password: 2. adımdaki SMTP anahtarı → **Save changes**
+
+Sonra **Authentication → Emails → Templates**:
 
 **Confirm signup** şablonu:
 - Subject: `Değerim doğrulama kodunuz`
@@ -44,8 +57,9 @@ Soldaki menüden **Authentication → Emails** (bazı sürümlerde **Email Templ
 ```
 Her şablondan sonra **Save**.
 
-> Ücretsiz planda Supabase saatte birkaç e-posta gönderebilir; deneme için yeter. Çok kullanıcı gelince
-> **Authentication → Emails → SMTP Settings** ile kendi e-posta hizmetinizi (ör. Brevo, ücretsiz) bağlamak gerekir.
+> Özel SMTP açılınca Supabase saatte 30 e-postaya izin verir; gerekirse **Authentication → Rate Limits**
+> bölümünden artırılabilir. Kendi alan adınız olunca gönderen adresini oradan bir adresle değiştirmek
+> e-postaların spam'e düşmesini azaltır.
 
 ## 4. Anahtarları alın
 

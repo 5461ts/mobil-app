@@ -49,6 +49,7 @@ Bu veriler, hesap oluştururken sizin tarafınızdan elektronik ortamda iletiler
 ## 7. Aktarım ve hizmet sağlayıcılar
 
 - Hesap ve rapor verileri, altyapı hizmeti alınan Supabase Inc. şirketinin Avrupa Birliği'ndeki (Frankfurt, Almanya) sunucularında saklanır. Bu aktarım KVKK m.9 kapsamında, yalnızca hizmetin sunulması amacıyla yapılır.
+- Hesap doğrulama ve şifre yenileme e-postaları, e-posta gönderim hizmeti alınan Sendinblue SAS (Brevo, Fransa) aracılığıyla gönderilir. Bu amaçla yalnızca e-posta adresiniz ve tek kullanımlık kod iletilir.
 - Güncel piyasa verisi (m² fiyatları) GitHub Inc. sunucularından indirilir. Bu sırada kişisel veriniz gönderilmez; ancak GitHub, her web isteğinde olduğu gibi IP adresinizi teknik kayıtlarında kısa süre tutabilir.
 - Verileriniz satılmaz, reklam veya pazarlama amacıyla kullanılmaz. Uygulamada reklam, analitik veya izleme (tracking) aracı bulunmaz.
 - Kanunen zorunlu hâllerde yetkili kamu kurum ve kuruluşlarıyla paylaşılabilir.
