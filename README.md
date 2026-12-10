@@ -184,14 +184,19 @@ otomatik sorgu aynı alanları dolduracak şekilde eklenebilir. İmar durumu tap
 sayfalarından bakılır.
 
 ## Hesap ve bulut yedekleme (Supabase)
-Giriş yapan kullanıcının kaydettiği raporlar Supabase'e yedeklenir; başka telefonda aynı hesapla
-girildiğinde görünür. Supabase ayarı yoksa uygulama eskisi gibi yalnızca cihazda çalışır.
+Supabase ayarlıysa **giriş zorunludur**: uygulama açılınca giriş / kayıt ekranı gelir (`screens/giris_screen.dart`),
+giriş yapılınca uygulama ve alttaki **Profil** sekmesi (`screens/account_screen.dart`) açılır. Kayıtta ad soyad,
+e-posta, şifre, isteğe bağlı telefon ve kullanıcı türü alınır; profil bilgileri Supabase'de hesabın `user_metadata`
+alanında durur (ayrı tablo yok). Profil sekmesinde: profil düzenleme (ad, telefon, tür, il), şifre değiştirme,
+yedekleme durumu, çıkış ve hesap silme. Kaydedilen raporlar hesaba yedeklenir; başka telefonda aynı hesapla
+girildiğinde görünür. Supabase ayarı yoksa giriş istenmez, Profil sekmesi gizlenir ve uygulama yalnızca cihazda çalışır.
 
 **Kurulum (bir kez, ~10 dk, ücretsiz plan yeterli):**
 1. [supabase.com](https://supabase.com) → hesap aç → **New project** (bölge: Frankfurt / Avrupa).
 2. **SQL Editor** → `supabase/schema.sql` dosyasının tamamını yapıştır → **Run**.
-3. **Authentication → Emails → Reset Password** şablonuna `{{ .Token }}` ekle (uygulama şifre sıfırlamada
-   bağlantı değil 6 haneli kod kullanır). İsterseniz **Confirm signup** de açık kalabilir.
+3. **Authentication → Emails**: **Confirm signup** ve **Reset Password** şablonlarına `{{ .Token }}` ekle
+   (uygulama kayıt doğrulamada ve şifre sıfırlamada bağlantı değil 6 haneli kod kullanır). Türkçe hazır
+   şablonlar: `yayin/HESAP-KURULUMU.md`.
 4. **Project Settings → API Keys**: Project URL ve **publishable** anahtarı al
    (`sb_publishable_…`). **secret / service_role anahtarını asla uygulamaya koymayın.**
 5. GitHub → depo → **Settings → Secrets and variables → Actions → Variables** →

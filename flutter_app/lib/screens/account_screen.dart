@@ -3,95 +3,62 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../services/bulut.dart';
 import '../theme.dart';
+import '../util/format.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
 
-/// Giriş / kayıt ve hesap yönetimi. Raporlar giriş yapılınca buluta yedeklenir.
+const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
+  'Kasım', 'Aralık'];
+
+/// Profil: kullanıcının bilgileri, rapor özeti, yedekleme durumu ve hesap ayarları.
+/// [sekme] true ise alt menüdeki sekme olarak (üst çubuk ve geri tuşu olmadan) çizilir.
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key});
+  final bool sekme;
+  const AccountScreen({super.key, this.sekme = false});
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  final _eposta = TextEditingController();
-  final _sifre = TextEditingController();
-  final _kod = TextEditingController();
-  bool _kayit = false;
-  bool _kodGonderildi = false; // şifre sıfırlama: kod e-postaya gitti
   bool _bekle = false;
-  String? _mesaj;
-  bool _mesajHata = false;
-
-  @override
-  void dispose() {
-    _eposta.dispose();
-    _sifre.dispose();
-    _kod.dispose();
-    super.dispose();
-  }
 
   Future<void> _calistir(Future<void> Function() f) async {
-    setState(() {
-      _bekle = true;
-      _mesaj = null;
-    });
+    setState(() => _bekle = true);
     await f();
     if (mounted) setState(() => _bekle = false);
   }
 
-  void _bildir(String? m, {bool hata = true}) => setState(() {
-        _mesaj = m;
-        _mesajHata = hata;
-      });
+  void _bildir(String m, {bool hata = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(m),
+        backgroundColor: hata ? AppColors.danger : AppColors.navy,
+      ));
 
-  Future<void> _gonder() => _calistir(() async {
-        final e = _eposta.text.trim(), s = _sifre.text;
-        if (!e.contains('@') || s.length < 6) {
-          _bildir('E-posta adresinizi ve en az 6 karakterli bir şifre girin.');
-          return;
-        }
-        if (_kayit) {
-          final r = await Hesap.kayitOl(e, s);
-          if (r.hata != null) {
-            _bildir(r.hata);
-          } else if (r.dogrulamaGerekli) {
-            _bildir('Hesabınız oluşturuldu. $e adresine gelen bağlantıya tıklayıp ardından giriş yapın.', hata: false);
-            setState(() => _kayit = false);
-          }
-        } else {
-          _bildir(await Hesap.girisYap(e, s));
-        }
-      });
-
-  Future<void> _sifremiUnuttum() => _calistir(() async {
-        final e = _eposta.text.trim();
-        if (!e.contains('@')) {
-          _bildir('Önce e-posta adresinizi yazın.');
-          return;
-        }
-        final h = await Hesap.sifreSifirla(e);
-        if (h == null) setState(() => _kodGonderildi = true);
-        _bildir(h ?? '$e adresine 6 haneli bir kod gönderdik. Kodu ve yeni şifrenizi aşağıya yazın.', hata: h != null);
-      });
-
-  Future<void> _sifreyiDegistir() => _calistir(() async {
-        if (_kod.text.trim().length < 6 || _sifre.text.length < 6) {
-          _bildir('E-postadaki kodu ve en az 6 karakterli yeni şifrenizi girin.');
-          return;
-        }
-        final h = await Hesap.yeniSifre(_eposta.text, _kod.text, _sifre.text);
-        if (h == null) setState(() => _kodGonderildi = false);
-        _bildir(h ?? 'Şifreniz değiştirildi, giriş yaptınız.', hata: h != null);
-      });
+  Future<void> _cikis() async {
+    final onay = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Çıkış yapılsın mı?'),
+        content: const Text('Raporlarınız hesabınızda kalır; tekrar giriş yaptığınızda geri gelir.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Çıkış yap')),
+        ],
+      ),
+    );
+    if (onay != true || !mounted) return;
+    // Üstte açılmış sayfaysa önce kapanır; giriş ekranı kendiliğinden gelir
+    if (!widget.sekme) Navigator.of(context).popUntil((r) => r.isFirst);
+    await Hesap.cikisYap();
+  }
 
   Future<void> _hesabiSil() async {
     final onay = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Hesabınız silinsin mi?'),
-        content: const Text('Hesabınız ve buluttaki tüm raporlarınız kalıcı olarak silinir. Bu işlem geri alınamaz.'),
+        content: const Text('Hesabınız, profil bilgileriniz ve buluttaki tüm raporlarınız kalıcı olarak silinir. '
+            'Bu işlem geri alınamaz.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
           TextButton(
@@ -101,132 +68,333 @@ class _AccountScreenState extends State<AccountScreen> {
         ],
       ),
     );
-    if (onay != true) return;
+    if (onay != true || !mounted) return;
+    if (!widget.sekme) Navigator.of(context).popUntil((r) => r.isFirst);
     await _calistir(() async {
       final h = await Hesap.hesabiSil();
-      _bildir(h ?? 'Hesabınız silindi.', hata: h != null);
+      if (h != null && mounted) _bildir(h, hata: true);
     });
+  }
+
+  Future<void> _sifreDegistir() async {
+    final yeni = await showDialog<String>(context: context, builder: (_) => const _SifreDialog());
+    if (yeni == null) return;
+    await _calistir(() async {
+      final h = await Hesap.sifreDegistir(yeni);
+      if (mounted) _bildir(h ?? 'Şifreniz değiştirildi.', hata: h != null);
+    });
+  }
+
+  Future<void> _duzenle(Profil p) async {
+    final kaydedildi =
+        await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => ProfilDuzenleEkrani(profil: p)));
+    if (kaydedildi == true && mounted) {
+      setState(() {});
+      _bildir('Profiliniz güncellendi.');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final giris = Hesap.girisYapildi;
+    final p = Hesap.profil ?? Profil(adSoyad: '', eposta: Hesap.eposta ?? '');
+    final toplam = app.saved.fold<double>(0, (s, r) => s + r.deger);
+    final hata = app.senkronHatasi;
+    final govde = ListView(
+      padding: widget.sekme ? const EdgeInsets.all(16) : sayfaBoslugu(context),
+      children: [
+        if (widget.sekme) const PageHeader('Profilim', 'Hesap bilgileriniz ve ayarlarınız.'),
+        _Kimlik(p),
+        AppCard(
+          child: StatRow([
+            Stat(label: 'Kayıtlı rapor', value: '${app.saved.length}'),
+            Stat(label: 'Portföy toplamı', value: app.saved.isEmpty ? '—' : tlKisa(toplam)),
+          ]),
+        ),
+        AppCard(
+          child: Row(children: [
+            Icon(hata != null ? Icons.cloud_off_outlined : Icons.cloud_done_outlined,
+                color: hata != null ? AppColors.accent : AppColors.success),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                app.senkronizeEdiliyor
+                    ? 'Raporlar eşitleniyor…'
+                    : hata ?? 'Raporlarınız hesabınızda yedekli. Başka telefondan girince de görünür.',
+                style: const TextStyle(fontSize: 13, color: AppColors.text),
+              ),
+            ),
+            TextButton(
+              onPressed: _bekle || app.senkronizeEdiliyor ? null : () => _calistir(app.senkronizeEt),
+              child: const Text('Eşitle'),
+            ),
+          ]),
+        ),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(children: [
+            _Satir(Icons.edit_outlined, 'Profili düzenle', _bekle ? null : () => _duzenle(p)),
+            _Satir(Icons.lock_outline, 'Şifreyi değiştir', _bekle ? null : _sifreDegistir),
+            _Satir(Icons.info_outline, 'Hakkında, gizlilik ve koşullar', () => hakkindaAc(context)),
+            _Satir(Icons.logout, 'Çıkış yap', _bekle ? null : _cikis, son: true),
+          ]),
+        ),
+        const SizedBox(height: 16),
+        AppButton('Hesabımı sil', kind: ButtonKind.danger, onPressed: _bekle ? null : _hesabiSil),
+        const SizedBox(height: 6),
+        const Text('Hesabınız ve buluttaki raporlarınız kalıcı olarak silinir.',
+            style: smallText, textAlign: TextAlign.center),
+      ],
+    );
+    if (widget.sekme) return govde;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hesabım', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+      appBar: AppBar(title: const Text('Profilim', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+      body: govde,
+    );
+  }
+}
+
+/// Baş harfli yuvarlak, ad, e-posta, kullanıcı türü ve üyelik tarihi.
+class _Kimlik extends StatelessWidget {
+  final Profil p;
+  const _Kimlik(this.p);
+
+  @override
+  Widget build(BuildContext context) {
+    final u = p.uyelik;
+    final alt = [
+      p.turAdi,
+      if (p.il.isNotEmpty) p.il,
+      if (u != null) '${_aylar[u.month - 1]} ${u.year} üyesi',
+    ].join(' · ');
+    return AppCard(
+      child: Row(children: [
+        Container(
+          width: 64,
+          height: 64,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          child: FittedBox(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Text(p.basHarfler,
+                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(p.gorunenAd, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text)),
+            const SizedBox(height: 2),
+            Text(p.eposta, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+            if (p.telefon.isNotEmpty) Text(p.telefon, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+            const SizedBox(height: 4),
+            Text(alt, style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Satir extends StatelessWidget {
+  final IconData ikon;
+  final String metin;
+  final VoidCallback? onTap;
+  final bool son;
+  const _Satir(this.ikon, this.metin, this.onTap, {this.son = false});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: son
+                ? null
+                : const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5))),
+            child: Row(children: [
+              Icon(ikon, size: 22, color: AppColors.primary),
+              const SizedBox(width: 14),
+              Expanded(child: Text(metin, style: const TextStyle(fontSize: 15, color: AppColors.text))),
+              const Icon(Icons.chevron_right, color: AppColors.muted),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _SifreDialog extends StatefulWidget {
+  const _SifreDialog();
+
+  @override
+  State<_SifreDialog> createState() => _SifreDialogState();
+}
+
+class _SifreDialogState extends State<_SifreDialog> {
+  final _a = TextEditingController();
+  final _b = TextEditingController();
+  String? _hata;
+
+  @override
+  void dispose() {
+    _a.dispose();
+    _b.dispose();
+    super.dispose();
+  }
+
+  void _tamam() {
+    if (_a.text.length < 6) {
+      setState(() => _hata = 'Şifre en az 6 karakter olmalı.');
+    } else if (_a.text != _b.text) {
+      setState(() => _hata = 'Şifreler birbirini tutmuyor.');
+    } else {
+      Navigator.pop(context, _a.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Şifreyi değiştir'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: _a,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(hintText: 'Yeni şifre'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _b,
+              obscureText: true,
+              decoration: const InputDecoration(hintText: 'Yeni şifre (tekrar)'),
+              onSubmitted: (_) => _tamam(),
+            ),
+            if (_hata != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(_hata!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+              ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+          TextButton(onPressed: _tamam, child: const Text('Değiştir')),
+        ],
+      );
+}
+
+/// Ad soyad, telefon, kullanıcı türü ve il düzenleme.
+class ProfilDuzenleEkrani extends StatefulWidget {
+  final Profil profil;
+  const ProfilDuzenleEkrani({super.key, required this.profil});
+
+  @override
+  State<ProfilDuzenleEkrani> createState() => _ProfilDuzenleEkraniState();
+}
+
+class _ProfilDuzenleEkraniState extends State<ProfilDuzenleEkrani> {
+  late final _ad = TextEditingController(text: widget.profil.adSoyad);
+  late final _telefon = TextEditingController(text: widget.profil.telefon);
+  late String _tur = widget.profil.tur;
+  late String _il = widget.profil.il;
+  bool _bekle = false;
+  String? _hata;
+
+  @override
+  void dispose() {
+    _ad.dispose();
+    _telefon.dispose();
+    super.dispose();
+  }
+
+  Future<void> _kaydet() async {
+    final sorun = Profil.denetle(adSoyad: _ad.text, telefon: _telefon.text);
+    if (sorun != null) {
+      setState(() => _hata = sorun);
+      return;
+    }
+    setState(() {
+      _bekle = true;
+      _hata = null;
+    });
+    final h = await Hesap.profiliGuncelle(
+        widget.profil.kopya(adSoyad: _ad.text.trim(), telefon: _telefon.text.trim(), tur: _tur, il: _il));
+    if (!mounted) return;
+    if (h == null) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() {
+        _bekle = false;
+        _hata = h;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final iller = [for (final p in AppScope.of(context).data.provinces) p.name]..sort(trKarsilastir);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profili düzenle', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
       body: ListView(
         padding: sayfaBoslugu(context),
         children: [
-          if (giris) ...[
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Icon(Icons.cloud_done_outlined, color: AppColors.success),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(Hesap.eposta ?? '', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-                ]),
-                const SizedBox(height: 8),
-                Text(
-                  app.senkronizeEdiliyor
-                      ? 'Raporlar eşitleniyor…'
-                      : app.senkronHatasi ?? '${app.saved.length} rapor hesabınızda yedekli. Başka bir telefondan giriş yaptığınızda da görünür.',
-                  style: smallText,
-                ),
-              ]),
-            ),
-            AppButton('Şimdi eşitle', kind: ButtonKind.outline, onPressed: _bekle ? null : () => _calistir(app.senkronizeEt)),
-            const SizedBox(height: 10),
-            AppButton('Çıkış yap', kind: ButtonKind.outline, onPressed: _bekle ? null : () => _calistir(Hesap.cikisYap)),
-            const SizedBox(height: 28),
-            AppButton('Hesabımı sil', kind: ButtonKind.danger, onPressed: _bekle ? null : _hesabiSil),
-            const SizedBox(height: 6),
-            const Text('Hesabınız ve buluttaki raporlarınız kalıcı olarak silinir.', style: smallText, textAlign: TextAlign.center),
-          ] else ...[
-            PageHeader(
-              _kayit ? 'Hesap oluştur' : 'Giriş yap',
-              'Raporlarınız hesabınıza yedeklenir; telefon değişse de kaybolmaz.',
-            ),
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const FieldLabel('E-posta'),
-                TextField(
-                  controller: _eposta,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  autocorrect: false,
-                  decoration: const InputDecoration(hintText: 'ornek@eposta.com'),
-                ),
-                if (_kodGonderildi) ...[
-                  const FieldLabel('E-postadaki kod'),
-                  TextField(
-                    controller: _kod,
-                    keyboardType: TextInputType.number,
-                    autofillHints: const [AutofillHints.oneTimeCode],
-                    decoration: const InputDecoration(hintText: '6 haneli kod'),
-                  ),
-                ],
-                FieldLabel(_kodGonderildi ? 'Yeni şifre' : 'Şifre'),
-                TextField(
-                  controller: _sifre,
-                  obscureText: true,
-                  autofillHints: [_kayit || _kodGonderildi ? AutofillHints.newPassword : AutofillHints.password],
-                  decoration: const InputDecoration(hintText: 'En az 6 karakter'),
-                  onSubmitted: (_) => _kodGonderildi ? _sifreyiDegistir() : _gonder(),
-                ),
-                if (_kayit && !_kodGonderildi)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text(
-                      'Hesap oluşturarak Kullanım Koşulları\'nı kabul etmiş ve Gizlilik Politikası\'nı '
-                      '(KVKK aydınlatma metni) okumuş olursunuz. Metinler bu sayfanın altındadır.',
-                      style: smallText,
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                if (_kodGonderildi)
-                  AppButton(_bekle ? 'Bekleyin…' : 'Şifreyi değiştir', onPressed: _bekle ? null : _sifreyiDegistir)
-                else
-                  AppButton(_bekle ? 'Bekleyin…' : (_kayit ? 'Hesap oluştur' : 'Giriş yap'), onPressed: _bekle ? null : _gonder),
-                if (!_kayit && !_kodGonderildi)
-                  Center(child: TextButton(onPressed: _bekle ? null : _sifremiUnuttum, child: const Text('Şifremi unuttum'))),
-              ]),
-            ),
-            Center(
-              child: TextButton(
-                onPressed: () => setState(() {
-                  _kayit = !_kayit;
-                  _kodGonderildi = false;
-                  _mesaj = null;
-                }),
-                child: Text(_kayit ? 'Zaten hesabım var — giriş yap' : 'Hesabım yok — yeni hesap oluştur'),
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const FieldLabel('Ad soyad'),
+              TextField(
+                controller: _ad,
+                textCapitalization: TextCapitalization.words,
+                autofillHints: const [AutofillHints.name],
+                decoration: const InputDecoration(hintText: 'Adınız ve soyadınız'),
               ),
-            ),
-          ],
-          if (_mesaj != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(_mesaj!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: _mesajHata ? AppColors.danger : AppColors.success, fontSize: 13)),
-            ),
-          const SizedBox(height: 16),
-          const Text(
-            'E-posta adresiniz yalnızca giriş için kullanılır. Raporlarınızı yalnızca siz görebilirsiniz.',
-            style: smallText,
-            textAlign: TextAlign.center,
+              const FieldLabel('E-posta'),
+              Text(widget.profil.eposta, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
+              const FieldLabel('Telefon (isteğe bağlı)'),
+              TextField(
+                controller: _telefon,
+                keyboardType: TextInputType.phone,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                decoration: const InputDecoration(hintText: '0 5xx xxx xx xx'),
+              ),
+              const FieldLabel('Kendinizi nasıl tanımlarsınız?'),
+              ChoiceChips(options: Profil.turler, value: _tur, onChanged: (v) => setState(() => _tur = v)),
+              const FieldLabel('Yaşadığınız il (isteğe bağlı)'),
+              SelectField(
+                title: 'İl seçin',
+                value: _il.isEmpty ? null : _il,
+                options: iller,
+                onChanged: (v) => setState(() => _il = v),
+              ),
+            ]),
           ),
-          Wrap(alignment: WrapAlignment.center, children: [
-            TextButton(
-              onPressed: () => yasalMetniAc(context, YasalMetin.gizlilik),
-              child: const Text('Gizlilik politikası'),
+          if (_hata != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(_hata!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
             ),
-            TextButton(
-              onPressed: () => yasalMetniAc(context, YasalMetin.kullanim),
-              child: const Text('Kullanım koşulları'),
-            ),
-          ]),
+          AppButton(_bekle ? 'Kaydediliyor…' : 'Kaydet', onPressed: _bekle ? null : _kaydet),
         ],
       ),
     );
   }
+}
+
+/// Türkçe alfabe sırasıyla karşılaştırma (Ç, Ğ, İ, Ö, Ş, Ü doğru yere düşer).
+int trKarsilastir(String a, String b) {
+  const sira = 'abcçdefgğhıijklmnoöprsştuüvyz';
+  int k(String c) {
+    final i = sira.indexOf(c);
+    return i < 0 ? c.codeUnitAt(0) + 100 : i;
+  }
+
+  final x = trLower(a), y = trLower(b);
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    final d = k(x[i]) - k(y[i]);
+    if (d != 0) return d;
+  }
+  return x.length - y.length;
 }

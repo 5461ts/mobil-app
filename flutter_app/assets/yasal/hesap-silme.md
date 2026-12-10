@@ -5,9 +5,8 @@ Değerim hesabınızı ve buluttaki tüm raporlarınızı istediğiniz zaman sil
 ## Uygulama içinden (hemen)
 
 - Değerim uygulamasını açın.
-- Alttaki **Portföy** sekmesine dokunun.
-- Üstteki hesap kartına dokunarak **Hesabım** sayfasını açın.
-- **Hesabımı sil** düğmesine dokunun ve onaylayın.
+- Alttaki **Profil** sekmesine dokunun.
+- Sayfanın altındaki **Hesabımı sil** düğmesine dokunun ve onaylayın.
 
 ## E-posta ile
 
@@ -15,7 +14,8 @@ Uygulamaya erişemiyorsanız, hesabınızda kayıtlı e-posta adresinden {{EPOST
 
 ## Neler silinir?
 
-- E-posta adresiniz, şifreniz ve oturum bilgileriniz
+- Adınız, e-posta adresiniz, telefon numaranız ve diğer profil bilgileriniz
+- Şifreniz ve oturum bilgileriniz
 - Buluta yedeklenmiş tüm raporlarınız
 
 Silme işlemi geri alınamaz ve hiçbir hesap verisi saklanmaz; teknik yedeklerden de en geç 30 gün içinde kalıcı olarak silinir. Cihazınızdaki raporlar, uygulamayı kaldırdığınızda silinir.

@@ -70,21 +70,107 @@ Future<List<ValuationResult>> senkronize({
   return hepsi.values.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 }
 
+/// Kullanıcının profili. Supabase'de hesabın "user_metadata" alanında saklanır;
+/// ayrı tablo gerekmez, yalnızca kullanıcının kendisi okuyup değiştirebilir.
+class Profil {
+  final String adSoyad;
+  final String eposta;
+  final String telefon; // boş olabilir
+  final String tur; // [turler] anahtarlarından biri
+  final String il; // boş olabilir
+  final DateTime? uyelik;
+
+  const Profil({
+    required this.adSoyad,
+    required this.eposta,
+    this.telefon = '',
+    this.tur = 'bireysel',
+    this.il = '',
+    this.uyelik,
+  });
+
+  static const turler = [
+    ('bireysel', 'Bireysel'),
+    ('emlak', 'Emlak danışmanı'),
+    ('yatirimci', 'Yatırımcı'),
+    ('ciftci', 'Çiftçi / üretici'),
+    ('diger', 'Diğer'),
+  ];
+
+  String get turAdi => turler.firstWhere((t) => t.$1 == tur, orElse: () => turler.first).$2;
+
+  /// Ad yoksa e-postanın @ öncesi kullanılır.
+  String get gorunenAd => adSoyad.trim().isNotEmpty ? adSoyad.trim() : eposta.split('@').first;
+
+  String get ilkAd => gorunenAd.split(RegExp(r'\s+')).first;
+
+  /// Profil resmi yerine gösterilen baş harfler (en fazla 2).
+  String get basHarfler {
+    final p = gorunenAd.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    if (p.isEmpty) return '?';
+    final h = p.length == 1 ? p.first.substring(0, 1) : p.first.substring(0, 1) + p.last.substring(0, 1);
+    return h.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+  }
+
+  Profil kopya({String? adSoyad, String? telefon, String? tur, String? il}) => Profil(
+        adSoyad: adSoyad ?? this.adSoyad,
+        eposta: eposta,
+        telefon: telefon ?? this.telefon,
+        tur: tur ?? this.tur,
+        il: il ?? this.il,
+        uyelik: uyelik,
+      );
+
+  Map<String, dynamic> toMetadata() => {'ad_soyad': adSoyad.trim(), 'telefon': telefon.trim(), 'tur': tur, 'il': il};
+
+  factory Profil.oku(Map<String, dynamic>? m, {required String eposta, String? olusturma}) => Profil(
+        adSoyad: (m?['ad_soyad'] as String?) ?? '',
+        eposta: eposta,
+        telefon: (m?['telefon'] as String?) ?? '',
+        tur: (m?['tur'] as String?) ?? 'bireysel',
+        il: (m?['il'] as String?) ?? '',
+        uyelik: olusturma == null ? null : DateTime.tryParse(olusturma)?.toLocal(),
+      );
+
+  /// Form denetimi: sorun varsa Türkçe mesaj, yoksa null.
+  static String? denetle({required String adSoyad, required String telefon}) {
+    if (adSoyad.trim().length < 3 || !adSoyad.trim().contains(RegExp(r'[A-Za-zÇĞİÖŞÜçğıöşü]'))) {
+      return 'Adınızı ve soyadınızı yazın.';
+    }
+    final rakam = telefon.replaceAll(RegExp(r'\D'), '');
+    if (rakam.isNotEmpty && (rakam.length < 10 || rakam.length > 12)) {
+      return 'Telefon numarası 0 5xx xxx xx xx biçiminde olmalı (isterseniz boş bırakın).';
+    }
+    return null;
+  }
+}
+
 /// Hesap işlemleri. Supabase adresi tanımlı değilse (config.dart) hesap özellikleri gizlenir
-/// ve uygulama eskisi gibi yalnızca cihazda çalışır.
+/// ve uygulama eskisi gibi yalnızca cihazda, girişsiz çalışır. Tanımlıysa giriş zorunludur.
 class Hesap {
-  static bool get acik => supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
+  static bool get acik => testGiris != null || (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty);
   static bool _hazir = false;
 
+  /// Testlerde sunucu olmadan giriş durumu ve profil vermek için.
+  static bool? testGiris;
+  static Profil? testProfil;
+
   static Future<void> baslat() async {
-    if (!acik || _hazir) return;
+    if (!acik || _hazir || testGiris != null) return;
     await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
     _hazir = true;
   }
 
   static SupabaseClient? get _c => _hazir ? Supabase.instance.client : null;
-  static String? get eposta => _c?.auth.currentUser?.email;
-  static bool get girisYapildi => _c?.auth.currentUser != null;
+  static String? get eposta => testProfil?.eposta ?? _c?.auth.currentUser?.email;
+  static bool get girisYapildi => testGiris ?? _c?.auth.currentUser != null;
+
+  static Profil? get profil {
+    if (testGiris != null) return testGiris! ? testProfil : null;
+    final u = _c?.auth.currentUser;
+    if (u == null) return null;
+    return Profil.oku(u.userMetadata, eposta: u.email ?? '', olusturma: u.createdAt);
+  }
   static Stream<AuthState> get degisiklikler => _c?.auth.onAuthStateChange ?? const Stream.empty();
   static BulutDepo? get depo => girisYapildi ? SupabaseDepo(_c!) : null;
 
@@ -93,11 +179,21 @@ class Hesap {
       _dene(() => _c!.auth.signInWithPassword(email: eposta.trim(), password: sifre));
 
   /// Kayıt. E-posta doğrulaması açıksa kullanıcıya bağlantı gider; [dogrulamaGerekli] true döner.
-  static Future<({String? hata, bool dogrulamaGerekli})> kayitOl(String eposta, String sifre) async {
+  static Future<({String? hata, bool dogrulamaGerekli})> kayitOl(String eposta, String sifre, {Profil? profil}) async {
     AuthResponse? res;
-    final hata = await _dene(() async => res = await _c!.auth.signUp(email: eposta.trim(), password: sifre));
+    final hata = await _dene(
+        () async => res = await _c!.auth.signUp(email: eposta.trim(), password: sifre, data: profil?.toMetadata()));
     return (hata: hata, dogrulamaGerekli: hata == null && res?.session == null);
   }
+
+  /// Kayıttan sonra e-postaya gelen 6 haneli kodla hesabı doğrular ve giriş yapar
+  /// (Supabase "Confirm signup" e-posta şablonunda {{ .Token }} olmalı).
+  static Future<String?> kayitDogrula(String eposta, String kod) =>
+      _dene(() => _c!.auth.verifyOTP(email: eposta.trim(), token: kod.trim(), type: OtpType.signup));
+
+  /// Doğrulama kodunu yeniden gönderir.
+  static Future<String?> koduYenidenGonder(String eposta) =>
+      _dene(() => _c!.auth.resend(type: OtpType.signup, email: eposta.trim()));
 
   /// E-postaya 6 haneli sıfırlama kodu gönderir (Supabase "Reset Password" e-posta şablonunda {{ .Token }} olmalı).
   static Future<String?> sifreSifirla(String eposta) => _dene(() => _c!.auth.resetPasswordForEmail(eposta.trim()));
@@ -108,6 +204,13 @@ class Hesap {
         await _c!.auth.updateUser(UserAttributes(password: sifre));
         return null;
       });
+
+  /// Ad, telefon, kullanıcı türü ve il bilgisini kaydeder.
+  static Future<String?> profiliGuncelle(Profil p) =>
+      _dene(() => _c!.auth.updateUser(UserAttributes(data: p.toMetadata())));
+
+  /// Giriş yapmışken şifre değiştirme.
+  static Future<String?> sifreDegistir(String yeni) => _dene(() => _c!.auth.updateUser(UserAttributes(password: yeni)));
 
   static Future<void> cikisYap() async => _c?.auth.signOut();
 
@@ -139,11 +242,13 @@ class Hesap {
     if (k.contains('failed to fetch') || k.contains('clientexception') || k.contains('socket')) return _baglantiYok;
     if (k.contains('invalid login')) return 'E-posta veya şifre hatalı.';
     if (k.contains('already registered') || k.contains('already been registered')) return 'Bu e-posta ile zaten bir hesap var. Giriş yapın.';
-    if (k.contains('email not confirmed')) return 'E-postanız doğrulanmamış. Gelen kutunuzdaki bağlantıya tıklayın.';
+    if (k.contains('email not confirmed')) return 'E-postanız henüz doğrulanmadı. Kayıt ol sekmesinden kodu yeniden isteyebilirsiniz.';
     if (k.contains('password') && (k.contains('least') || k.contains('short'))) return 'Şifre en az 6 karakter olmalı.';
     if (k.contains('valid email') || k.contains('invalid email') || k.contains('email address')) return 'Geçerli bir e-posta adresi girin.';
     if (k.contains('token') && (k.contains('expired') || k.contains('invalid'))) return 'Kod hatalı veya süresi dolmuş. Yeni kod isteyin.';
     if (k.contains('rate limit') || k.contains('too many')) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.';
+    if (k.contains('different from the old')) return 'Yeni şifre eskisiyle aynı olamaz.';
+    if (k.contains('weak') || k.contains('pwned')) return 'Bu şifre çok kolay tahmin edilebilir. Daha güçlü bir şifre seçin.';
     return m;
   }
 }

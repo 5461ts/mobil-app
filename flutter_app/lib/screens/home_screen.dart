@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../config.dart';
 import '../engine/valuation.dart';
+import '../services/bulut.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/charts.dart';
@@ -54,9 +55,12 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Expanded(
-                  child: Text('DEĞERİM',
-                      style: TextStyle(
+                Expanded(
+                  child: Text(
+                      Hesap.profil == null ? 'DEĞERİM' : 'Merhaba, ${Hesap.profil!.ilkAd}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                           color: Color(0xFFC9F2E6), fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1)),
                 ),
                 IconButton(

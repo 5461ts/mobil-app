@@ -9,18 +9,19 @@ Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel veril
 - Veri sorumlusu: {{YAYINCI}}
 - İletişim: {{EPOSTA}}
 
-## 2. Hesap açmadan kullanım
+## 2. Hesap ve cihazda tutulan veriler
 
-- Uygulamanın tüm değerleme özellikleri hesap açmadan kullanılabilir.
-- Girdiğiniz bilgiler (il, ilçe, mahalle, ada/parsel, alan, haritada işaretlediğiniz parsel sınırı ve diğer özellikler) ve kaydettiğiniz raporlar **yalnızca cihazınızda** saklanır; bize veya üçüncü kişilere gönderilmez.
-- Uygulamayı sildiğinizde cihazdaki bu veriler de silinir.
+- Uygulamayı kullanmak için ücretsiz bir hesap açmanız ve giriş yapmanız gerekir. Raporlarınız böylece hesabınızda saklanır ve telefonunuz değişse de kaybolmaz.
+- Değerleme sırasında girdiğiniz bilgiler (il, ilçe, mahalle, ada/parsel, alan, haritada işaretlediğiniz parsel sınırı ve diğer özellikler) siz raporu kaydedene kadar yalnızca cihazınızda tutulur.
+- Uygulamayı sildiğinizde cihazdaki kopyalar silinir; hesabınızdaki raporlar hesabınızı silene kadar kalır.
 
 ## 3. Hesap açtığınızda işlenen veriler
 
-- **İletişim:** e-posta adresiniz.
+- **Kimlik ve iletişim:** adınız soyadınız ve e-posta adresiniz; isterseniz telefon numaranız.
+- **Profil:** kendinizi nasıl tanımladığınız (bireysel, emlak danışmanı, yatırımcı, çiftçi/üretici, diğer) ve isterseniz yaşadığınız il. Bu bilgileri Profil sekmesinden istediğiniz zaman değiştirebilirsiniz.
 - **Hesap güvenliği:** şifreniz (yalnızca geri döndürülemez biçimde şifrelenmiş olarak saklanır, kimse göremez), oturum bilgileri ve giriş zamanları.
 - **Uygulama verisi:** buluta yedeklediğiniz raporlar (il, ilçe, mahalle, ada/parsel, alan, işaretlediyseniz parsel sınırının koordinatları, gayrimenkul özellikleri, hesaplanan değer ve rapor tarihi).
-- Adınız, telefon numaranız, T.C. kimlik numaranız, GPS konumunuz, rehberiniz veya fotoğraflarınız istenmez ve toplanmaz (konumun haritada kullanımı için 5. bölüme bakın).
+- T.C. kimlik numaranız, adresiniz, GPS konumunuz, rehberiniz veya fotoğraflarınız istenmez ve toplanmaz (konumun haritada kullanımı için 5. bölüme bakın). Telefon numaranız yalnızca profilinizde görünür; size arama, SMS veya reklam gönderilmez.
 
 ## 4. TKGM parsel dosyası
 
@@ -39,6 +40,7 @@ Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel veril
 ## 6. İşleme amaçları ve hukuki sebepler
 
 - Hesabınızı oluşturmak, giriş yapmanızı ve şifrenizi sıfırlamanızı sağlamak,
+- Profilinizi size göstermek (adınızla selamlama, profil sayfası),
 - Raporlarınızı yedeklemek ve farklı cihazlarda size göstermek,
 - Hizmetin güvenliğini sağlamak ve kötüye kullanımı önlemek.
 
@@ -58,7 +60,7 @@ Bu veriler, hesap oluştururken sizin tarafınızdan elektronik ortamda iletiler
 
 ## 9. Hesabınızı silme
 
-- **Uygulamada:** Portföy sekmesi → hesap kartı → Hesabım → "Hesabımı sil".
+- **Uygulamada:** alttaki Profil sekmesi → "Hesabımı sil".
 - **E-posta ile:** Uygulamaya erişemiyorsanız, hesabınızda kayıtlı e-posta adresinden {{EPOSTA}} adresine "Hesap silme talebi" konulu bir e-posta gönderin. Talebiniz en geç 30 gün içinde sonuçlandırılır.
 
 ## 10. Haklarınız (KVKK m.11)

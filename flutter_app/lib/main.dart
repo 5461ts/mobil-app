@@ -5,11 +5,14 @@ import 'app_state.dart';
 import 'config.dart';
 import 'data/market.dart';
 import 'engine/valuation.dart';
+import 'screens/account_screen.dart';
+import 'screens/giris_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/region_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/valuation_screen.dart';
+import 'services/bulut.dart';
 import 'services/remote_data.dart';
 import 'theme.dart';
 import 'widgets/logo.dart';
@@ -70,12 +73,13 @@ class _BaslangicState extends State<Baslangic> {
     final market = MarketStore(await baslangicVerisi());
     final state = AppState(market);
     await state.loadSaved();
+    // Hesap açıksa kayıtlı oturum açılıştan önce yüklenir; giriş ekranı bir an görünüp kaybolmasın
+    await state.hesabiBaslat().timeout(const Duration(seconds: 4), onTimeout: () {});
     final kalan = _enAzAcilis - sure.elapsed;
     if (kalan > Duration.zero) await Future<void>.delayed(kalan);
     if (!mounted) return;
     setState(() => _state = state);
     // Ağ gerektirenler ana ekran açıldıktan sonra başlar
-    state.hesabiBaslat();
     refreshMarketData(market);
   }
 
@@ -110,9 +114,25 @@ class DegerimApp extends StatelessWidget {
               child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: child),
             ),
           ),
-          home: const Shell(),
+          home: const HesapKapisi(),
         ),
       );
+}
+
+/// Hesap sistemi açıksa (Supabase tanımlı) giriş zorunludur: giriş yapılmamışsa giriş ekranı,
+/// yapılmışsa uygulama gösterilir. Çıkış yapılınca kendiliğinden giriş ekranına döner.
+class HesapKapisi extends StatelessWidget {
+  const HesapKapisi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    AppScope.of(context); // giriş/çıkışta yeniden çizilsin
+    final giris = !Hesap.acik || Hesap.girisYapildi;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: giris ? const Shell(key: ValueKey('uygulama')) : const GirisEkrani(key: ValueKey('giris')),
+    );
+  }
 }
 
 class Shell extends StatefulWidget {
@@ -156,6 +176,7 @@ class _ShellState extends State<Shell> {
         ),
       1 => ValuationScreen(key: ValueKey(valKey), initialType: valType, onResult: _openResult),
       2 => RegionScreen(il: regionIl, onChangeIl: (il) => setState(() => regionIl = il)),
+      4 when Hesap.acik => const AccountScreen(sekme: true),
       _ => SavedScreen(onOpen: _openResult, onNew: () => _startValuation(aktifTipler.first)),
     };
 
@@ -173,13 +194,18 @@ class _ShellState extends State<Shell> {
             if (i == 1 && tab != 1) valKey++;
             tab = i;
           }),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Ana Sayfa'),
-            NavigationDestination(
+          destinations: [
+            const NavigationDestination(
+                icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Ana Sayfa'),
+            const NavigationDestination(
                 icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Değerle'),
-            NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: 'Bölgeler'),
-            NavigationDestination(
+            const NavigationDestination(
+                icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: 'Bölgeler'),
+            const NavigationDestination(
                 icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'Portföy'),
+            if (Hesap.acik)
+              const NavigationDestination(
+                  icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
           ],
         ),
       ),

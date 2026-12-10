@@ -69,10 +69,13 @@ BÖLGE ANALİZİ
 81 il ve 973 ilçe için arsa ve tarla m² fiyatları, yıllık değişim ve iller arası karşılaştırma.
 
 PORTFÖY
-Analizlerinizi kaydedin; her rapor güncel piyasa verisiyle yeniden hesaplanır ve değer değiştiyse gösterilir. İsterseniz ücretsiz hesap açarak raporlarınızı yedekleyin, telefon değişse de kaybolmasın.
+Analizlerinizi kaydedin; her rapor güncel piyasa verisiyle yeniden hesaplanır ve değer değiştiyse gösterilir. Raporlarınız ücretsiz hesabınızda saklanır; telefon değişse de kaybolmaz.
+
+PROFİL
+E-posta ile kayıt olun; adınız, kullanıcı türünüz (bireysel, emlak danışmanı, yatırımcı, çiftçi) ve iliniz profilinizde görünsün. Şifrenizi unutursanız e-postanıza gelen kodla yenileyin. Hesabınızı istediğiniz an uygulama içinden silebilirsiniz.
 
 GİZLİLİK
-Hesap açmadan kullanılabilir. Reklam ve izleme yoktur. Raporlarınız siz hesap açmadıkça yalnızca cihazınızda saklanır.
+Reklam ve izleme yoktur. Bilgileriniz yalnızca sizin hesabınızda saklanır, kimseyle paylaşılmaz.
 
 ÖNEMLİ
 Değerim'in hesapladığı değerler bölge verilerine dayalı tahminlerdir ve bilgilendirme amaçlıdır. SPK lisanslı değerleme raporu, ekspertiz veya yatırım tavsiyesi yerine geçmez. Alım-satım kararları için lisanslı bir değerleme uzmanına başvurun.
@@ -114,20 +117,24 @@ arsa,tarla,değerleme,emlak,gayrimenkul,ekspertiz,m2,dönüm,parsel,tapu,imar,ya
 
 **İnceleme notu (App Review Information → Notes)**
 ```
-Değerim'in tüm değerleme özellikleri hesap açmadan kullanılabilir. Hesap isteğe bağlıdır ve yalnızca raporları buluta yedeklemek içindir.
-Hesap silme: Portföy sekmesi → hesap kartı → Hesabım → "Hesabımı sil".
+Değerim'i kullanmak için ücretsiz bir hesap gerekir; raporlar kullanıcının hesabında saklanır ve cihazlar arasında eşitlenir. Deneme hesabı bilgileri "Sign-in required" alanındadır.
+Hesap silme: alttaki Profil sekmesi → "Hesabımı sil".
 Gizlilik politikası uygulama içinde: Ana sayfa → sağ üstteki (i) simgesi → Gizlilik politikası.
 TKGM özelliği: Uygulama TKGM'ye bağlanmaz; yalnızca kullanıcının kendi indirdiği GeoJSON/KML dosyasını cihazda okur.
 Hesaplanan değerler bilgilendirme amaçlı tahminlerdir; uygulama içinde açıkça belirtilir.
 ```
-Hesap özelliği açıksa (Supabase ayarlıysa) inceleme ekibi için bir **deneme hesabı** oluşturup e-posta/şifresini
-"Sign-in required" alanına yazın; hesap silmeyi denemek isteyebilirler.
+**Giriş zorunlu olduğu için deneme hesabı şart:** uygulamada kendiniz bir hesap açın (ör. `inceleme@...`), içine
+birkaç örnek rapor kaydedin ve e-posta/şifresini App Store'da "Sign-in required", Google Play'de **Uygulama erişimi**
+alanına yazın. Yoksa uygulama reddedilir. İnceleme ekibi hesap silmeyi deneyebilir; silerlerse yenisini açın.
+Not: Apple, hesap gerektirmeyen özellikler için giriş zorunluluğunu bazen sorgular (Kural 5.1.1). Gerekçe:
+raporlar hesaba bağlı saklanır ve cihazlar arası eşitlenir. Reddedilirse giriş isteğe bağlı yapılabilir.
 
 ---
 
 ## Google Play → Uygulama içeriği formları
 
-**Uygulama erişimi:** "Tüm işlevler özel erişim gerektirmeden kullanılabilir."
+**Uygulama erişimi:** Hesap özelliği açıksa "Tüm işlevler veya bir kısmı kısıtlı" → deneme hesabının e-posta ve
+şifresini yazın. Kapalıysa "Tüm işlevler özel erişim gerektirmeden kullanılabilir."
 **Reklamlar:** Hayır, uygulamamda reklam yok.
 **Hedef kitle:** 18 ve üzeri.
 **Haber uygulaması:** Hayır. **Devlet uygulaması:** Hayır. **Finansal özellikler:** "Uygulamam finansal özellik sunmuyor."
@@ -148,8 +155,11 @@ küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşım�
 
 | Veri türü | Toplanıyor | Paylaşılıyor | Zorunlu mu? | Amaç |
 |---|---|---|---|---|
-| Kişisel bilgiler → E-posta adresi | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
-| Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri, Hesap yönetimi |
+| Kişisel bilgiler → Ad | Evet | Hayır | Zorunlu | Hesap yönetimi |
+| Kişisel bilgiler → E-posta adresi | Evet | Hayır | Zorunlu | Hesap yönetimi |
+| Kişisel bilgiler → Telefon numarası | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
+| Kişisel bilgiler → Diğer bilgiler (kullanıcı türü, il) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri |
+| Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | Zorunlu | Uygulama işlevleri, Hesap yönetimi |
 
 Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama konum yalnızca cihazda haritayı ortalamak için kullanılır, kaydedilmez ve gönderilmez (Google Play: cihazda kalan veri "toplanan veri" sayılmaz; Apple: "Data Not Collected"). Haritada çizilen parselin orta noktası il/ilçe/mahalleyi bulmak için OpenStreetMap Nominatim'e bir kez gönderilir; bu, kullanıcının/cihazın konumu değil, işaretlenen arazinin konumudur ve kayıt altına alınmaz. Haritada çizilen parsel sınırı rapor içeriğidir; hesap açılıp yedeklenirse rapor verisi olarak yukarıda bildirildi.
 
@@ -160,7 +170,7 @@ Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama ko
 *Hesap özelliği KAPALI ise:* "Veri Toplanmıyor" (Data Not Collected).
 
 *Hesap özelliği AÇIK ise:*
-- **İletişim Bilgileri → E-posta Adresi:** Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
+- **İletişim Bilgileri → Ad, E-posta Adresi, Telefon Numarası:** Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
 - **Kullanıcı İçeriği → Diğer Kullanıcı İçerikleri** (raporlar): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
 - İzleme (tracking): **Hayır**
 

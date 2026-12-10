@@ -14,12 +14,14 @@ import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/main.dart';
 import 'package:degerim/screens/about_screen.dart';
 import 'package:degerim/screens/harita_screen.dart';
+import 'package:degerim/services/bulut.dart';
 import 'package:degerim/services/cevre.dart';
 import 'package:degerim/services/harita.dart';
 
 import 'bos_karo.dart';
 import 'rapor_analiz_test.dart' show ornekCevre;
 import 'package:degerim/screens/account_screen.dart';
+import 'package:degerim/screens/giris_screen.dart';
 import 'package:degerim/screens/result_screen.dart';
 
 /// Gerçek yazı tipi yüklenir; test yazı tipi her harfi kare çizer ve sonuçları yanıltır.
@@ -77,6 +79,16 @@ void main() {
     ornek = valuate(i, market)!;
     haritaKaroSaglayiciTest = BosKaroSaglayici();
     cevreAnaliziTest = (_, _) async => ornekCevre;
+    // Giriş yapılmış kullanıcı (sunucusuz); en uzun ad ve tür ile
+    Hesap.testGiris = true;
+    Hesap.testProfil = Profil(
+      adSoyad: 'Abdurrahmangazi Karamustafaoğulları',
+      eposta: 'uzun.bir.eposta.adresi@ornekalanadi.com.tr',
+      telefon: '0 532 123 45 67',
+      tur: 'ciftci',
+      il: 'Kahramanmaraş',
+      uyelik: DateTime(2026, 12, 10),
+    );
   });
 
   final senaryolar = [
@@ -132,16 +144,34 @@ void main() {
         await sekme('Değerle');
         await sekme('Bölgeler');
         await sekme('Portföy');
+        await sekme('Profil');
 
         final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
         for (final (ekranAdi, sayfa) in [
           ('Sonuç', ResultScreen(result: ornek, onNew: (_) {})),
           ('Hakkında', const AboutScreen()),
-          ('Hesap', const AccountScreen()),
+          ('Profil (sayfa)', const AccountScreen()),
+          ('Profili düzenle', ProfilDuzenleEkrani(profil: Hesap.testProfil!)),
+          ('Giriş', const GirisEkrani()),
           ('Harita', HaritaEkrani(sinir: ornek.input.sinir)),
         ]) {
           nav.push(MaterialPageRoute<void>(builder: (_) => sayfa));
           await gez(ekranAdi);
+          if (ekranAdi == 'Giriş') {
+            // Kayıt formu ve şifre sıfırlama da çizilir
+            await tester.ensureVisible(find.text('Kayıt ol').first);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Kayıt ol').first);
+            await gez('Kayıt');
+            await tester.ensureVisible(find.text('Giriş yap').first);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Giriş yap').first);
+            await tester.pumpAndSettle();
+            await tester.ensureVisible(find.text('Şifremi unuttum'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Şifremi unuttum'));
+            await gez('Şifre sıfırlama');
+          }
           nav.pop();
           await tester.pumpAndSettle();
         }
