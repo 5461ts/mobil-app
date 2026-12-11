@@ -43,7 +43,7 @@ const BASE_URLS = process.env.EVDS_BASE_URL
   ? [process.env.EVDS_BASE_URL.replace(/\/$/, '')]
   : ['https://evds3.tcmb.gov.tr/igmevdsms-dis', 'https://evds2.tcmb.gov.tr/service/evds'];
 const YEARS_BACK = 6;
-const BATCH = 4; // EVDS tek istekte ~1000 gözlem sınırı
+const BATCH = 9; // EVDS tek istekte ~1000 gözlem sınırı (9 seri × 72 ay); az istek = sınıra takılmama
 
 // ---------- CSV ----------
 function parseCsv(text) {
@@ -139,11 +139,13 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Bir grup seriyi çeker; grup hata verirse serileri tek tek dener, olmayanı uyarıyla atlar. */
 async function fetchSeriesSafe(codes, start, end, warnings) {
-  for (let deneme = 0; deneme < 2; deneme++) {
+  // EVDS kısa sürede çok istek gelince "400 An error occurred" dönebiliyor: artan aralıklarla yeniden dene
+  const beklemeler = [5000, 20000, 45000];
+  for (let deneme = 0; deneme <= beklemeler.length; deneme++) {
     try {
       return await fetchSeries(codes, start, end);
     } catch (e) {
-      if (deneme === 0) { await bekle(3000); continue; }
+      if (deneme < beklemeler.length) { await bekle(beklemeler[deneme]); continue; }
       if (codes.length === 1) {
         warnings.push(`EVDS ${codes[0]} alınamadı: ${e.message.slice(0, 200)}`);
         return { [codes[0]]: {} };
@@ -152,7 +154,7 @@ async function fetchSeriesSafe(codes, start, end, warnings) {
   }
   const out = {};
   for (const c of codes) {
-    await bekle(1000);
+    await bekle(3000);
     Object.assign(out, await fetchSeriesSafe([c], start, end, warnings));
   }
   return out;
@@ -333,7 +335,7 @@ async function main() {
     for (let i = 0; i < codes.length; i += BATCH) {
       const part = codes.slice(i, i + BATCH);
       const data = await fetchSeriesSafe(part, start, end, warnings);
-      await bekle(500);
+      await bekle(3000);
       Object.assign(monthlyByRegion, data);
       process.stdout.write(`  EVDS: ${Math.min(i + BATCH, codes.length)}/${codes.length} seri\n`);
     }
