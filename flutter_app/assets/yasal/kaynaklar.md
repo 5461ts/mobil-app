@@ -20,6 +20,7 @@ Her özellik (imar durumu, emsal, yol cephesi, su kaynağı, eğim vb.) değeri 
 - **Yer arama ve il/ilçe/mahalle bulma:** OpenStreetMap Nominatim
 - **Çevre analizi:** © OpenStreetMap katkıcıları, Overpass API ile. Mesafeler parselin ortasından kuş uçuşudur; haritada eksik kayıt olabilir. Konum puanı bilgi amaçlıdır, tahmini değere eklenmez.
 - **Bölge karşılaştırması:** uygulamanın bölge fiyat verisinden (ilçe, il ve Türkiye ortalamaları) hesaplanır.
+- **PDF rapor yazı tipi:** Roboto (Google, Apache 2.0 lisansı).
 - Haritada çizilen sınırdan hesaplanan alan yaklaşıktır; tapudaki yüzölçümü esastır.
 
 ## TKGM

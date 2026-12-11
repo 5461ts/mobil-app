@@ -186,7 +186,8 @@ GitHub → **Actions → "App Store (TestFlight) yüklemesi" → Run workflow**.
 ### 2.9 Mağaza sayfası ve inceleme
 - **App Information:** kategori, yaş derecelendirmesi (4+), gizlilik politikası URL'si.
 - **App Privacy:** cevaplar MAGAZA-METINLERI.md'de.
-- **Pricing and Availability:** Ücretsiz; ülkeler: Türkiye (veya tümü).
+- **Pricing and Availability:** Ücretsiz (uygulama içi abonelikli); ülkeler: Türkiye (veya tümü).
+- **Abonelikler:** `ABONELIK-KURULUMU.md` 4. adım; aboneliği ilk sürümle birlikte incelemeye gönderin.
 - **iOS App sürüm sayfası:** 6.9" ekran görüntüleri (`apple-6.9-*.png`), tanıtım metni, açıklama, anahtar kelimeler,
   destek URL'si, TestFlight'taki derlemeyi seçin, inceleme notunu yapıştırın → **Add for Review → Submit**.
 İnceleme genelde 1–3 gün sürer.
@@ -203,6 +204,7 @@ GitHub → **Actions → "App Store (TestFlight) yüklemesi" → Run workflow**.
 - [ ] (Önerilen) EVDS anahtarı + gerçek emsaller eklendi, "Piyasa verisini güncelle" çalıştı
 - [ ] Uygulamayı telefonda baştan sona denediniz: değerleme, rapor, kaydet, Hakkında → Gizlilik politikası
 - [ ] Hesap açıksa: kayıt, giriş, şifre sıfırlama, **Hesabımı sil** denendi
+- [ ] Premium abonelik: mağaza ürünleri, RevenueCat ve GitHub değişkenleri (`ABONELIK-KURULUMU.md`); test satın alma denendi
 - [ ] Ekran görüntüleri hazır (`scripts/magaza-ekran-goruntusu.py`)
 - [ ] Android anahtarı ve iOS sertifikası yedeklendi
 

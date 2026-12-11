@@ -20,7 +20,7 @@ App Store'da ad başkasına aitse: `Değerim - Arsa Tarla Değerleme`
 - App Store: Birincil **Yaşam Tarzı** (Lifestyle), ikincil **Yardımcı Araçlar** (Utilities)
 
 **Yaş sınırı:** Herkes / 4+ (aşağıdaki anket cevaplarıyla)
-**Fiyat:** Ücretsiz · Reklam yok · Uygulama içi satın alma yok
+**Fiyat:** Ücretsiz indirme · Reklam yok · Uygulama içi abonelik: Premium 199 TL/ay veya 1.499 TL/yıl (7 gün ücretsiz deneme)
 
 ---
 
@@ -33,7 +33,7 @@ Arsa ve tarlanızın tahmini değerini, değer aralığını ve bölge fiyatlar�
 
 **Tam açıklama** (4000)
 ```
-Değerim, arsa ve tarlanız için saniyeler içinde tahmini piyasa değeri hesaplayan ücretsiz bir değer analizi uygulamasıdır.
+Değerim, arsa ve tarlanız için saniyeler içinde tahmini piyasa değeri hesaplayan bir değer analizi uygulamasıdır.
 
 NASIL ÇALIŞIR?
 İl, ilçe ve alanı girin; imar durumu, emsal, yol cephesi, altyapı, eğim, su kaynağı ve toprak kalitesi gibi özellikleri seçin. Değerim, bölgenin m² fiyatını bu özelliklerin etkisiyle düzelterek tahmini değeri hesaplar.
@@ -71,6 +71,9 @@ BÖLGE ANALİZİ
 PORTFÖY
 Analizlerinizi kaydedin; her rapor güncel piyasa verisiyle yeniden hesaplanır ve değer değiştiyse gösterilir. Raporlarınız ücretsiz hesabınızda saklanır; telefon değişse de kaybolmaz.
 
+PREMIUM
+Ücretsiz üyelikte ayda 3 analiz yapabilirsiniz. Premium ile sınırsız analiz yapın, raporu PDF olarak WhatsApp veya e-postayla paylaşın. Aylık ya da yıllık abonelik, 7 gün ücretsiz deneme. Abonelik dönem bitmeden en az 24 saat önce iptal edilmezse otomatik yenilenir; mağaza hesap ayarlarınızdan istediğiniz zaman iptal edebilirsiniz.
+
 PROFİL
 E-posta ile kayıt olun; adınız, kullanıcı türünüz (bireysel, emlak danışmanı, yatırımcı, çiftçi) ve iliniz profilinizde görünsün. Şifrenizi unutursanız e-postanıza gelen kodla yenileyin. Hesabınızı istediğiniz an uygulama içinden silebilirsiniz.
 
@@ -97,7 +100,7 @@ Arsa ve tarla değer analizi
 
 **Tanıtım metni** (170)
 ```
-Arsa ve tarlanızın tahmini değerini saniyeler içinde öğrenin: değer aralığı, satış senaryoları, bölge karşılaştırması ve yatırım skoru. Ücretsiz, reklamsız.
+Arsa ve tarlanızın tahmini değerini saniyeler içinde öğrenin: değer aralığı, satış senaryoları, bölge karşılaştırması, yatırım skoru ve PDF rapor. Reklamsız.
 ```
 
 **Anahtar kelimeler** (100, virgülle, boşluksuz)
@@ -122,6 +125,7 @@ Hesap silme: alttaki Profil sekmesi → "Hesabımı sil".
 Gizlilik politikası uygulama içinde: Ana sayfa → sağ üstteki (i) simgesi → Gizlilik politikası.
 TKGM özelliği: Uygulama TKGM'ye bağlanmaz; yalnızca kullanıcının kendi indirdiği GeoJSON/KML dosyasını cihazda okur.
 Hesaplanan değerler bilgilendirme amaçlı tahminlerdir; uygulama içinde açıkça belirtilir.
+Abonelik: Ücretsiz üyelikte ayda 3 analiz yapılabilir. Premium (otomatik yenilenen aylık/yıllık abonelik, 7 gün ücretsiz deneme) sınırsız analiz ve PDF paylaşımı açar. Premium ekranına: Değerle sekmesi → "Premium" ya da Profil → "Premium'a geç". Ekranda "Satın alımları geri yükle", Kullanım Koşulları (EULA) ve Gizlilik Politikası bağlantıları bulunur.
 ```
 **Giriş zorunlu olduğu için deneme hesabı şart:** uygulamada kendiniz bir hesap açın (ör. `inceleme@...`), içine
 birkaç örnek rapor kaydedin ve e-posta/şifresini App Store'da "Sign-in required", Google Play'de **Uygulama erişimi**
@@ -141,7 +145,7 @@ raporlar hesaba bağlı saklanır ve cihazlar arası eşitlenir. Reddedilirse gi
 **Sağlık:** Hayır.
 
 **İçerik derecelendirmesi anketi:** Kategori "Yardımcı Program, Verimlilik, İletişim veya Diğer". Şiddet, cinsellik,
-küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşımı, dijital ürün satın alma: hepsi **Hayır**.
+küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşımı, dijital ürün satın alma: **Evet** (uygulama içi abonelik); diğerleri **Hayır**.
 
 **Veri güvenliği (Data safety)**
 
@@ -160,6 +164,10 @@ küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşım�
 | Kişisel bilgiler → Telefon numarası | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
 | Kişisel bilgiler → Diğer bilgiler (kullanıcı türü, il) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri |
 | Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | Zorunlu | Uygulama işlevleri, Hesap yönetimi |
+| Finansal bilgiler → Satın alma geçmişi (abonelik durumu) | Evet | Hayır | Zorunlu | Uygulama işlevleri |
+| Uygulama etkinliği → Uygulama etkileşimleri (aylık analiz sayısı) | Evet | Hayır | Zorunlu | Uygulama işlevleri |
+
+RevenueCat, aboneliği doğrulayan hizmet sağlayıcıdır (yalnızca bizim adımıza işler); Google'ın tanımına göre bu "paylaşım" sayılmaz.
 
 Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama konum yalnızca cihazda haritayı ortalamak için kullanılır, kaydedilmez ve gönderilmez (Google Play: cihazda kalan veri "toplanan veri" sayılmaz; Apple: "Data Not Collected"). Haritada çizilen parselin orta noktası il/ilçe/mahalleyi bulmak için OpenStreetMap Nominatim'e bir kez gönderilir; bu, kullanıcının/cihazın konumu değil, işaretlenen arazinin konumudur ve kayıt altına alınmaz. Haritada çizilen parsel sınırı rapor içeriğidir; hesap açılıp yedeklenirse rapor verisi olarak yukarıda bildirildi.
 
@@ -172,6 +180,8 @@ Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama ko
 *Hesap özelliği AÇIK ise:*
 - **İletişim Bilgileri → Ad, E-posta Adresi, Telefon Numarası:** Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
 - **Kullanıcı İçeriği → Diğer Kullanıcı İçerikleri** (raporlar): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
+- **Satın Almalar → Satın Alma Geçmişi** (abonelik): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
+- **Kullanım Verileri → Ürün Etkileşimi** (aylık analiz sayısı): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
 - İzleme (tracking): **Hayır**
 
 **Yaş derecelendirmesi:** Tüm sorular "Yok/Hayır" → 4+.

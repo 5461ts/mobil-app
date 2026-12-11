@@ -4,9 +4,11 @@ import '../app_state.dart';
 import '../config.dart';
 import '../data/market.dart';
 import '../engine/valuation.dart';
+import '../services/abonelik.dart';
 import '../services/harita.dart';
 import '../services/tkgm_dosya.dart';
 import 'harita_screen.dart';
+import 'premium_screen.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/tkgm_rehberi.dart';
@@ -31,7 +33,31 @@ class _ValuationScreenState extends State<ValuationScreen> {
   ParselBilgisi? _tkgm; // son içe aktarılan TKGM dosyası
   String? _tkgmUyari;
 
+  /// Bu ay kalan ücretsiz analiz (Premium ya da abonelik kapalıysa null: sınırsız).
+  late Future<int?> _kalan = AnalizHakki.kalan();
+  bool _hesaplaniyor = false;
+
   void _set(VoidCallback fn) => setState(fn);
+
+  Future<void> _hesapla(MarketData m) async {
+    final r = valuate(f, m);
+    if (r == null) return;
+    setState(() => _hesaplaniyor = true);
+    var izin = await AnalizHakki.kullan();
+    if (!izin && mounted) {
+      // Hak bitti: Premium ekranı açılır; abone olursa analiz kaldığı yerden sürer
+      izin = await premiumAc(context,
+              neden: 'Bu ayki $ucretsizAylikAnaliz ücretsiz analiz hakkınızı kullandınız. '
+                  'Premium ile sınırsız analiz yapabilirsiniz.') &&
+          await AnalizHakki.kullan();
+    }
+    if (!mounted) return;
+    setState(() {
+      _hesaplaniyor = false;
+      _kalan = AnalizHakki.kalan();
+    });
+    if (izin) widget.onResult(r);
+  }
 
   /// TKGM rehberini açar; kullanıcının TKGM Parsel Sorgu'dan indirdiği dosyayla formu doldurur.
   Future<void> _tkgmDosyasiYukle(MarketData m) async {
@@ -285,14 +311,17 @@ class _ValuationScreenState extends State<ValuationScreen> {
         if (f.isKonut) _konut(),
         if (f.type == PropertyType.arsa) _arsa(),
         if (f.type == PropertyType.tarla) _tarla(),
+        _HakNotu(_kalan, onPremium: () async {
+          await premiumAc(context);
+          if (mounted) setState(() => _kalan = AnalizHakki.kalan());
+        }),
         AppButton(
-          canSubmit ? 'Değeri Hesapla' : 'İl, ilçe ve alan girin',
-          onPressed: canSubmit
-              ? () {
-                  final r = valuate(f, m);
-                  if (r != null) widget.onResult(r);
-                }
-              : null,
+          _hesaplaniyor
+              ? 'Hesaplanıyor…'
+              : canSubmit
+                  ? 'Değeri Hesapla'
+                  : 'İl, ilçe ve alan girin',
+          onPressed: canSubmit && !_hesaplaniyor ? () => _hesapla(m) : null,
         ),
         const SizedBox(height: 12),
         const Text(
@@ -489,5 +518,35 @@ class _ValuationScreenState extends State<ValuationScreen> {
             ToggleRow(label: 'Hisseli tapu', value: f.hisseli, onChanged: (v) => _set(() => f.hisseli = v)),
           ],
         ),
+      );
+}
+
+/// Ücretsiz üyeye bu ay kaç analiz hakkı kaldığını gösterir.
+class _HakNotu extends StatelessWidget {
+  final Future<int?> kalan;
+  final VoidCallback onPremium;
+  const _HakNotu(this.kalan, {required this.onPremium});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int?>(
+        future: kalan,
+        builder: (context, s) {
+          final k = s.data;
+          if (k == null) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [
+              Icon(k == 0 ? Icons.lock_outline : Icons.info_outline, size: 18, color: k == 0 ? AppColors.accent : AppColors.muted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  k == 0 ? 'Bu ayki ücretsiz analiz hakkınız bitti.' : 'Bu ay $k ücretsiz analiz hakkınız kaldı.',
+                  style: const TextStyle(fontSize: 13, color: AppColors.text),
+                ),
+              ),
+              TextButton(onPressed: onPremium, child: const Text('Premium')),
+            ]),
+          );
+        },
       );
 }

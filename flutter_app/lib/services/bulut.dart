@@ -212,6 +212,50 @@ class Hesap {
   /// Giriş yapmışken şifre değiştirme.
   static Future<String?> sifreDegistir(String yeni) => _dene(() => _c!.auth.updateUser(UserAttributes(password: yeni)));
 
+  /// Hesabın kalıcı kimliği (abonelik bu kimliğe bağlanır).
+  static String? get kullaniciId => testGiris == true ? 'test-kullanici' : _c?.auth.currentUser?.id;
+
+  /// Bu ayın analiz sayacını bir artırır ve yeni sayıyı döner.
+  /// Ücretsiz üyenin aylık hakkı dolmuşsa sayaç artmaz ve -1 döner.
+  /// Sunucuya ulaşılamazsa null döner (uygulama cihazdaki sayaçla devam eder).
+  static Future<int?> analizHakkiKullan({required bool premium}) async {
+    final c = _c;
+    if (c == null || c.auth.currentUser == null) return null;
+    try {
+      final v = await c.rpc('analiz_hakki_kullan', params: {'premium': premium});
+      return (v as num).toInt();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Bu ay kullanılan analiz sayısı; sunucuya ulaşılamazsa null.
+  static Future<int?> analizSayisi() async {
+    final c = _c;
+    if (c == null || c.auth.currentUser == null) return null;
+    try {
+      return ((await c.rpc('analiz_sayisi')) as num).toInt();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Yönetici panelinde görünmesi için abonelik durumunu hesaba yazar.
+  /// Yalnızca bilgi amaçlıdır; özelliklerin açılıp açılmadığına mağaza/RevenueCat karar verir.
+  static Future<void> abonelikBildir({required bool aktif, String? urun, DateTime? bitis}) async {
+    final c = _c;
+    if (c == null || c.auth.currentUser == null) return;
+    try {
+      await c.rpc('abonelik_bildir', params: {
+        'p_aktif': aktif,
+        'p_urun': urun,
+        'p_bitis': bitis?.toUtc().toIso8601String(),
+      });
+    } catch (_) {
+      // bir sonraki açılışta yeniden denenir
+    }
+  }
+
   static Future<void> cikisYap() async => _c?.auth.signOut();
 
   static Future<String?> hesabiSil() => _dene(() async {

@@ -18,6 +18,21 @@ const marketDataUrl = 'https://raw.githubusercontent.com/5461ts/mobil-app/main/f
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseKey = String.fromEnvironment('SUPABASE_KEY');
 
+/// Premium üyelik (aylık / yıllık abonelik). Ödemeyi App Store ve Google Play alır;
+/// RevenueCat iki mağazadaki aboneliği aynı hesapla izler. Anahtarlar RevenueCat'in
+/// herkese açık "public SDK key"leridir (appl_… / goog_…); derlemede verilir:
+///   --dart-define=REVENUECAT_IOS=appl_... --dart-define=REVENUECAT_ANDROID=goog_...
+/// Verilmezse abonelik kapalıdır ve uygulamanın bütün özellikleri ücretsiz açık kalır.
+const revenueCatIos = String.fromEnvironment('REVENUECAT_IOS');
+const revenueCatAndroid = String.fromEnvironment('REVENUECAT_ANDROID');
+
+/// RevenueCat'te tanımlanan yetki (entitlement) adı.
+const premiumYetki = 'premium';
+
+/// Ücretsiz üyenin bir takvim ayında yapabileceği analiz sayısı.
+/// Sunucudaki sınır da aynıdır (supabase/abonelik.sql, analiz_hakki_kullan).
+const ucretsizAylikAnaliz = 3;
+
 /// Uygulamada gösterilen gayrimenkul tipleri.
 /// Daire ve Müstakil / Villa şimdilik gizli. Geri açmak için:
 ///   const aktifTipler = PropertyType.values;

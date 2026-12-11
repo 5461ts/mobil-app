@@ -1,5 +1,5 @@
 -- Değerim — yönetici paneli (https://5461ts.github.io/mobil-app/yonetim/)
--- schema.sql'den SONRA çalıştırın: SQL Editor → New query → bu dosyanın tamamı → Run.
+-- schema.sql ve abonelik.sql'den SONRA çalıştırın: SQL Editor → New query → bu dosyanın tamamı → Run.
 -- Birden fazla kez çalıştırmak güvenlidir.
 --
 -- Güvenlik: panel sayfası yalnızca publishable anahtarı kullanır. Kullanıcı listesine erişim,
@@ -24,7 +24,9 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Tüm üyeler: profil bilgileri (user_metadata), kayıt/doğrulama/son giriş tarihleri, rapor sayısı.
-create or replace function public.yonetim_kullanicilar()
+-- Sütunlar değiştiğinde eski tanım silinir (dönüş tipi "create or replace" ile değişmez).
+drop function if exists public.yonetim_kullanicilar();
+create function public.yonetim_kullanicilar()
 returns table (
   id           uuid,
   eposta       text,
@@ -37,7 +39,11 @@ returns table (
   son_giris    timestamptz,
   rapor_sayisi bigint,
   son_rapor    timestamptz,
-  yonetici     boolean
+  yonetici     boolean,
+  bu_ay_analiz int,
+  premium      boolean,
+  premium_urun text,
+  premium_bitis timestamptz
 )
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
@@ -57,8 +63,15 @@ begin
            u.last_sign_in_at,
            (select count(*) from public.raporlar r where r.user_id = u.id),
            (select max(r.olusturma) from public.raporlar r where r.user_id = u.id),
-           exists (select 1 from public.yoneticiler y where y.user_id = u.id)
+           exists (select 1 from public.yoneticiler y where y.user_id = u.id),
+           coalesce((select k.sayi from public.analiz_kullanimi k
+                      where k.user_id = u.id
+                        and k.ay = to_char(now() at time zone 'Europe/Istanbul', 'YYYY-MM')), 0),
+           coalesce(a.aktif and (a.bitis is null or a.bitis > now()), false),
+           a.urun,
+           a.bitis
     from auth.users u
+    left join public.abonelikler a on a.user_id = u.id
     where u.deleted_at is null
     order by u.created_at desc;
 end $$;

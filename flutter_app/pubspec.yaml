@@ -43,6 +43,9 @@ dependencies:
   latlong2: ^0.10.1
   geolocator: ^14.0.1
   url_launcher: ^6.3.3
+  purchases_flutter: ^12.2.0
+  pdf: ^3.13.1
+  share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -69,6 +72,7 @@ flutter:
     - assets/ikon.png
     - assets/acilis.png
     - assets/yasal/
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

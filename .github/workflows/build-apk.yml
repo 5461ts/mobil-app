@@ -41,7 +41,10 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
-        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
+          # Premium abonelik (RevenueCat herkese açık SDK anahtarları; boşsa bütün özellikler ücretsiz açık)
+          REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
+          REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
+        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_KEY="$SUPABASE_KEY" --dart-define=REVENUECAT_ANDROID="$REVENUECAT_ANDROID" --dart-define=REVENUECAT_IOS="$REVENUECAT_IOS"
 
       - name: Release olarak yayımla
         env:

@@ -1,6 +1,6 @@
 # Gizlilik Politikası ve KVKK Aydınlatma Metni
 
-Son güncelleme: 9 Aralık 2026
+Son güncelleme: 11 Aralık 2026
 
 Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel verilerinizin nasıl işlendiğini 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında açıklar.
 
@@ -20,6 +20,7 @@ Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel veril
 - **Kimlik ve iletişim:** adınız soyadınız ve e-posta adresiniz; isterseniz telefon numaranız.
 - **Profil:** kendinizi nasıl tanımladığınız (bireysel, emlak danışmanı, yatırımcı, çiftçi/üretici, diğer) ve isterseniz yaşadığınız il. Bu bilgileri Profil sekmesinden istediğiniz zaman değiştirebilirsiniz.
 - **Hesap güvenliği:** şifreniz (yalnızca geri döndürülemez biçimde şifrelenmiş olarak saklanır, kimse göremez), oturum bilgileri ve giriş zamanları.
+- **Üyelik ve kullanım:** Premium aboneliğinizin olup olmadığı, planı (aylık/yıllık) ve bitiş tarihi; ücretsiz üyelikteki aylık hakkın takibi için o ay kaç analiz yaptığınız (yalnızca sayı; analizin içeriği değil).
 - **Uygulama verisi:** buluta yedeklediğiniz raporlar (il, ilçe, mahalle, ada/parsel, alan, işaretlediyseniz parsel sınırının koordinatları, gayrimenkul özellikleri, hesaplanan değer ve rapor tarihi).
 - T.C. kimlik numaranız, adresiniz, GPS konumunuz, rehberiniz veya fotoğraflarınız istenmez ve toplanmaz (konumun haritada kullanımı için 5. bölüme bakın). Telefon numaranız yalnızca profilinizde görünür; size arama, SMS veya reklam gönderilmez.
 
@@ -42,6 +43,7 @@ Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel veril
 - Hesabınızı oluşturmak, giriş yapmanızı ve şifrenizi sıfırlamanızı sağlamak,
 - Profilinizi size göstermek (adınızla selamlama, profil sayfası),
 - Raporlarınızı yedeklemek ve farklı cihazlarda size göstermek,
+- Premium üyeliğinizi tanımak ve ücretsiz üyelikteki aylık analiz hakkını uygulamak,
 - Hizmetin güvenliğini sağlamak ve kötüye kullanımı önlemek.
 
 Bu veriler, hesap oluştururken sizin tarafınızdan elektronik ortamda iletilerek toplanır ve KVKK m.5/2-c (bir sözleşmenin kurulması veya ifası) ile m.5/2-f (veri sorumlusunun meşru menfaati: hizmet güvenliği) hukuki sebeplerine dayanılarak işlenir.
@@ -50,6 +52,8 @@ Bu veriler, hesap oluştururken sizin tarafınızdan elektronik ortamda iletiler
 
 - Hesap ve rapor verileri, altyapı hizmeti alınan Supabase Inc. şirketinin Avrupa Birliği'ndeki (Frankfurt, Almanya) sunucularında saklanır. Bu aktarım KVKK m.9 kapsamında, yalnızca hizmetin sunulması amacıyla yapılır.
 - Hesap doğrulama ve şifre yenileme e-postaları, e-posta gönderim hizmeti alınan Sendinblue SAS (Brevo, Fransa) aracılığıyla gönderilir. Bu amaçla yalnızca e-posta adresiniz ve tek kullanımlık kod iletilir.
+- **Ödemeler:** Premium abonelik ödemesi doğrudan App Store (Apple) veya Google Play (Google) üzerinden yapılır. Kart ve ödeme bilgileriniz uygulamaya ya da bize hiçbir zaman ulaşmaz.
+- Aboneliğin hesabınıza bağlanması ve doğrulanması için abonelik altyapısı hizmeti alınan RevenueCat Inc. (ABD) kullanılır. RevenueCat'e yalnızca hesabınızın rastgele kimlik numarası ve mağazanın satın alma kaydı (ürün, tarih, yenilenme durumu) iletilir; adınız, e-posta adresiniz veya raporlarınız gönderilmez.
 - Güncel piyasa verisi (m² fiyatları) GitHub Inc. sunucularından indirilir. Bu sırada kişisel veriniz gönderilmez; ancak GitHub, her web isteğinde olduğu gibi IP adresinizi teknik kayıtlarında kısa süre tutabilir.
 - Verileriniz satılmaz, reklam veya pazarlama amacıyla kullanılmaz. Uygulamada reklam, analitik veya izleme (tracking) aracı bulunmaz.
 - Kanunen zorunlu hâllerde yetkili kamu kurum ve kuruluşlarıyla paylaşılabilir.

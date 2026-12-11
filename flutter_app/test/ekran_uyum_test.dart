@@ -14,7 +14,9 @@ import 'package:degerim/engine/valuation.dart';
 import 'package:degerim/main.dart';
 import 'package:degerim/screens/about_screen.dart';
 import 'package:degerim/screens/harita_screen.dart';
+import 'package:degerim/services/abonelik.dart';
 import 'package:degerim/services/bulut.dart';
+import 'package:degerim/screens/premium_screen.dart';
 import 'package:degerim/services/cevre.dart';
 import 'package:degerim/services/harita.dart';
 
@@ -79,6 +81,12 @@ void main() {
     ornek = valuate(i, market)!;
     haritaKaroSaglayiciTest = BosKaroSaglayici();
     cevreAnaliziTest = (_, _) async => ornekCevre;
+    // Abonelik açık, kullanıcı ücretsiz üyede (mağazasız örnek fiyatlarla)
+    Abonelik.testAcik = true;
+    Abonelik.testPaketler = const [
+      AbonelikPaketi(yillik: true, fiyat: '₺1.499,99', tutar: 1499.99, aylikKarsilik: '₺125,00', denemeGun: 7),
+      AbonelikPaketi(yillik: false, fiyat: '₺199,99', tutar: 199.99, denemeGun: 7),
+    ];
     // Giriş yapılmış kullanıcı (sunucusuz); en uzun ad ve tür ile
     Hesap.testGiris = true;
     Hesap.testProfil = Profil(
@@ -154,6 +162,7 @@ void main() {
           ('Profili düzenle', ProfilDuzenleEkrani(profil: Hesap.testProfil!)),
           ('Giriş', const GirisEkrani()),
           ('Harita', HaritaEkrani(sinir: ornek.input.sinir)),
+          ('Premium', const PremiumScreen(neden: 'Bu ayki 3 ücretsiz analiz hakkınızı kullandınız. Premium ile sınırsız analiz yapabilirsiniz.')),
         ]) {
           nav.push(MaterialPageRoute<void>(builder: (_) => sayfa));
           await gez(ekranAdi);

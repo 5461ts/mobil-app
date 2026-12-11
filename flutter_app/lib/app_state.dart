@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent;
 
 import 'data/market.dart';
 import 'engine/valuation.dart';
+import 'services/abonelik.dart';
 import 'services/bulut.dart';
 import 'services/storage.dart';
 
@@ -34,7 +35,10 @@ class AppState extends ChangeNotifier {
 
   /// Hesap sistemini başlatır; giriş/çıkışları dinler.
   Future<void> hesabiBaslat() async {
-    if (!Hesap.acik) return;
+    if (!Hesap.acik) {
+      unawaited(Abonelik.kullaniciDegisti(null));
+      return;
+    }
     try {
       await Hesap.baslat();
     } catch (_) {
@@ -44,8 +48,11 @@ class AppState extends ChangeNotifier {
       switch (s.event) {
         case AuthChangeEvent.initialSession:
         case AuthChangeEvent.signedIn:
+          // Premium üyelik hesaba bağlıdır; başka telefonda aynı hesapla girince de açık olur
+          unawaited(Abonelik.kullaniciDegisti(Hesap.kullaniciId));
           if (Hesap.girisYapildi) await senkronizeEt();
         case AuthChangeEvent.signedOut:
+          unawaited(Abonelik.kullaniciDegisti(null));
           // Raporlar hesapta durur; cihazda başka hesaba karışmasın diye temizlenir
           saved = [];
           _silinenler = {};

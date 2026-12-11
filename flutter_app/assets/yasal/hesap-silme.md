@@ -17,5 +17,8 @@ Uygulamaya erişemiyorsanız, hesabınızda kayıtlı e-posta adresinden {{EPOST
 - Adınız, e-posta adresiniz, telefon numaranız ve diğer profil bilgileriniz
 - Şifreniz ve oturum bilgileriniz
 - Buluta yedeklenmiş tüm raporlarınız
+- Aylık analiz sayacınız ve abonelik durum kaydınız
 
 Silme işlemi geri alınamaz ve hiçbir hesap verisi saklanmaz; teknik yedeklerden de en geç 30 gün içinde kalıcı olarak silinir. Cihazınızdaki raporlar, uygulamayı kaldırdığınızda silinir.
+
+**Premium aboneliğiniz varsa:** hesabı silmek aboneliği iptal etmez. Aboneliği App Store (Ayarlar → adınız → Abonelikler) ya da Google Play (Play Store → profil → Ödemeler ve abonelikler) üzerinden ayrıca iptal edin.

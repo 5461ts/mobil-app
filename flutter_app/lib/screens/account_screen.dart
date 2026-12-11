@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
+import 'premium_screen.dart';
 
 const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
   'Kasım', 'Aralık'];
@@ -58,7 +59,9 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Hesabınız silinsin mi?'),
         content: const Text('Hesabınız, profil bilgileriniz ve buluttaki tüm raporlarınız kalıcı olarak silinir. '
-            'Bu işlem geri alınamaz.'),
+            'Bu işlem geri alınamaz.\n\n'
+            'Premium aboneliğiniz varsa hesabı silmek aboneliği iptal etmez; '
+            'App Store ya da Google Play ayarlarından ayrıca iptal edin.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
           TextButton(
@@ -105,6 +108,7 @@ class _AccountScreenState extends State<AccountScreen> {
       children: [
         if (widget.sekme) const PageHeader('Profilim', 'Hesap bilgileriniz ve ayarlarınız.'),
         _Kimlik(p),
+        const UyelikKarti(),
         AppCard(
           child: StatRow([
             Stat(label: 'Kayıtlı rapor', value: '${app.saved.length}'),

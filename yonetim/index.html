@@ -127,6 +127,8 @@
   .rozet { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
   .rozet.tamam { background: var(--basari-acik); color: var(--basari); }
   .rozet.bekliyor { background: var(--uyari-acik); color: var(--uyari); }
+  .rozet.premium { background: #fdf1dc; color: #8a5a00; }
+  .rozet.ucretsiz { background: transparent; color: var(--soluk, #64748b); padding-left: 0; }
   .rozet.yonetici { background: var(--birincil-acik); color: var(--birincil-koyu); }
   .sayfa-alti { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; flex-wrap: wrap; }
 
@@ -231,6 +233,8 @@
           <option value="">Tüm durumlar</option>
           <option value="tamam">Doğrulanmış</option>
           <option value="bekliyor">Doğrulama bekliyor</option>
+          <option value="premium">Premium üyeler</option>
+          <option value="ucretsiz">Ücretsiz üyeler</option>
         </select>
         <button class="dugme" id="csv" type="button" title="Excel'de açılabilen dosya">⤓ Excel (CSV)</button>
       </div>
@@ -244,6 +248,8 @@
               <th data-alan="il" class="gizle-mobil">İl</th>
               <th data-alan="kayit" aria-sort="descending">Kayıt</th>
               <th data-alan="son_giris" class="gizle-mobil">Son giriş</th>
+              <th data-alan="premium">Üyelik</th>
+              <th data-alan="bu_ay_analiz" class="sayi gizle-mobil" title="Bu takvim ayında yaptığı analiz">Bu ay analiz</th>
               <th data-alan="rapor_sayisi" class="sayi">Rapor</th>
               <th data-alan="dogrulandi">Durum</th>
             </tr>
@@ -406,6 +412,12 @@ async function verileriYukle() {
   $("guncelleme").textContent = "Güncellendi: " + tarihSaatF.format(new Date());
 }
 
+// Ürün kimliğinden plan adı (ör. degerim_premium_yillik → yıllık)
+function planAdi(u) {
+  const k = (u.premium_urun || "").toLowerCase();
+  return /yil|annual|year/.test(k) ? "yıllık" : /ay|month/.test(k) ? "aylık" : "";
+}
+
 // ---------- Özet ----------
 function ozetiCiz() {
   const simdi = Date.now(), gun = 86400000;
@@ -416,7 +428,8 @@ function ozetiCiz() {
   const raporlu = uyeler.filter((u) => Number(u.rapor_sayisi) > 0).length;
 
   $("gToplam").textContent = sayi.format(uyeler.length);
-  $("gToplamAlt").textContent = `${sayi.format(uyeler.length - bekleyen)} doğrulanmış`;
+  const premiumSay = uyeler.filter((u) => u.premium).length;
+  $("gToplamAlt").textContent = `${sayi.format(uyeler.length - bekleyen)} doğrulanmış · ${sayi.format(premiumSay)} Premium`;
   $("gYeni").textContent = sayi.format(yeni7);
   const fark = yeni7 - onceki7;
   $("gYeniAlt").textContent = fark === 0 ? "önceki 7 günle aynı" : `önceki 7 güne göre ${fark > 0 ? "+" : "−"}${sayi.format(Math.abs(fark))}`;
@@ -542,6 +555,8 @@ function suzulmus() {
     if (il && u.il !== il) return false;
     if (durum === "tamam" && !u.dogrulandi) return false;
     if (durum === "bekliyor" && u.dogrulandi) return false;
+    if (durum === "premium" && !u.premium) return false;
+    if (durum === "ucretsiz" && u.premium) return false;
     if (q) {
       const metin = [u.ad_soyad, u.eposta, u.telefon].filter(Boolean).join(" ").toLocaleLowerCase("tr-TR");
       if (!metin.includes(q)) return false;
@@ -549,10 +564,10 @@ function suzulmus() {
     return true;
   });
   const { alan, yon } = sirala;
-  const sayisal = ["kayit", "son_giris", "rapor_sayisi", "dogrulandi"].includes(alan);
+  const sayisal = ["kayit", "son_giris", "rapor_sayisi", "dogrulandi", "bu_ay_analiz", "premium"].includes(alan);
   return sonuc.sort((a, b) => {
     if (sayisal) {
-      const v = (x) => (alan === "rapor_sayisi" ? Number(x[alan] || 0) : x[alan] ? new Date(x[alan]).getTime() : 0);
+      const v = (x) => (["rapor_sayisi", "bu_ay_analiz", "premium"].includes(alan) ? Number(x[alan] || 0) : x[alan] ? new Date(x[alan]).getTime() : 0);
       return (v(a) - v(b)) * yon;
     }
     const v = (x) => (alan === "tur" ? TURLER[x.tur] ?? x.tur : alan === "ad_soyad" ? x.ad_soyad || x.eposta : x[alan]);
@@ -565,7 +580,7 @@ function tabloyuCiz() {
   const tb = $("satirlar");
   tb.replaceChildren();
   if (!liste.length) {
-    tb.append(el("tr", {}, el("td", { colspan: "8", class: "bos", text: uyeler.length ? "Aramaya uyan üye yok." : "Henüz üye yok." })));
+    tb.append(el("tr", {}, el("td", { colspan: "10", class: "bos", text: uyeler.length ? "Aramaya uyan üye yok." : "Henüz üye yok." })));
   }
   for (const u of liste) {
     const durum = u.dogrulandi
@@ -582,6 +597,10 @@ function tabloyuCiz() {
       el("td", { class: "gizle-mobil", text: u.il || "—" }),
       el("td", { text: tarih(u.kayit), title: tarihSaat(u.kayit) }),
       el("td", { class: "gizle-mobil", text: goreli(u.son_giris), title: tarihSaat(u.son_giris) }),
+      el("td", {}, u.premium
+        ? el("span", { class: "rozet premium", text: "Premium " + planAdi(u), title: u.premium_bitis ? "Bitiş/yenilenme: " + tarih(u.premium_bitis) : "" })
+        : el("span", { class: "rozet ucretsiz", text: "Ücretsiz" })),
+      el("td", { class: "sayi gizle-mobil", text: sayi.format(Number(u.bu_ay_analiz || 0)) }),
       el("td", { class: "sayi", text: sayi.format(Number(u.rapor_sayisi || 0)) }),
       el("td", {}, durum));
     tb.append(tr);
@@ -595,7 +614,7 @@ for (const id of ["ara", "fTur", "fIl", "fDurum"]) $(id).addEventListener("input
 document.querySelectorAll("th[data-alan]").forEach((th) => {
   th.addEventListener("click", () => {
     const alan = th.dataset.alan;
-    sirala = { alan, yon: sirala.alan === alan ? -sirala.yon : (["kayit", "son_giris", "rapor_sayisi", "dogrulandi"].includes(alan) ? -1 : 1) };
+    sirala = { alan, yon: sirala.alan === alan ? -sirala.yon : (["kayit", "son_giris", "rapor_sayisi", "dogrulandi", "bu_ay_analiz", "premium"].includes(alan) ? -1 : 1) };
     document.querySelectorAll("th[data-alan]").forEach((t) => t.removeAttribute("aria-sort"));
     th.setAttribute("aria-sort", sirala.yon > 0 ? "ascending" : "descending");
     tabloyuCiz();
@@ -622,6 +641,8 @@ async function ayrinti(u) {
         ["Kayıt", tarihSaat(u.kayit)],
         ["E-posta doğrulama", u.dogrulandi ? tarihSaat(u.dogrulandi) : "Bekliyor (kod girilmemiş)"],
         ["Son giriş", u.son_giris ? `${tarihSaat(u.son_giris)} (${goreli(u.son_giris)})` : "Hiç"],
+        ["Üyelik", u.premium ? `Premium (${planAdi(u)})${u.premium_bitis ? " · " + tarih(u.premium_bitis) + " tarihine kadar" : ""}` : "Ücretsiz"],
+        ["Bu ay analiz", sayi.format(Number(u.bu_ay_analiz || 0))],
         ["Rapor sayısı", sayi.format(Number(u.rapor_sayisi || 0))],
         ["Kullanıcı kimliği", u.id],
       ].flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v || "—" })])),
@@ -650,7 +671,7 @@ document.addEventListener("keydown", (e) => {
 // ---------- CSV (Excel) ----------
 $("csv").addEventListener("click", () => {
   const liste = suzulmus();
-  const basliklar = ["Ad soyad", "E-posta", "Telefon", "Tür", "İl", "Kayıt", "E-posta doğrulama", "Son giriş", "Rapor sayısı"];
+  const basliklar = ["Ad soyad", "E-posta", "Telefon", "Tür", "İl", "Kayıt", "E-posta doğrulama", "Son giriş", "Üyelik", "Premium bitiş", "Bu ay analiz", "Rapor sayısı"];
   // Excel'in formül olarak çalıştırmaması için =, +, -, @ ile başlayan hücrelerin başına ' eklenir.
   const hucre = (v) => {
     let s = v == null ? "" : String(v);
@@ -659,7 +680,8 @@ $("csv").addEventListener("click", () => {
   };
   const satirlar = liste.map((u) => [
     u.ad_soyad, u.eposta, u.telefon, TURLER[u.tur] ?? u.tur, u.il,
-    tarihSaat(u.kayit), u.dogrulandi ? tarihSaat(u.dogrulandi) : "Bekliyor", tarihSaat(u.son_giris), u.rapor_sayisi,
+    tarihSaat(u.kayit), u.dogrulandi ? tarihSaat(u.dogrulandi) : "Bekliyor", tarihSaat(u.son_giris),
+    u.premium ? "Premium " + planAdi(u) : "Ücretsiz", u.premium_bitis ? tarih(u.premium_bitis) : "", u.bu_ay_analiz ?? 0, u.rapor_sayisi,
   ].map(hucre).join(";"));
   const blob = new Blob(["﻿" + [basliklar.join(";"), ...satirlar].join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = el("a", { href: URL.createObjectURL(blob), download: `degerim-uyeler-${new Date().toISOString().slice(0, 10)}.csv` });

@@ -20,6 +20,7 @@ giriş / kayıt ekranı çıkar, alttaki menüde **Profil** sekmesi görünür.
 1. Soldaki menüden **SQL Editor** → **New query**.
 2. Bilgisayarınızda `mobil-app-git/supabase/schema.sql` dosyasını Not Defteri ile açın, **tamamını** kopyalayıp
    buraya yapıştırın → sağ alttaki **Run**. "Success" yazmalı.
+3. Aynı şekilde sırayla `supabase/abonelik.sql` (Premium için analiz sayacı) ve `supabase/yonetim.sql` (yönetici paneli).
 
 ## 3. E-posta gönderimi (Brevo) ve şablonlar (6 haneli kod)
 

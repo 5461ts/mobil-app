@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../engine/valuation.dart';
+import '../services/abonelik.dart';
+import '../services/rapor_pdf.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/charts.dart';
 import '../widgets/rapor_kartlari.dart';
 import '../widgets/ui.dart';
+import 'premium_screen.dart';
 
 class ResultScreen extends StatelessWidget {
   final ValuationResult result;
@@ -188,12 +191,36 @@ class ResultScreen extends StatelessWidget {
               Navigator.of(context).pop();
             }),
           const SizedBox(height: 10),
-          AppButton('Raporu Kopyala', kind: ButtonKind.outline, onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: _summary(r, konum)));
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rapor özeti panoya kopyalandı'), duration: Duration(milliseconds: 1500)));
-            }
-          }),
+          ValueListenableBuilder(
+            valueListenable: Abonelik.bilgi,
+            builder: (context, _, _) {
+              final kilit = Abonelik.yararlanir ? '' : '  🔒';
+              return Column(children: [
+                Builder(
+                  // iPad'de paylaş penceresi bu düğmeye bağlanır
+                  builder: (btn) => AppButton('PDF Olarak Paylaş$kilit', onPressed: () async {
+                    if (!await _premiumMu(context, 'PDF rapor')) return;
+                    try {
+                      if (btn.mounted) await raporuPaylas(btn, r);
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('PDF oluşturulamadı. Tekrar deneyin.'), backgroundColor: AppColors.danger));
+                      }
+                    }
+                  }),
+                ),
+                const SizedBox(height: 10),
+                AppButton('Özeti Kopyala$kilit', kind: ButtonKind.outline, onPressed: () async {
+                  if (!await _premiumMu(context, 'Rapor özetini kopyalama')) return;
+                  await Clipboard.setData(ClipboardData(text: _summary(r, konum)));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rapor özeti panoya kopyalandı'), duration: Duration(milliseconds: 1500)));
+                  }
+                }),
+              ]);
+            },
+          ),
           const SizedBox(height: 10),
           AppButton('Yeni Analiz', kind: ButtonKind.outline, onPressed: () => onNew(i.type)),
           const SizedBox(height: 16),
@@ -208,6 +235,12 @@ class ResultScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Premium özelliğe dokununca: Premium ise true, değilse Premium ekranını açar.
+  Future<bool> _premiumMu(BuildContext context, String ozellik) async {
+    if (Abonelik.yararlanir) return true;
+    return premiumAc(context, neden: '$ozellik Premium üyelere özeldir.');
   }
 
   String _summary(ValuationResult r, String konum) {
