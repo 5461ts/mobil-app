@@ -88,6 +88,30 @@ begin
     limit 1000;
 end $$;
 
+-- Davetli yönetici: e-postası bu tabloya yazılan hesap, e-postasını doğruladığı anda yönetici olur.
+--   insert into public.yonetici_davetleri (eposta) values ('sizin@adresiniz.com') on conflict do nothing;
+create table if not exists public.yonetici_davetleri (
+  eposta  text        primary key,
+  eklenme timestamptz not null default now()
+);
+alter table public.yonetici_davetleri enable row level security;
+revoke all on public.yonetici_davetleri from anon, authenticated;
+
+create or replace function public.yonetici_davetini_uygula() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.email_confirmed_at is not null
+     and exists (select 1 from public.yonetici_davetleri d where lower(d.eposta) = lower(new.email)) then
+    insert into public.yoneticiler (user_id) values (new.id) on conflict do nothing;
+  end if;
+  return new;
+end $$;
+revoke all on function public.yonetici_davetini_uygula() from public, anon, authenticated;
+
+drop trigger if exists yonetici_daveti on auth.users;
+create trigger yonetici_daveti after insert or update of email_confirmed_at on auth.users
+  for each row execute function public.yonetici_davetini_uygula();
+
 revoke all on function public.yonetici_mi() from public, anon;
 revoke all on function public.yonetim_kullanicilar() from public, anon;
 revoke all on function public.yonetim_raporlar(uuid) from public, anon;

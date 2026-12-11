@@ -92,8 +92,10 @@ günlük yeni üye grafiği, tür/il dağılımı, aranabilir üye listesi, üye
 
 1. Supabase → **SQL Editor** → `mobil-app-git/supabase/yonetim.sql` dosyasının tamamını yapıştırıp **Run**
    (bir kez; tekrar çalıştırmak zararsız).
-2. Uygulamadan kendi hesabınızı açın (kayıt + e-posta kodu).
-3. SQL Editor'de, e-posta adresinizi yazarak kendinizi yönetici yapın:
+2. Uygulamadan kendi hesabınızı açın (kayıt + e-posta kodu). E-postanız `yonetici_davetleri` tablosundaysa
+   doğrulama kodunu girdiğiniz anda otomatik yönetici olursunuz:
+   `insert into public.yonetici_davetleri (eposta) values ('sizin@adresiniz.com') on conflict do nothing;`
+3. Ya da hesap açıldıktan sonra SQL Editor'de doğrudan yönetici yapın:
    ```sql
    insert into public.yoneticiler (user_id)
    select id from auth.users where email = 'sizin@adresiniz.com'
