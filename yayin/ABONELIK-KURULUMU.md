@@ -52,6 +52,15 @@ Yeni bir projeye kurarken sıra: `schema.sql` → `abonelik.sql` → `yonetim.sq
 
 ## 5. RevenueCat
 
+> **Durum (11 Aralık 2026):** RevenueCat projesi "Değerim" açıldı. Yapılanlar: Play Store uygulaması
+> (`com.degerim.degerim`), `premium` yetkisi, iki Play ürünü (`degerim_premium_aylik:aylik`,
+> `degerim_premium_yillik:yillik`, ikisi de `premium`'a bağlı) ve **default** teklif (Annual + Monthly paketleri).
+> **Kalanlar:** Play hizmet hesabı JSON'u (Play Console açılınca), App Store uygulaması (Apple hesabı ve P8
+> anahtarı gerekir), iOS ürünlerini aynı paketlere eklemek ve 6. adım.
+>
+> **Dikkat:** GitHub değişkenlerini (6. adım) mağaza ürünleri gerçekten satışa açılmadan girmeyin. Girilirse
+> uygulama ücretsiz üyeyi ayda 3 analizle sınırlar ama satın alınacak ürün bulamaz.
+
 1. https://app.revenuecat.com → hesap açın (siz) → **Create project** "Değerim".
 2. **Apps → + New → Play Store**: paket adı `com.degerim.degerim`. Google Play bağlantısı için
    RevenueCat'in ekrandaki adımlarıyla bir hizmet hesabı JSON anahtarı yüklenir (bunu siz yaparsınız).
