@@ -104,7 +104,11 @@ class ResultScreen extends StatelessWidget {
                 Stat(
                   label: 'Yıllık bölge artışı',
                   value: '%${sayi(r.district.trend, 1)}',
-                  sub: r.district.trendKaynagi == 'kfe' ? 'TCMB KFE, 12 ay' : 'son 12 ay (tahmini)',
+                  sub: switch (r.district.trendKaynagi) {
+                    'kfe' => 'TCMB KFE, 12 ay',
+                    'kfe-turkiye' => 'TCMB KFE (Türkiye), 12 ay',
+                    _ => 'son 12 ay (tahmini)',
+                  },
                   subColor: AppColors.success,
                 ),
               ]),

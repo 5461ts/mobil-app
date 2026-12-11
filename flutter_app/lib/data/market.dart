@@ -44,7 +44,7 @@ class District {
   final double trend;
   final double kiraGetirisi;
   final String? bolge;
-  final String trendKaynagi; // 'kfe' | 'csv'
+  final String trendKaynagi; // 'kfe' | 'kfe-turkiye' (bölge endeksi yok) | 'csv'
   final String kaynak;
   final String? veriTarihi;
 

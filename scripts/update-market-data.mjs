@@ -43,7 +43,7 @@ const BASE_URLS = process.env.EVDS_BASE_URL
   ? [process.env.EVDS_BASE_URL.replace(/\/$/, '')]
   : ['https://evds3.tcmb.gov.tr/igmevdsms-dis', 'https://evds2.tcmb.gov.tr/service/evds'];
 const YEARS_BACK = 6;
-const BATCH = 9; // EVDS tek istekte ~1000 gözlem sınırı (9 seri × 72 ay); az istek = sınıra takılmama
+const BATCH = 4; // EVDS tek istekte ~1000 gözlem sınırı; büyük gruplarda yanıt gecikebiliyor
 
 // ---------- CSV ----------
 function parseCsv(text) {
@@ -107,7 +107,7 @@ async function fetchSeries(codes, start, end) {
   for (const base of BASE_URLS) {
     const url = `${base}/series=${codes.join('-')}&startDate=${ddmmyyyy(start)}&endDate=${ddmmyyyy(end)}&type=json`;
     try {
-      const res = await fetch(url, { headers: { key: API_KEY, Accept: 'application/json' } });
+      const res = await fetch(url, { headers: { key: API_KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
       const body = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status} ${base}: ${body.slice(0, 160)}`);
       let json;
@@ -140,7 +140,7 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Bir grup seriyi çeker; grup hata verirse serileri tek tek dener, olmayanı uyarıyla atlar. */
 async function fetchSeriesSafe(codes, start, end, warnings) {
   // EVDS kısa sürede çok istek gelince "400 An error occurred" dönebiliyor: artan aralıklarla yeniden dene
-  const beklemeler = [5000, 20000, 45000];
+  const beklemeler = codes.length > 1 ? [5000, 15000] : [5000];
   for (let deneme = 0; deneme <= beklemeler.length; deneme++) {
     try {
       return await fetchSeries(codes, start, end);
@@ -371,13 +371,15 @@ async function main() {
 
     const veriTarihi = normPeriod(r.veri_tarihi);
     let carpan = 1;
-    const monthly = region ? monthlyByRegion[`TP.KFE.${region}`] : undefined;
-    if (kfe && monthly && Object.keys(monthly).length && veriTarihi) {
+    // Bölge endeksi yoksa Türkiye geneli KFE kullanılır
+    const bolgeVar = !!(region && kfe?.bolgeler[region]);
+    const ozet = bolgeVar ? kfe.bolgeler[region] : kfe?.turkiye;
+    const monthly = bolgeVar ? monthlyByRegion[`TP.KFE.${region}`] : monthlyByRegion['TP.KFE.TR'];
+    if (ozet && monthly && Object.keys(monthly).length && veriTarihi) {
       const then = valueAt(monthly, veriTarihi);
-      const now = kfe.bolgeler[region]?.lastValue;
-      if (then && now && veriTarihi < kfe.bolgeler[region].lastPeriod) carpan = now / then;
+      if (then && ozet.lastValue && veriTarihi < ozet.lastPeriod) carpan = ozet.lastValue / then;
     }
-    const kfeTrend = kfe?.bolgeler[region]?.annualChange;
+    const kfeTrend = ozet?.annualChange;
     const round = (n) => (n == null ? undefined : Math.round((n * carpan) / 10) * 10);
 
     prices.push({
@@ -389,7 +391,7 @@ async function main() {
       tarla: round(num(r.tarla_m2) ?? Math.max(250, konut * 0.035)),
       kiraGetirisi: num(r.kira_getirisi) ?? 4.6,
       trend: Math.round((kfeTrend ?? num(r.yillik_degisim) ?? 0) * 10) / 10,
-      trendKaynagi: kfeTrend != null ? 'kfe' : 'csv',
+      trendKaynagi: kfeTrend != null ? (bolgeVar ? 'kfe' : 'kfe-turkiye') : 'csv',
       veriTarihi: veriTarihi ?? null,
       endeksCarpani: Math.round(carpan * 10000) / 10000,
       kaynak: r.kaynak || 'belirtilmemiş',

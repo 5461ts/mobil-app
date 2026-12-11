@@ -125,7 +125,11 @@ class _RegionScreenState extends State<RegionScreen> {
                   compact: true,
                   label: '12 ay değişim',
                   value: '%${sayi(selected.trend, 1)}',
-                  sub: selected.trendKaynagi == 'kfe' ? 'TCMB KFE' : 'tahmini',
+                  sub: switch (selected.trendKaynagi) {
+                    'kfe' => 'TCMB KFE',
+                    'kfe-turkiye' => 'TCMB KFE (Türkiye)',
+                    _ => 'tahmini',
+                  },
                   subColor: AppColors.success,
                 ),
                 if (konutAktif) ...[
