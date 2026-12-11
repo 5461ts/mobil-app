@@ -16,6 +16,7 @@ import 'package:degerim/screens/about_screen.dart';
 import 'package:degerim/screens/harita_screen.dart';
 import 'package:degerim/services/abonelik.dart';
 import 'package:degerim/services/bulut.dart';
+import 'package:degerim/screens/emsal_screen.dart';
 import 'package:degerim/screens/premium_screen.dart';
 import 'package:degerim/services/cevre.dart';
 import 'package:degerim/services/harita.dart';
@@ -163,6 +164,7 @@ void main() {
           ('Giriş', const GirisEkrani()),
           ('Harita', HaritaEkrani(sinir: ornek.input.sinir)),
           ('Premium', const PremiumScreen(neden: 'Bu ayki 3 ücretsiz analiz hakkınızı kullandınız. Premium ile sınırsız analiz yapabilirsiniz.')),
+          ('Satış bildir', const EmsalScreen(il: 'İstanbul', ilce: 'Çekmeköy', tip: 'arsa')),
         ]) {
           nav.push(MaterialPageRoute<void>(builder: (_) => sayfa));
           await gez(ekranAdi);

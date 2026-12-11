@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
+import 'emsal_screen.dart';
 import 'premium_screen.dart';
 
 const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
@@ -138,6 +139,7 @@ class _AccountScreenState extends State<AccountScreen> {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(children: [
             _Satir(Icons.edit_outlined, 'Profili düzenle', _bekle ? null : () => _duzenle(p)),
+            _Satir(Icons.campaign_outlined, 'Gerçek satış bildir', () => emsalBildirAc(context)),
             _Satir(Icons.lock_outline, 'Şifreyi değiştir', _bekle ? null : _sifreDegistir),
             _Satir(Icons.info_outline, 'Hakkında, gizlilik ve koşullar', () => hakkindaAc(context)),
             _Satir(Icons.logout, 'Çıkış yap', _bekle ? null : _cikis, son: true),

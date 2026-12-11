@@ -129,6 +129,7 @@
   .rozet.bekliyor { background: var(--uyari-acik); color: var(--uyari); }
   .rozet.premium { background: #fdf1dc; color: #8a5a00; }
   .rozet.ucretsiz { background: transparent; color: var(--soluk, #64748b); padding-left: 0; }
+  .rozet.red { background: #fdecea; color: #b42318; }
   .rozet.yonetici { background: var(--birincil-acik); color: var(--birincil-koyu); }
   .sayfa-alti { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; flex-wrap: wrap; }
 
@@ -220,6 +221,38 @@
       <div class="kart">
         <h2>İl <span class="soluk kucuk">· ilk 8</span></h2>
         <ul class="cubuklar" id="ilDagilim"></ul>
+      </div>
+    </div>
+
+    <div class="kart" id="emsalKart">
+      <h2>Satış bildirimleri <span class="soluk kucuk" id="emsalOzet"></span></h2>
+      <p class="soluk kucuk" style="margin:0 0 10px">Kullanıcıların bildirdiği gerçek satış / ilan fiyatları. Onaylananlar bir sonraki
+        "Piyasa verisini güncelle" çalışmasında o ilçenin fiyatına katılır. m² fiyatı ilçenin şu anki tahmininden çok farklıysa dikkatle bakın.</p>
+      <div class="arac">
+        <select id="fEmsal" aria-label="Bildirim durumu">
+          <option value="beklemede">İnceleme bekleyenler</option>
+          <option value="onaylandi">Onaylananlar</option>
+          <option value="reddedildi">Reddedilenler</option>
+          <option value="">Tümü</option>
+        </select>
+      </div>
+      <div class="tablo-kutu">
+        <table>
+          <thead>
+            <tr>
+              <th>Yer</th>
+              <th>Tür</th>
+              <th class="sayi">Alan</th>
+              <th class="sayi">Fiyat</th>
+              <th class="sayi">m² fiyatı</th>
+              <th class="sayi gizle-mobil" title="Uygulamadaki şu anki ilçe tahmini">İlçe tahmini</th>
+              <th>Tarih</th>
+              <th class="gizle-mobil">Not / bildiren</th>
+              <th>Karar</th>
+            </tr>
+          </thead>
+          <tbody id="emsalSatirlar"></tbody>
+        </table>
       </div>
     </div>
 
@@ -409,6 +442,7 @@ async function verileriYukle() {
   filtreSecenekleri();
   ozetiCiz();
   tabloyuCiz();
+  emsalleriYukle();
   $("guncelleme").textContent = "Güncellendi: " + tarihSaatF.format(new Date());
 }
 
@@ -620,6 +654,71 @@ document.querySelectorAll("th[data-alan]").forEach((th) => {
     tabloyuCiz();
   });
 });
+
+// ---------- Satış bildirimleri (emsal) ----------
+let emsaller = [];
+let piyasa = null; // uygulamanın kullandığı market.json (ilçe tahminiyle karşılaştırmak için)
+const EMSAL_DURUM = { beklemede: ["bekliyor", "İnceleniyor"], onaylandi: ["tamam", "Onaylandı"], reddedildi: ["red", "Reddedildi"] };
+
+async function piyasaVerisi() {
+  if (piyasa) return piyasa;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/5461ts/mobil-app/main/flutter_app/assets/market.json");
+    const j = await r.json();
+    piyasa = new Map(j.fiyatlar.map((p) => [`${p.il}|${p.ilce}`.toLocaleLowerCase("tr"), p]));
+  } catch { piyasa = new Map(); }
+  return piyasa;
+}
+
+async function emsalleriYukle() {
+  const durum = $("fEmsal").value || null;
+  const [k, pm] = await Promise.all([sb.rpc("yonetim_emsaller", { p_durum: durum }), piyasaVerisi()]);
+  const tb = $("emsalSatirlar");
+  tb.replaceChildren();
+  if (k.error) {
+    tb.append(el("tr", {}, el("td", { colspan: "9", class: "bos", text: "Bildirimler alınamadı: " + k.error.message })));
+    return;
+  }
+  emsaller = k.data ?? [];
+  if (!durum) $("emsalOzet").textContent = `· ${sayi.format(emsaller.length)} kayıt`;
+  else if (durum === "beklemede") $("emsalOzet").textContent = emsaller.length ? `· ${sayi.format(emsaller.length)} inceleme bekliyor` : "· bekleyen yok";
+  else $("emsalOzet").textContent = "";
+  if (!emsaller.length) {
+    tb.append(el("tr", {}, el("td", { colspan: "9", class: "bos", text: durum === "beklemede" ? "İnceleme bekleyen bildirim yok." : "Kayıt yok." })));
+    return;
+  }
+  for (const e of emsaller) {
+    const m2 = Number(e.fiyat_tl) / Number(e.alan_m2);
+    const p = pm.get(`${e.il}|${e.ilce}`.toLocaleLowerCase("tr"));
+    const tahmin = p ? Number(p[e.tip]) : null;
+    const oran = tahmin ? m2 / tahmin : null;
+    const uyari = oran && (oran > 3 || oran < 1 / 3);
+    const [sinif, etiket] = EMSAL_DURUM[e.durum] ?? ["", e.durum];
+    const karar = (yeni, yazi, ana) => el("button", {
+      class: "dugme" + (ana ? " ana" : ""), type: "button", text: yazi,
+      onclick: async (ev) => {
+        ev.target.disabled = true;
+        const r = await sb.rpc("yonetim_emsal_karar", { p_id: e.id, p_durum: yeni });
+        if (r.error) { alert("Kaydedilemedi: " + r.error.message); ev.target.disabled = false; return; }
+        emsalleriYukle();
+      },
+    });
+    tb.append(el("tr", {},
+      el("td", {}, el("div", { text: `${e.ilce}, ${e.il}` }), e.mahalle ? el("div", { class: "ikinci", text: e.mahalle }) : null),
+      el("td", { text: `${e.tip === "tarla" ? "Tarla" : "Arsa"} · ${e.tur === "ilan" ? "ilan" : "satış"}` }),
+      el("td", { class: "sayi", text: sayi.format(Number(e.alan_m2)) + " m²" }),
+      el("td", { class: "sayi", text: sayi.format(Number(e.fiyat_tl)) + " ₺" }),
+      el("td", { class: "sayi", text: sayi.format(Math.round(m2)) + " ₺", style: uyari ? "color:#b42318;font-weight:700" : "",
+        title: uyari ? "İlçe tahmininden 3 kattan fazla farklı" : "" }),
+      el("td", { class: "sayi gizle-mobil", text: tahmin ? sayi.format(tahmin) + " ₺" + (oran ? ` (×${oran.toFixed(1)})` : "") : "—" }),
+      el("td", { text: e.tarih, title: "Bildirildi: " + tarihSaat(e.olusturma) }),
+      el("td", { class: "gizle-mobil" }, el("div", { text: e.aciklama || "—" }), el("div", { class: "ikinci", text: e.eposta || "(silinmiş hesap)" })),
+      el("td", {}, e.durum === "beklemede"
+        ? el("div", { style: "display:flex;gap:6px" }, karar("onaylandi", "Onayla", true), karar("reddedildi", "Reddet"))
+        : el("div", { style: "display:flex;gap:6px;align-items:center" }, el("span", { class: "rozet " + sinif, text: etiket }), karar("beklemede", "Geri al")))));
+  }
+}
+$("fEmsal").addEventListener("input", emsalleriYukle);
 
 // ---------- Ayrıntı ----------
 async function ayrinti(u) {

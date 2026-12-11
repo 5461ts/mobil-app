@@ -136,6 +136,11 @@ Konya,Selçuklu,Bosna Hersek,arsa,450,4.100.000,ilan,2026-12,ilan,
 - İsterseniz kayıtları bir Google E-Tablo'da tutun: aynı sütunlarla tablo açın → Dosya → Paylaş → **Web'de yayınla**
   → CSV, çıkan adresi GitHub → Settings → Secrets and variables → Actions → **Variables** altına `EMSAL_CSV_URL` olarak ekleyin.
   (Yayınlanan tablo herkese açık olur; kişisel bilgi yazmayın.)
+- **Uygulamadan bildirim:** kullanıcılar rapor ekranındaki "Bu bölgede gerçek bir satış biliyor musunuz?" kartından
+  veya Profil → *Gerçek satış bildir*'den kayıt gönderir (`supabase/emsal.sql`). Kayıtlar yönetici panelindeki
+  **Satış bildirimleri** bölümünde onaylanır; onaylananlar iş akışı tarafından (`SUPABASE_URL` / `SUPABASE_KEY`
+  değişkenleriyle) okunup aynı kurallarla fiyatlara katılır. Kimin bildirdiği `market.json`'a hiçbir zaman yazılmaz.
+- İş akışı her pazartesi ve her ayın 20'sinde kendiliğinden çalışır.
 
 ### 4. Otomatik aylık güncelleme
 `.github/workflows/update-market-data.yml` her ayın 20'sinde ve `data/` klasörü her değiştiğinde çalışır (elle de tetiklenebilir).

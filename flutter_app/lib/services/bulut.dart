@@ -256,6 +256,43 @@ class Hesap {
     }
   }
 
+  /// Kullanıcının bildirdiği gerçek satış / ilan fiyatını gönderir (yönetici onayından sonra fiyatlara katılır).
+  /// Başarılıysa null, değilse kullanıcıya gösterilecek hata mesajı döner.
+  static Future<String?> emsalBildir(EmsalBildirimi e) async {
+    final c = _c;
+    if (c == null || c.auth.currentUser == null) return 'Bildirim göndermek için giriş yapın.';
+    try {
+      await c.rpc('emsal_bildir', params: {
+        'p_il': e.il,
+        'p_ilce': e.ilce,
+        'p_mahalle': e.mahalle,
+        'p_tip': e.tip,
+        'p_tur': e.tur,
+        'p_alan': e.alan,
+        'p_fiyat': e.fiyat,
+        'p_tarih': e.tarih,
+        'p_aciklama': e.aciklama,
+      });
+      return null;
+    } on PostgrestException catch (x) {
+      return x.code == 'P0001' ? x.message : 'Sunucu hatası: ${x.message}';
+    } catch (_) {
+      return _baglantiYok;
+    }
+  }
+
+  /// Kullanıcının kendi bildirimleri (en yeni önce); sunucuya ulaşılamazsa null.
+  static Future<List<EmsalBildirimi>?> emsalBildirimlerim() async {
+    final c = _c;
+    if (c == null || c.auth.currentUser == null) return const [];
+    try {
+      final rows = await c.rpc('emsal_bildirimlerim') as List;
+      return [for (final r in rows) EmsalBildirimi.fromJson(Map<String, dynamic>.from(r as Map))];
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<void> cikisYap() async => _c?.auth.signOut();
 
   static Future<String?> hesabiSil() => _dene(() async {
@@ -310,4 +347,43 @@ class SilinenlerDeposu {
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_key, ids.toList());
   }
+}
+
+/// Kullanıcının bildirdiği bir gerçek satış veya ilan fiyatı.
+class EmsalBildirimi {
+  final String il;
+  final String ilce;
+  final String? mahalle;
+  final String tip; // arsa | tarla
+  final String tur; // satis | ilan
+  final double alan; // m²
+  final double fiyat; // toplam TL
+  final String tarih; // YYYY-AA
+  final String? aciklama;
+  final String durum; // beklemede | onaylandi | reddedildi
+  const EmsalBildirimi({
+    required this.il,
+    required this.ilce,
+    this.mahalle,
+    required this.tip,
+    required this.tur,
+    required this.alan,
+    required this.fiyat,
+    required this.tarih,
+    this.aciklama,
+    this.durum = 'beklemede',
+  });
+
+  factory EmsalBildirimi.fromJson(Map<String, dynamic> j) => EmsalBildirimi(
+        il: j['il'] as String? ?? '',
+        ilce: j['ilce'] as String? ?? '',
+        tip: j['tip'] as String? ?? 'arsa',
+        tur: j['tur'] as String? ?? 'satis',
+        alan: (j['alan_m2'] as num?)?.toDouble() ?? 0,
+        fiyat: (j['fiyat_tl'] as num?)?.toDouble() ?? 0,
+        tarih: j['tarih'] as String? ?? '',
+        durum: j['durum'] as String? ?? 'beklemede',
+      );
+
+  double get m2Fiyat => alan > 0 ? fiyat / alan : 0;
 }

@@ -202,6 +202,25 @@ async function readEmsaller(warnings) {
       warnings.push(`EMSAL_CSV_URL okunamadı (${e.message}); sadece data/emsaller.csv kullanıldı`);
     }
   }
+  // Uygulamadan bildirilip yönetici panelinde onaylanan kayıtlar (Supabase, herkese açık publishable anahtar)
+  const sbUrl = process.env.SUPABASE_URL?.trim().replace(/\/$/, '');
+  const sbKey = process.env.SUPABASE_KEY?.trim();
+  if (sbUrl && sbKey && !OFFLINE) {
+    try {
+      const res = await fetch(`${sbUrl}/rest/v1/rpc/onayli_emsaller`, {
+        method: 'POST',
+        headers: { apikey: sbKey, 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const liste = await res.json();
+      liste.forEach((r, i) => rows.push({ ...r, fiyat_tl: String(Math.round(Number(r.fiyat_tl))), kaynak: 'uygulama bildirimi', _kaynakDosya: 'uygulama bildirimleri', _line: i + 1 }));
+      console.log(`  Uygulama bildirimleri: ${liste.length} onaylı kayıt`);
+    } catch (e) {
+      warnings.push(`Onaylı uygulama bildirimleri okunamadı (${e.message})`);
+    }
+  }
   return rows;
 }
 

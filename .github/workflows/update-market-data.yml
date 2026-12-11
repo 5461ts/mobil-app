@@ -11,6 +11,7 @@ on:
     paths: ['data/**', 'scripts/update-market-data.mjs', '.github/workflows/update-market-data.yml']
   schedule:
     - cron: '17 6 20 * *'
+    - cron: '17 5 * * 1' # her pazartesi: yeni onaylanan bildirimler ve E-Tablo kayıtları için
   workflow_dispatch:
 
 permissions:
@@ -37,6 +38,9 @@ jobs:
           #   Variables → EMSAL_CSV_URL  (web'de CSV olarak yayımlanmış Google E-Tablo adresi)
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
           EMSAL_CSV_URL: ${{ vars.EMSAL_CSV_URL }}
+          # Uygulamadan bildirilip yönetici panelinde onaylanan satışlar (uygulamanın kullandığı herkese açık anahtar)
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
         run: node scripts/update-market-data.mjs | tee rapor.txt
 
       - name: Uyarıları özet sayfasına yaz

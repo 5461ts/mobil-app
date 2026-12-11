@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../engine/valuation.dart';
 import '../services/abonelik.dart';
+import '../services/bulut.dart';
 import '../services/rapor_pdf.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/charts.dart';
 import '../widgets/rapor_kartlari.dart';
 import '../widgets/ui.dart';
+import 'emsal_screen.dart';
 import 'premium_screen.dart';
 
 class ResultScreen extends StatelessWidget {
@@ -223,6 +225,10 @@ class ResultScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           AppButton('Yeni Analiz', kind: ButtonKind.outline, onPressed: () => onNew(i.type)),
+          if (Hesap.acik && (i.type == PropertyType.arsa || i.type == PropertyType.tarla)) ...[
+            const SizedBox(height: 12),
+            _EmsalDavet(onTap: () => emsalBildirAc(context, il: i.il, ilce: i.ilce, tip: i.type.name)),
+          ],
           const SizedBox(height: 16),
           Text(
             'Fiyat kaynağı: ${r.district.kaynak != 'ornek-tahmin' ? r.district.kaynak : 'örnek tahmini veri'}'
@@ -409,4 +415,32 @@ class _VeriNotu extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Rapor altındaki "gerçek satış biliyor musunuz?" daveti.
+class _EmsalDavet extends StatelessWidget {
+  final VoidCallback onTap;
+  const _EmsalDavet({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: const Padding(
+            padding: EdgeInsets.all(14),
+            child: Row(children: [
+              Icon(Icons.campaign_outlined, color: AppColors.primary),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text('Bu bölgede gerçek bir satış biliyor musunuz? Bildirin, fiyatlar daha doğru olsun.',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.text)),
+              ),
+              Icon(Icons.chevron_right, color: AppColors.primary),
+            ]),
+          ),
+        ),
+      );
 }
