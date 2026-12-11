@@ -41,7 +41,9 @@ jobs:
           # Uygulamadan bildirilip yönetici panelinde onaylanan satışlar (uygulamanın kullandığı herkese açık anahtar)
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
-        run: node scripts/update-market-data.mjs | tee rapor.txt
+        run: |
+          set -o pipefail
+          node scripts/update-market-data.mjs | tee rapor.txt
 
       - name: Uyarıları özet sayfasına yaz
         if: always()

@@ -103,7 +103,7 @@ function normPeriod(s) {
 }
 
 async function fetchSeries(codes, start, end) {
-  let lastErr;
+  const hatalar = [];
   for (const base of BASE_URLS) {
     const url = `${base}/series=${codes.join('-')}&startDate=${ddmmyyyy(start)}&endDate=${ddmmyyyy(end)}&type=json`;
     try {
@@ -129,10 +129,33 @@ async function fetchSeries(codes, start, end) {
       }
       return out;
     } catch (e) {
-      lastErr = e;
+      hatalar.push(e.message);
     }
   }
-  throw lastErr;
+  throw new Error(hatalar.join(' | '));
+}
+
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Bir grup seriyi çeker; grup hata verirse serileri tek tek dener, olmayanı uyarıyla atlar. */
+async function fetchSeriesSafe(codes, start, end, warnings) {
+  for (let deneme = 0; deneme < 2; deneme++) {
+    try {
+      return await fetchSeries(codes, start, end);
+    } catch (e) {
+      if (deneme === 0) { await bekle(3000); continue; }
+      if (codes.length === 1) {
+        warnings.push(`EVDS ${codes[0]} alınamadı: ${e.message.slice(0, 200)}`);
+        return { [codes[0]]: {} };
+      }
+    }
+  }
+  const out = {};
+  for (const c of codes) {
+    await bekle(1000);
+    Object.assign(out, await fetchSeriesSafe([c], start, end, warnings));
+  }
+  return out;
 }
 
 function summarize(monthly) {
@@ -309,7 +332,8 @@ async function main() {
     const start = new Date(end.getFullYear() - YEARS_BACK, 0, 1);
     for (let i = 0; i < codes.length; i += BATCH) {
       const part = codes.slice(i, i + BATCH);
-      const data = await fetchSeries(part, start, end);
+      const data = await fetchSeriesSafe(part, start, end, warnings);
+      await bekle(500);
       Object.assign(monthlyByRegion, data);
       process.stdout.write(`  EVDS: ${Math.min(i + BATCH, codes.length)}/${codes.length} seri\n`);
     }
@@ -387,7 +411,7 @@ async function main() {
   console.log(`✓ ${prices.length} ilçe yazıldı → ${OUT_PATHS.map((p) => path.relative(ROOT, p)).join(', ')}`);
   console.log(`✓ Emsal: ${emsal.kayit} geçerli kayıt, ${emsal.ilce} ilçede gerçek fiyat kullanıldı`);
   console.log(kfe ?`✓ KFE son dönem: ${kfe.sonDonem}, Türkiye yıllık: %${kfe.turkiye?.annualChange?.toFixed(1) ?? '—'}` : '• KFE: yok (CSV trendleri kullanıldı)');
-  for (const w of warnings) console.warn(`! ${w}`);
+  for (const w of warnings) console.log(`! ${w}`);
 }
 
 main().catch((e) => {
