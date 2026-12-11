@@ -147,7 +147,7 @@ def main():
 <p class="buyuk">Arsa ve tarlanızın tahmini piyasa değerini saniyeler içinde öğrenin.</p>
 <p>Değerim; 81 il ve 973 ilçe için bölge m² fiyatlarından tahmini değer, değer aralığı, satış senaryoları
 ve yatırım skoru hesaplar. Fiyatlar, mevcut olduğunda TCMB Konut Fiyat Endeksi ve gerçek emsal kayıtlarıyla
-güncellenir. Hesap açmadan kullanılabilir; raporlarınız cihazınızda saklanır.</p>
+güncellenir. Ücretsiz bir hesapla giriş yapılır; raporlarınız hesabınızda saklanır ve cihazlarınız arasında eşitlenir.</p>
 <h2>Yasal bilgiler</h2>
 <ul>{"".join(f'<li><a href="{h}">{html.escape(t)}</a></li>' for _, h, t in SAYFALAR)}</ul>
 <h2>Destek</h2>
@@ -156,6 +156,21 @@ güncellenir. Hesap açmadan kullanılabilir; raporlarınız cihazınızda sakla
     with open(os.path.join(CIKTI, "index.html"), "w", encoding="utf-8") as f:
         f.write(sayfa("Arsa ve tarla değer analizi", giris, "index.html", yayinci))
     print("yazıldı: docs/index.html")
+
+    # Yönetici paneli: Supabase adresi ve publishable anahtar GitHub Variables'tan (ortam değişkeni) gelir.
+    url = os.environ.get("SUPABASE_URL", "").strip()
+    anahtar = os.environ.get("SUPABASE_KEY", "").strip()
+    if url and anahtar:
+        if not anahtar.startswith("sb_publishable_"):
+            raise SystemExit("SUPABASE_KEY 'sb_publishable_' ile başlamalı; gizli (secret/service_role) anahtar asla sayfaya konmaz")
+        with open(os.path.join(KOK, "yonetim", "index.html"), encoding="utf-8") as f:
+            panel = f.read().replace("__SUPABASE_URL__", url).replace("__SUPABASE_KEY__", anahtar)
+        os.makedirs(os.path.join(CIKTI, "yonetim"), exist_ok=True)
+        with open(os.path.join(CIKTI, "yonetim", "index.html"), "w", encoding="utf-8") as f:
+            f.write(panel)
+        print("yazıldı: docs/yonetim/index.html")
+    else:
+        print("Yönetici paneli atlandı: SUPABASE_URL / SUPABASE_KEY tanımlı değil")
     if "@" not in eposta:
         print("UYARI: flutter_app/lib/config.dart → destekEposta henüz doldurulmamış:", eposta)
 

@@ -83,3 +83,25 @@ Her şablondan sonra **Save**.
 Yeni sürümü kurun → **Kayıt ol** → bilgileri yazın → e-postanıza gelen kodu girin → uygulama açılır.
 Profil sekmesinde bilgileriniz görünür. Mağazaya göndermeden önce inceleme ekibi için ayrı bir
 **deneme hesabı** açmayı unutmayın (MAGAZA-METINLERI.md → İnceleme notu).
+
+## 7. Yönetici paneli (üyeleri bilgisayardan görmek)
+
+Adres: **https://5461ts.github.io/mobil-app/yonetim/** — bilgisayarda ve telefonda açılır. Üye sayıları,
+günlük yeni üye grafiği, tür/il dağılımı, aranabilir üye listesi, üyenin kaydettiği raporlar ve Excel'e
+(CSV) aktarma vardır. Yalnızca görüntüler; üye silmek gerekirse Supabase → Authentication → Users.
+
+1. Supabase → **SQL Editor** → `mobil-app-git/supabase/yonetim.sql` dosyasının tamamını yapıştırıp **Run**
+   (bir kez; tekrar çalıştırmak zararsız).
+2. Uygulamadan kendi hesabınızı açın (kayıt + e-posta kodu).
+3. SQL Editor'de, e-posta adresinizi yazarak kendinizi yönetici yapın:
+   ```sql
+   insert into public.yoneticiler (user_id)
+   select id from auth.users where email = 'sizin@adresiniz.com'
+   on conflict do nothing;
+   ```
+4. Paneli açın ve uygulamadaki e-posta/şifrenizle girin.
+
+Panel yalnızca publishable anahtarı kullanır; liste, veritabanındaki fonksiyonların içinde "giriş yapan
+kişi yönetici mi?" denetimiyle korunur. Yönetici olmayan biri giriş yapsa da hiçbir üye bilgisini göremez.
+Yöneticiyi kaldırmak: `delete from public.yoneticiler where user_id = (select id from auth.users where email = '...');`
+

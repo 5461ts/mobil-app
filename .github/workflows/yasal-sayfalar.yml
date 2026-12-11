@@ -1,6 +1,6 @@
 name: Yasal sayfaları yayımla (GitHub Pages)
 
-# Gizlilik politikası, kullanım koşulları ve hesap silme sayfalarını GitHub Pages'te yayımlar.
+# Gizlilik politikası, kullanım koşulları, hesap silme sayfalarını ve yönetici panelini (yonetim/) GitHub Pages'te yayımlar.
 # Mağaza formlarına yazılacak adresler: https://KULLANICI.github.io/REPO/gizlilik.html ve .../hesap-silme.html
 # Bir kez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 # Metinler flutter_app/assets/yasal/*.md ve flutter_app/lib/config.dart'tan üretilir (uygulamadakiyle aynı).
@@ -11,6 +11,7 @@ on:
       - 'flutter_app/assets/yasal/**'
       - 'flutter_app/lib/config.dart'
       - 'scripts/yasal-sayfalari-uret.py'
+      - 'yonetim/**'
       - '.github/workflows/yasal-sayfalar.yml'
   workflow_dispatch:
 
@@ -32,6 +33,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Sayfaları üret
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
         run: python3 scripts/yasal-sayfalari-uret.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
