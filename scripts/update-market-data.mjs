@@ -137,6 +137,28 @@ async function fetchSeries(codes, start, end) {
 
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Tanı: EVDS'nin KFE veri grubundaki seri kodlarını yazdırır (eksik bölgelerin doğru kodunu bulmak için). */
+async function seriListesiniYaz() {
+  for (const base of BASE_URLS) {
+    for (const grup of ['bie_kfe', 'bie_kfe2', 'bie_kfeyeni']) {
+      try {
+        const res = await fetch(`${base}/serieList/type=json&code=${grup}`, {
+          headers: { key: API_KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(30000),
+        });
+        const body = await res.text();
+        if (!res.ok || body.trim().startsWith('<')) { console.log(`  seri listesi ${grup} @ ${base}: HTTP ${res.status}`); continue; }
+        const liste = JSON.parse(body);
+        const arr = Array.isArray(liste) ? liste : liste.items ?? liste.data ?? [];
+        console.log(`  seri listesi ${grup} @ ${base}: ${arr.length} seri`);
+        for (const x of arr) console.log(`    ${x.SERIE_CODE ?? x.serieCode ?? x.code} | ${x.SERIE_NAME ?? x.serieName ?? ''} | ${x.END_DATE ?? x.endDate ?? ''}`);
+        if (arr.length) return;
+      } catch (e) {
+        console.log(`  seri listesi ${grup} @ ${base}: ${e.message}`);
+      }
+    }
+  }
+}
+
 /** Bir grup seriyi çeker; grup hata verirse serileri tek tek dener, olmayanı uyarıyla atlar. */
 async function fetchSeriesSafe(codes, start, end, warnings) {
   // EVDS kısa sürede çok istek gelince "400 An error occurred" dönebiliyor: artan aralıklarla yeniden dene
@@ -345,6 +367,7 @@ async function main() {
       if (s) regions[code] = { ad: nuts[code].ad, ...s };
       else warnings.push(`KFE verisi gelmedi: TP.KFE.${code}`);
     }
+    if (Object.keys(regions).length < Object.keys(nuts).length) await seriListesiniYaz();
     const national = summarize(monthlyByRegion['TP.KFE.TR'] ?? {});
     if (!national && !Object.keys(regions).length) throw new Error('EVDS hiç veri döndürmedi; seri kodlarını ve anahtarı kontrol edin.');
     kfe = {
