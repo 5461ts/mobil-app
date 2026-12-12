@@ -49,7 +49,7 @@ final konutAktif = aktifTipler.any((t) => t == PropertyType.daire || t == Proper
 // ---------------------------------------------------------------------------
 
 /// Kullanıcıların ve mağaza incelemecilerinin ulaşacağı destek e-postası (herkese açık görünür).
-const destekEposta = '[E-POSTA]';
+const destekEposta = 'ridvanihtiyar054@gmail.com';
 
 /// KVKK "veri sorumlusu": uygulamayı yayımlayan gerçek kişinin adı soyadı ya da şirket unvanı.
 const yayinciAdi = 'Değerim';
