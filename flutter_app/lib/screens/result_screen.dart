@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../engine/valuation.dart';
@@ -229,6 +230,10 @@ class ResultScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           AppButton('Yeni Analiz', kind: ButtonKind.outline, onPressed: () => onNew(i.type)),
+          if (i.type == PropertyType.arsa || i.type == PropertyType.tarla) ...[
+            const SizedBox(height: 12),
+            RayicKarti(il: i.il, ilce: i.ilce),
+          ],
           if (Hesap.acik && (i.type == PropertyType.arsa || i.type == PropertyType.tarla)) ...[
             const SizedBox(height: 12),
             _EmsalDavet(onTap: () => emsalBildirAc(context, il: i.il, ilce: i.ilce, tip: i.type.name)),
@@ -443,6 +448,50 @@ class _EmsalDavet extends StatelessWidget {
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.text)),
               ),
               Icon(Icons.chevron_right, color: AppColors.primary),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// e-Devlet'te ilçe belediyesinin "Arsa Metrekare Birim Değeri Sorgulama" hizmetini arar.
+/// Rayiç değer cadde/sokak bazında belirlendiği için uygulama tek bir rakam göstermez; kullanıcı resmî sayfada sorgular.
+Uri rayicSorguAdresi(String il, String ilce) {
+  final yer = (ilce.isEmpty || ilce == 'Merkez') ? il : ilce;
+  return Uri.https('www.turkiye.gov.tr', '/arama', {'aranan': '$yer arsa'});
+}
+
+/// Rapor altındaki "resmî taban değer" kartı.
+class RayicKarti extends StatelessWidget {
+  final String il;
+  final String ilce;
+  const RayicKarti({super.key, required this.il, required this.ilce});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => launchUrl(rayicSorguAdresi(il, ilce), mode: LaunchMode.externalApplication),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              const Icon(Icons.account_balance_outlined, color: AppColors.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Resmî taban değer (belediye rayici)',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.text)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${ilce.isEmpty || ilce == 'Merkez' ? il : ilce} belediyesinin emlak vergisi için belirlediği arsa m² değerini '
+                    "e-Devlet'te sorgulayın. Cadde/sokak bazında belirlenir (2026–2029) ve genelde piyasa fiyatının epey altındadır.",
+                    style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.35),
+                  ),
+                ]),
+              ),
+              const Icon(Icons.open_in_new, size: 18, color: AppColors.primary),
             ]),
           ),
         ),
