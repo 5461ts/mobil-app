@@ -43,6 +43,16 @@ const BASE_URLS = process.env.EVDS_BASE_URL
   ? [process.env.EVDS_BASE_URL.replace(/\/$/, '')]
   : ['https://evds3.tcmb.gov.tr/igmevdsms-dis', 'https://evds2.tcmb.gov.tr/service/evds'];
 const YEARS_BACK = 6;
+// TCMB bazı bölgeleri ayrı değil, NUTS-1 grubu olarak yayımlar (EVDS bie_kfe veri grubu, Aralık 2026)
+const KFE_GRUP = {
+  TR71: 'TR7', TR72: 'TR7',
+  TR81: 'TR8', TR82: 'TR8', TR83: 'TR8',
+  TR90: 'TR9',
+  TRA1: 'TRA', TRA2: 'TRA',
+  TRB1: 'TRB', TRB2: 'TRB',
+  TRC1: 'TRC', TRC2: 'TRC', TRC3: 'TRC',
+};
+const kfeKodu = (bolge) => `TP.KFE.${KFE_GRUP[bolge] ?? bolge}`;
 const BATCH = 4; // EVDS tek istekte ~1000 gözlem sınırı; büyük gruplarda yanıt gecikebiliyor
 
 // ---------- CSV ----------
@@ -351,7 +361,7 @@ async function main() {
   let kfe = null;
   let monthlyByRegion = {};
   if (!OFFLINE && API_KEY) {
-    const codes = ['TP.KFE.TR', ...Object.keys(nuts).map((c) => `TP.KFE.${c}`)];
+    const codes = ['TP.KFE.TR', ...new Set(Object.keys(nuts).map(kfeKodu))];
     const end = new Date();
     const start = new Date(end.getFullYear() - YEARS_BACK, 0, 1);
     for (let i = 0; i < codes.length; i += BATCH) {
@@ -361,10 +371,12 @@ async function main() {
       Object.assign(monthlyByRegion, data);
       process.stdout.write(`  EVDS: ${Math.min(i + BATCH, codes.length)}/${codes.length} seri\n`);
     }
+    // Grup serisini o gruptaki her bölgeye kopyala (fiyat ve emsal hesabı bölge koduyla çalışır)
+    for (const code of Object.keys(nuts)) monthlyByRegion[`TP.KFE.${code}`] = monthlyByRegion[kfeKodu(code)];
     const regions = {};
     for (const code of Object.keys(nuts)) {
       const s = summarize(monthlyByRegion[`TP.KFE.${code}`] ?? {});
-      if (s) regions[code] = { ad: nuts[code].ad, ...s };
+      if (s) regions[code] = { ad: KFE_GRUP[code] ? `${nuts[code].ad} (TCMB ${KFE_GRUP[code]} grubu)` : nuts[code].ad, ...s };
       else warnings.push(`KFE verisi gelmedi: TP.KFE.${code}`);
     }
     if (Object.keys(regions).length < Object.keys(nuts).length) await seriListesiniYaz();
