@@ -404,14 +404,17 @@ class _UyelikKartiState extends State<UyelikKarti> {
                 ),
             ]),
           ),
-          TextButton(
-            onPressed: bilgi != null
-                ? aboneligiYonet
-                : () async {
-                    await premiumAc(context);
-                    if (mounted) setState(() => _kalan = AnalizHakki.kalan());
-                  },
-            child: Text(bilgi != null ? 'Yönet' : 'Premium\'a geç'),
+          // Küçük ekran / büyük yazıda düğme sığmazsa satıra taşmasın, alt satıra kaysın.
+          Flexible(
+            child: TextButton(
+              onPressed: bilgi != null
+                  ? aboneligiYonet
+                  : () async {
+                      await premiumAc(context);
+                      if (mounted) setState(() => _kalan = AnalizHakki.kalan());
+                    },
+              child: Text(bilgi != null ? 'Yönet' : 'Premium\'a geç', textAlign: TextAlign.center),
+            ),
           ),
         ]),
       ),
