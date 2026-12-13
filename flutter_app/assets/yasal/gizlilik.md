@@ -1,6 +1,6 @@
 # Gizlilik Politikası ve KVKK Aydınlatma Metni
 
-Son güncelleme: 11 Aralık 2026
+Son güncelleme: 13 Aralık 2026
 
 Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel verilerinizin nasıl işlendiğini 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında açıklar.
 
@@ -44,7 +44,7 @@ Bu metin, Değerim mobil uygulamasını ("Uygulama") kullanırken kişisel veril
 - Profilinizi size göstermek (adınızla selamlama, profil sayfası),
 - Raporlarınızı yedeklemek ve farklı cihazlarda size göstermek,
 - Premium üyeliğinizi tanımak ve ücretsiz üyelikteki aylık analiz hakkını uygulamak,
-- Hizmetin güvenliğini sağlamak ve kötüye kullanımı önlemek.
+- Hizmetin güvenliğini sağlamak, kötüye kullanımı önlemek ve uygulama hatalarını gidermek.
 
 Bu veriler, hesap oluştururken sizin tarafınızdan elektronik ortamda iletilerek toplanır ve KVKK m.5/2-c (bir sözleşmenin kurulması veya ifası) ile m.5/2-f (veri sorumlusunun meşru menfaati: hizmet güvenliği) hukuki sebeplerine dayanılarak işlenir.
 
@@ -56,6 +56,7 @@ Bu veriler, hesap oluştururken sizin tarafınızdan elektronik ortamda iletiler
 - Aboneliğin hesabınıza bağlanması ve doğrulanması için abonelik altyapısı hizmeti alınan RevenueCat Inc. (ABD) kullanılır. RevenueCat'e yalnızca hesabınızın rastgele kimlik numarası ve mağazanın satın alma kaydı (ürün, tarih, yenilenme durumu) iletilir; adınız, e-posta adresiniz veya raporlarınız gönderilmez.
 - Güncel piyasa verisi (m² fiyatları) GitHub Inc. sunucularından indirilir. Bu sırada kişisel veriniz gönderilmez; ancak GitHub, her web isteğinde olduğu gibi IP adresinizi teknik kayıtlarında kısa süre tutabilir.
 - Verileriniz satılmaz, reklam veya pazarlama amacıyla kullanılmaz. Uygulamada reklam, analitik veya izleme (tracking) aracı bulunmaz.
+- **Hata kayıtları:** Uygulamada beklenmeyen bir hata oluşursa, hatayı düzeltebilmemiz için hata mesajı, teknik hata izi, cihaz platformu (Android/iOS) ve uygulama sürüm numarası yukarıdaki Supabase sunucularına **anonim olarak** gönderilir. Bu kayıtlara adınız, e-posta adresiniz, hesap kimliğiniz veya raporlarınız eklenmez; 90 gün sonra silinir (KVKK m.5/2-f: hizmetin güvenliği ve sürekliliği).
 - Kanunen zorunlu hâllerde yetkili kamu kurum ve kuruluşlarıyla paylaşılabilir.
 
 ## 8. Saklama süresi

@@ -120,12 +120,21 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          # Premium abonelik (RevenueCat herkese açık SDK anahtarları; boşsa bütün özellikler ücretsiz açık)
+          REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
+          REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
         run: |
+          if [ -z "$REVENUECAT_IOS" ]; then
+            echo "::warning::REVENUECAT_IOS tanımlı değil: bu derlemede Premium abonelik KAPALI olacak."
+          fi
           flutter build ipa --release \
             --build-number=${{ github.run_number }} \
             --export-options-plist=ios/ExportOptions.plist \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
+            --dart-define=SUPABASE_KEY="$SUPABASE_KEY" \
+            --dart-define=REVENUECAT_ANDROID="$REVENUECAT_ANDROID" \
+            --dart-define=REVENUECAT_IOS="$REVENUECAT_IOS" \
+            --dart-define=SURUM="ios-${{ github.run_number }}"
           ls -la build/ios/ipa
 
       - name: App Store Connect'e yükle

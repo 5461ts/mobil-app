@@ -69,11 +69,20 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          # Premium abonelik (RevenueCat herkese açık SDK anahtarları; boşsa bütün özellikler ücretsiz açık)
+          REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
+          REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
         run: |
+          if [ -z "$REVENUECAT_ANDROID" ]; then
+            echo "::warning::REVENUECAT_ANDROID tanımlı değil: bu pakette Premium abonelik KAPALI olacak."
+          fi
           flutter build appbundle --release \
             --build-number=${{ github.run_number }} \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
+            --dart-define=SUPABASE_KEY="$SUPABASE_KEY" \
+            --dart-define=REVENUECAT_ANDROID="$REVENUECAT_ANDROID" \
+            --dart-define=REVENUECAT_IOS="$REVENUECAT_IOS" \
+            --dart-define=SURUM="android-${{ github.run_number }}"
           cp build/app/outputs/bundle/release/app-release.aab degerim.aab
           echo "### Google Play paketi hazır" >> "$GITHUB_STEP_SUMMARY"
           echo "Sürüm: $(grep '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1) · versionCode: ${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"

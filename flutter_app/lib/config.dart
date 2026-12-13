@@ -52,8 +52,12 @@ final konutAktif = aktifTipler.any((t) => t == PropertyType.daire || t == Proper
 const destekEposta = 'ridvanihtiyar054@gmail.com';
 
 /// KVKK "veri sorumlusu": uygulamayı yayımlayan gerçek kişinin adı soyadı ya da şirket unvanı.
-const yayinciAdi = 'Değerim';
+const yayinciAdi = 'Rıdvan Hüseyin İhtiyar';
 
 /// Gizlilik politikası ve kullanım koşullarının yayımlandığı web adresi (mağaza formlarına da bu yazılır).
 /// GitHub Pages açılınca: https://KULLANICI.github.io/REPO/gizlilik.html
-const gizlilikUrl = '';
+const gizlilikUrl = 'https://5461ts.github.io/mobil-app/gizlilik.html';
+
+/// Uygulama hataları (çökme kayıtları) Supabase'deki `hata_kayitlari` tablosuna anonim olarak yazılır
+/// (supabase/hatalar.sql). Kapatmak için false yapın.
+const hataKaydiAcik = true;

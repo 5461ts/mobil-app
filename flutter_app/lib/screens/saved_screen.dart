@@ -43,16 +43,21 @@ class SavedScreen extends StatelessWidget {
             ]),
           ),
         for (final r in items)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Material(
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
               color: AppColors.card,
-              borderRadius: BorderRadius.circular(14),
-              clipBehavior: Clip.antiAlias,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border, width: 0.9),
+              boxShadow: AppShadows.card,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
               child: InkWell(
                 onTap: () => onOpen(r),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(15),
                   child: IntrinsicHeight(
                     child: Row(children: [
                       Container(
@@ -127,16 +132,22 @@ class _HesapKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final giris = Hesap.girisYapildi;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: giris ? AppColors.card : null,
+        gradient: giris ? null : AppGradients.navyHero,
+        borderRadius: BorderRadius.circular(18),
+        border: giris ? Border.all(color: AppColors.border, width: 0.9) : null,
+        boxShadow: giris ? AppShadows.card : AppShadows.navyHero,
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Material(
-        color: giris ? AppColors.card : AppColors.navy,
-        borderRadius: BorderRadius.circular(14),
-        clipBehavior: Clip.antiAlias,
+        color: Colors.transparent,
         child: InkWell(
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccountScreen())),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(15),
             child: Row(children: [
               Icon(giris ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined,
                   color: giris ? AppColors.success : Colors.white),

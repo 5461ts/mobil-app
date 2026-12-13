@@ -154,29 +154,65 @@ class _Ust extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(20),
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(20)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.workspace_premium, color: AppColors.accent, size: 36),
-          const SizedBox(height: 8),
-          const Text('Değerim Premium',
-              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          const Text('Sınırsız analiz yapın, raporlarınızı PDF olarak paylaşın.',
-              style: TextStyle(color: Color(0xFFC9F2E6), fontSize: 14)),
-          if (neden != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(10),
+        margin: const EdgeInsets.only(bottom: 14),
+        decoration: BoxDecoration(
+          gradient: AppGradients.navyHero,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppShadows.navyHero,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -28,
+              top: -28,
+              child: Container(
+                width: 132,
+                height: 132,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.accent.withValues(alpha: 0.14),
+                ),
               ),
-              child: Text(neden!, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+                  ),
+                  child: const Icon(Icons.workspace_premium_rounded, color: AppColors.accent, size: 30),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Değerim Premium',
+                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -0.5),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Sınırsız analiz yapın, raporlarınızı PDF olarak paylaşın.',
+                  style: TextStyle(color: Color(0xFFC9F2E6), fontSize: 14, height: 1.4),
+                ),
+                if (neden != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(neden!, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ]),
             ),
           ],
-        ]),
+        ),
       );
 }
 
@@ -243,12 +279,14 @@ class _PlanKarti extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 10),
         child: Material(
         color: secili ? AppColors.primarySoft : AppColors.card,
+        elevation: secili ? 2 : 0,
+        shadowColor: AppColors.primary.withValues(alpha: 0.18),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: secili ? AppColors.primary : AppColors.border, width: secili ? 2 : 1),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 14, 16, 14),

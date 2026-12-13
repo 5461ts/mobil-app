@@ -256,6 +256,26 @@
       </div>
     </div>
 
+    <div class="kart" id="hataKart">
+      <h2>Uygulama hataları <span class="soluk kucuk" id="hataOzet"></span></h2>
+      <p class="soluk kucuk" style="margin:0 0 10px">Uygulamada beklenmeyen hatalar (anonim; kullanıcı bilgisi yok). Aynı mesajlar gruplandı;
+        satıra dokununca teknik iz açılır. 90 günden eski kayıtlar silinir. (supabase/hatalar.sql)</p>
+      <div class="tablo-kutu">
+        <table>
+          <thead>
+            <tr>
+              <th>Hata</th>
+              <th class="sayi">Adet</th>
+              <th class="gizle-mobil">Platform</th>
+              <th class="gizle-mobil">Sürüm</th>
+              <th>Son</th>
+            </tr>
+          </thead>
+          <tbody id="hataSatirlar"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="kart">
       <h2>Üyeler</h2>
       <div class="arac">
@@ -443,6 +463,7 @@ async function verileriYukle() {
   ozetiCiz();
   tabloyuCiz();
   emsalleriYukle();
+  hatalariYukle();
   $("guncelleme").textContent = "Güncellendi: " + tarihSaatF.format(new Date());
 }
 
@@ -668,6 +689,42 @@ async function piyasaVerisi() {
     piyasa = new Map(j.fiyatlar.map((p) => [`${p.il}|${p.ilce}`.toLocaleLowerCase("tr"), p]));
   } catch { piyasa = new Map(); }
   return piyasa;
+}
+
+// ---------- Uygulama hataları (supabase/hatalar.sql) ----------
+async function hatalariYukle() {
+  const tb = $("hataSatirlar");
+  tb.replaceChildren();
+  const k = await sb.rpc("yonetim_hatalar");
+  if (k.error) {
+    const kurulmamis = /yonetim_hatalar/.test(k.error.message);
+    tb.append(el("tr", {}, el("td", { colspan: "5", class: "bos",
+      text: kurulmamis ? "Hata kaydı kurulmamış: Supabase → SQL Editor'de supabase/hatalar.sql'i çalıştırın."
+        : "Hatalar alınamadı: " + k.error.message })));
+    $("hataOzet").textContent = "";
+    return;
+  }
+  const liste = k.data ?? [];
+  const son24 = liste.filter((h) => Date.now() - new Date(h.son) < 86400000).length;
+  $("hataOzet").textContent = liste.length ? `· ${sayi.format(liste.length)} farklı hata · son 24 saatte ${sayi.format(son24)}` : "· hata yok";
+  if (!liste.length) {
+    tb.append(el("tr", {}, el("td", { colspan: "5", class: "bos", text: "Kayıtlı hata yok." })));
+    return;
+  }
+  for (const h of liste) {
+    const iz = el("tr", { style: "display:none" },
+      el("td", { colspan: "5" }, el("pre", { style: "white-space:pre-wrap;font-size:11px;margin:0;max-height:300px;overflow:auto",
+        text: h.yigin || "(teknik iz yok)" })));
+    tb.append(
+      el("tr", { style: "cursor:pointer", title: "Teknik izi göster/gizle", onclick: () => { iz.style.display = iz.style.display === "none" ? "" : "none"; } },
+        el("td", {}, el("div", { text: h.mesaj.length > 160 ? h.mesaj.slice(0, 160) + "…" : h.mesaj }),
+          el("div", { class: "ikinci", text: "İlk: " + tarihSaat(h.ilk) })),
+        el("td", { class: "sayi", text: sayi.format(Number(h.adet)) }),
+        el("td", { class: "gizle-mobil", text: h.platform || "—" }),
+        el("td", { class: "gizle-mobil", text: h.surum || "—" }),
+        el("td", { text: tarihSaat(h.son) })),
+      iz);
+  }
 }
 
 async function emsalleriYukle() {

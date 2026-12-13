@@ -200,6 +200,8 @@ GitHub → **Actions → "App Store (TestFlight) yüklemesi" → Run workflow**.
 ## 3. Son kontrol listesi
 
 - [ ] `config.dart`: `destekEposta`, `yayinciAdi`, `gizlilikUrl`, `marketDataUrl` (main dalı)
+- [ ] Supabase tabloları kuruldu: GitHub Secret `SUPABASE_DB_URL` (Session pooler adresi) eklendi ve Actions → "Supabase veritabanını kur / güncelle" çalıştı (SQL Editor'e gerek yok; `supabase/hatalar.sql` dahil hepsini uygular)
+- [ ] GitHub Variables: `REVENUECAT_ANDROID` ve `REVENUECAT_IOS` (yoksa mağaza derlemesinde Premium kapalı olur; iş akışı uyarı verir)
 - [ ] Gizlilik ve hesap silme sayfaları tarayıcıda açılıyor
 - [ ] (Önerilen) EVDS anahtarı + gerçek emsaller eklendi, "Piyasa verisini güncelle" çalıştı
 - [ ] Uygulamayı telefonda baştan sona denediniz: değerleme, rapor, kaydet, Hakkında → Gizlilik politikası

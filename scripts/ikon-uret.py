@@ -4,8 +4,9 @@ Kullanım (depo kökünden):  python scripts/ikon-uret.py            (hepsi)
                             python scripts/ikon-uret.py acilis     (yalnızca bir bölüm)
 Gerekli: pip install pillow
 
-Logo: koyu zümrüt zeminde altın "D"; harfin içindeki beyaz ibre değerin yükseldiğini gösterir.
-Belirli bir varlığa (ev, arsa, araç) bağlı değildir; yeni analiz türleri eklense de uyar.
+Logo: koyu zümrüt zeminde kadrana dönüşen modern altın "D" monogramı ve yükselen beyaz ibre.
+Kadran çizgileri ve ibre hem araç (otomobil) hem gayrimenkul değerleme / fiyat analizini çağrıştırır;
+belirli tek bir varlığa bağlı kalmadan tüm analiz türlerine uyar.
 
 Üretilenler:
   flutter_app/android/app/src/main/res/mipmap-*/ic_launcher*.png   (klasik + uyarlanabilir simge)
@@ -31,11 +32,12 @@ S = 4  # kenar yumuşatma için büyük çizip küçültme katsayısı
 # Açılış ekranı zemini. Değiştirirseniz şunlarda da değiştirin: lib/widgets/logo.dart (acilisZemini),
 # ios/Runner/Base.lproj/LaunchScreen.storyboard (backgroundColor). Android renk dosyasını bu betik yazar.
 ACILIS_ZEMIN = (7, 52, 46)
-ZEMIN_DURAKLARI = [(0, (14, 92, 78)), (0.55, (6, 52, 46)), (1, (3, 26, 24))]
-ALTIN = [(0, (255, 236, 170)), (0.45, (247, 190, 82)), (1, (214, 132, 40))]
-ALTIN_KOYU = (214, 132, 40)
+ZEMIN_DURAKLARI = [(0, (16, 118, 96)), (0.48, (7, 56, 48)), (1, (4, 24, 28))]
+ALTIN = [(0, (255, 244, 194)), (0.42, (248, 194, 84)), (0.82, (226, 146, 42)), (1, (194, 112, 28))]
+ALTIN_KOYU = (194, 112, 28)
 BEYAZ = (255, 255, 255)
-KREM = (255, 236, 190)
+KREM = (255, 240, 198)
+NANE = (140, 242, 210)
 
 YOGUNLUK = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
@@ -75,20 +77,21 @@ def bulanik_daire(W, H, cx, cy, r, renk, guc):
 
 
 def zemin(B, H=None):
-    """Simge zemini: çapraz zümrüt gradyanı, sol üstte yumuşak ışık, sağ altta gölge.
-    Hız için küçük çizilip büyütülür (yumuşak geçişte fark edilmez)."""
+    """Simge zemini: derin zümrüt-gece gradyanı, üstte yumuşak ışık halesi, sağ altta derinlik."""
     H = H or B
     k = 512 / max(B, H)
     w, h = max(1, round(B * k)), max(1, round(H * k))
-    z = gradyan(w, h, ZEMIN_DURAKLARI)
+    z = gradyan(w, h, ZEMIN_DURAKLARI, aci=52)
     s = min(w, h)
-    z.alpha_composite(bulanik_daire(w, h, s * 0.22, s * 0.12, s * 0.5, (40, 200, 160), 95))
-    z.alpha_composite(bulanik_daire(w, h, w - s * 0.15, h - s * 0.05, s * 0.35, (0, 0, 0), 80))
+    z.alpha_composite(bulanik_daire(w, h, s * 0.20, s * 0.14, s * 0.52, (46, 224, 176), 105))
+    z.alpha_composite(bulanik_daire(w, h, w - s * 0.16, h - s * 0.10, s * 0.42, (232, 155, 45), 34))
+    z.alpha_composite(bulanik_daire(w, h, w - s * 0.10, h - s * 0.04, s * 0.36, (0, 0, 0), 92))
     return z.resize((B, H), Image.BICUBIC)
 
 
 def isaret(B, olcek=1.0, mono=False):
-    """Altın "D" + içinde ibre, B×B saydam katman. Tasarım 0..1 birimlik tuvalde; olcek merkez etrafında küçültür.
+    """Modern kadranlı altın "D" + dinamik değerleme ibresi, B×B saydam katman.
+    Hem gayrimenkul hem araç fiyat analizine uygun hassas kadran + yükselen ibre dili.
     mono=True: tek renk (beyaz) — Android tema simgesi için."""
     def P(x, y):
         return ((0.5 + (x - 0.5) * olcek) * B, (0.5 + (y - 0.5) * olcek) * B)
@@ -96,17 +99,17 @@ def isaret(B, olcek=1.0, mono=False):
     def L(v):
         return v * olcek * B
 
-    # D maskesi: solda yuvarlak köşeli gövde + sağda yarım daire yay
-    x0, y0 = P(0.235, 0.22)
-    x1, y1 = P(0.475, 0.78)
+    # D maskesi: sol dikey gövde + sağda hassas yarım daire kadran yayı
+    x0, y0 = P(0.225, 0.205)
+    x1, y1 = P(0.475, 0.795)
     r = (y1 - y0) / 2
-    kal = L(0.105)
+    kal = L(0.102)
     ri = r - kal
     m = Image.new("L", (B, B), 0)
     d = ImageDraw.Draw(m)
-    d.rounded_rectangle([x0, y0, x1 + L(0.2), y1], radius=L(0.045), fill=255)
-    d.rounded_rectangle([x0 + kal, y0 + kal, x1 + L(0.2), y1 - kal], radius=L(0.015), fill=0)
-    d.rectangle([x1 + 1, 0, B, B], fill=0)  # sağ köşeler kesilir; o tarafı yarım daire tamamlar
+    d.rounded_rectangle([x0, y0, x1 + L(0.2), y1], radius=L(0.055), fill=255)
+    d.rounded_rectangle([x0 + kal, y0 + kal, x1 + L(0.2), y1 - kal], radius=L(0.022), fill=0)
+    d.rectangle([x1 + 1, 0, B, B], fill=0)
     sag = Image.new("L", (B, B), 0)
     ds = ImageDraw.Draw(sag)
     ds.ellipse([x1 - r, y0, x1 + r, y1], fill=255)
@@ -114,28 +117,55 @@ def isaret(B, olcek=1.0, mono=False):
     ds.rectangle([0, 0, x1, B], fill=0)
     m = ImageChops.lighter(m, sag)
 
+    # Sağ üst yayda ibrenin çıkışına zarif dinamik kesik (modern hız/değer kadranı hissi)
+    hx, hy = x0 + kal + L(0.085), y1 - kal - L(0.085)
+    aci = math.radians(-40)
+    ux, uy = math.cos(aci), math.sin(aci)
+    nx, ny = -uy, ux
+    # Kesik çizgisi ibre yönünde, ibreden biraz daha geniş
+    cx0, cy0 = hx + ux * L(0.26), hy + uy * L(0.26)
+    cx1, cy1 = hx + ux * L(0.56), hy + uy * L(0.56)
+    kw = L(0.036)
+    kesik = Image.new("L", (B, B), 0)
+    ImageDraw.Draw(kesik).polygon([
+        (cx0 + nx * kw, cy0 + ny * kw),
+        (cx1 + nx * kw, cy1 + ny * kw),
+        (cx1 - nx * kw, cy1 - ny * kw),
+        (cx0 - nx * kw, cy0 - ny * kw),
+    ], fill=255)
+    m = ImageChops.subtract(m, kesik)
+
     katman = Image.new("RGBA", (B, B), (0, 0, 0, 0))
     if mono:
         katman.paste(Image.new("RGBA", (B, B), BEYAZ + (255,)), (0, 0), m)
     else:
-        katman.paste(gradyan(B, B, ALTIN), (0, 0), m)
-        # Üst kenarda ince parlaklık (metal hissi)
+        katman.paste(gradyan(B, B, ALTIN, aci=55), (0, 0), m)
+        # Üst kenarda metalik parlaklık
         parla = Image.new("L", (B, B), 0)
-        ImageDraw.Draw(parla).ellipse([x0 - L(0.1), y0 - L(0.35), x1 + r, y0 + L(0.2)], fill=90)
-        parla = ImageChops.multiply(parla.filter(ImageFilter.GaussianBlur(L(0.03))), m)
+        ImageDraw.Draw(parla).ellipse([x0 - L(0.08), y0 - L(0.32), x1 + r, y0 + L(0.24)], fill=105)
+        parla = ImageChops.multiply(parla.filter(ImageFilter.GaussianBlur(L(0.028))), m)
         beyaz = Image.new("RGBA", (B, B), BEYAZ + (0,))
         beyaz.putalpha(parla)
         katman.alpha_composite(beyaz)
 
-    # İbre: harfin iç sol alt köşesinden sağ üste
-    hx, hy = x0 + kal + L(0.075), y1 - kal - L(0.075)
-    aci = math.radians(-42)
-    ux, uy = math.cos(aci), math.sin(aci)
-    nx, ny = -uy, ux
-    tx, ty = hx + ux * L(0.33), hy + uy * L(0.33)
-    g, rg, rg2 = L(0.03), L(0.048), L(0.018)
+    # İç kadran çizgileri (hız göstergesi + değer ölçeği — araba & gayrimenkul uyumu)
     di = ImageDraw.Draw(katman)
+    cy = (y0 + y1) / 2
+    r_ic = ri - L(0.024)
+    r_dis = ri - L(0.064)
+    tick_renk = BEYAZ + (210,) if mono else NANE + (185,)
+    for deg in (-66, -10, 14, 38, 62):
+        rad = math.radians(deg)
+        p1 = (x1 + math.cos(rad) * r_ic, cy + math.sin(rad) * r_ic)
+        p2 = (x1 + math.cos(rad) * r_dis, cy + math.sin(rad) * r_dis)
+        di.line([p1, p2], fill=tick_renk, width=max(2, round(L(0.017))))
+
+    # Dinamik yükselen ibre: tabandan D'nin kesik yayına doğru keskin ok/ibre
+    tx, ty = hx + ux * L(0.455), hy + uy * L(0.455)
+    g = L(0.031)
+    rg, rg2 = L(0.056), L(0.023)
     di.polygon([(hx + nx * g, hy + ny * g), (tx, ty), (hx - nx * g, hy - ny * g)], fill=BEYAZ + (255,))
+    # İbrenin ucunda minik parlak elmas vurgusu
     di.ellipse([hx - rg, hy - rg, hx + rg, hy + rg], fill=BEYAZ + (255,))
     di.ellipse([hx - rg2, hy - rg2, hx + rg2, hy + rg2], fill=(0, 0, 0, 0) if mono else ALTIN_KOYU + (255,))
     return katman
@@ -158,8 +188,48 @@ def golgeli_isaret(B, olcek=1.0):
     return out
 
 
+LOGO_KAYNAK = os.path.join(KOK, "yayin", "gorseller", "logo-kaynak.png")
+_KAYNAK_IMG = None
+
+
+def kaynak_logo():
+    global _KAYNAK_IMG
+    if _KAYNAK_IMG is None and os.path.exists(LOGO_KAYNAK):
+        _KAYNAK_IMG = Image.open(LOGO_KAYNAK).convert("RGBA")
+    return _KAYNAK_IMG
+
+
 def simge_kare(boyut, yuvarlak=False, kenar_payi=0.0):
     """Tam kare (iOS / Play) ya da köşeleri yuvarlatılmış (eski Android, web) simge."""
+    k = kaynak_logo()
+    if k is not None:
+        B = max(boyut * 2, 512) if yuvarlak or kenar_payi > 0 else boyut
+        if kenar_payi > 0:
+            z = zemin(B)
+            ic_b = max(1, round(B * (1 - kenar_payi)))
+            ic = k.resize((ic_b, ic_b), Image.LANCZOS)
+            # Kenarları yumuşak geçişle harmanla
+            m = Image.new("L", (ic_b, ic_b), 255)
+            pad = max(2, round(ic_b * 0.04))
+            ImageDraw.Draw(m).rectangle([0, 0, ic_b - 1, ic_b - 1], outline=0, width=pad)
+            m = m.filter(ImageFilter.GaussianBlur(pad * 1.4))
+            ic.putalpha(m)
+            off = (B - ic_b) // 2
+            z.alpha_composite(ic, (off, off))
+        else:
+            z = k.resize((B, B), Image.LANCZOS)
+        if yuvarlak:
+            ImageDraw.Draw(z).rounded_rectangle(
+                [B * 0.004, B * 0.004, B * 0.996, B * 0.996],
+                radius=B * 0.222,
+                outline=(255, 255, 255, 48),
+                width=max(1, round(B * 0.006)),
+            )
+            maske = Image.new("L", (B, B), 0)
+            ImageDraw.Draw(maske).rounded_rectangle([0, 0, B - 1, B - 1], radius=B * 0.225, fill=255)
+            z.putalpha(maske)
+        return z.resize((boyut, boyut), Image.LANCZOS)
+
     B = boyut * S
     z = zemin(B)
     z.alpha_composite(golgeli_isaret(B, 1 - kenar_payi))
@@ -172,16 +242,27 @@ def simge_kare(boyut, yuvarlak=False, kenar_payi=0.0):
     return z.resize((boyut, boyut), Image.LANCZOS)
 
 
-# Uyarlanabilir simge: 108dp tuval, içerik 66dp güvenli dairede. "D"nin köşegeni ~0.79 birim → 0.72 sığar.
+# Uyarlanabilir simge: 108dp tuval, içerik 66dp güvenli dairede.
 ON_PLAN_OLCEK = 0.72
-# Açılış ekranı: 288dp tuval; Android 12+ simgeyi 192dp dairede gösterir → 0.78 sığar.
-ACILIS_OLCEK = 0.78
+# Açılış ekranı: 288dp tuval; Android 12+ simgeyi 192dp dairede gösterir.
+ACILIS_OLCEK = 0.56
 
 
 def on_plan(boyut, mono=False, olcek=ON_PLAN_OLCEK):
-    B = boyut * S
-    img = isaret(B, olcek, mono=True) if mono else golgeli_isaret(B, olcek)
-    return img.resize((boyut, boyut), Image.LANCZOS)
+    if mono or kaynak_logo() is None:
+        B = boyut * S
+        img = isaret(B, olcek, mono=True) if mono else golgeli_isaret(B, olcek)
+        return img.resize((boyut, boyut), Image.LANCZOS)
+    B = max(boyut * 2, 512)
+    tuval = Image.new("RGBA", (B, B), (0, 0, 0, 0))
+    ic_b = max(1, round(B * olcek))
+    rozet = simge_kare(ic_b, yuvarlak=True)
+    off = (B - ic_b) // 2
+    g = Image.new("RGBA", (B, B), (0, 0, 0, 0))
+    g.alpha_composite(rozet, (off, off))
+    tuval.alpha_composite(golge(g, B, guc=130))
+    tuval.alpha_composite(rozet, (off, off))
+    return tuval.resize((boyut, boyut), Image.LANCZOS)
 
 
 def kaydet(img, yol, rgb=False):
@@ -280,10 +361,10 @@ def magaza():
     img.alpha_composite(simge_kare(300, yuvarlak=True), (130, 150))
     d = ImageDraw.Draw(img)
     d.text((130, 500), "Değerim", font=yazi_tipi(150), fill=KREM)
-    d.text((136, 700), "Arsa ve tarlanızın değerini saniyeler içinde öğrenin",
-           font=yazi_tipi(52, kalin=False), fill=(214, 236, 228))
-    d.text((136, 780), "81 il · 973 ilçe · değer aralığı · satış senaryoları",
-           font=yazi_tipi(40, kalin=False), fill=(170, 214, 200))
+    d.text((136, 700), "Gerçek piyasa değerini saniyeler içinde öğrenin",
+           font=yazi_tipi(52, kalin=False), fill=(214, 240, 232))
+    d.text((136, 780), "81 il · 973 ilçe · değer aralığı · piyasa analizi",
+           font=yazi_tipi(40, kalin=False), fill=(170, 218, 204))
     kaydet(img.resize((1024, 500), Image.LANCZOS), os.path.join(g, "play-tanitim-1024x500.png"), rgb=True)
 
 
@@ -291,12 +372,12 @@ def acilis_gorseli(boyut):
     """Açılış ekranı görseli: 288 birimlik kare, saydam. Ortada logo, altında ad ve slogan.
     Logo, Android 12+ sistem açılış simgesiyle (acilis_simge) aynı yer ve boyuttadır; geçişte kayma olmaz.
     Aynı görsel iOS açılışında, Android 11 ve öncesinde ve Flutter açılış ekranında kullanılır."""
-    B = boyut * S
-    img = golgeli_isaret(B, ACILIS_OLCEK)
+    B = boyut * 2
+    img = on_plan(B, olcek=ACILIS_OLCEK)
     d = ImageDraw.Draw(img)
-    d.text((B / 2, B / 2 + B * 100 / 288), "Değerim", font=yazi_tipi(round(B * 30 / 288)), fill=KREM, anchor="mm")
-    d.text((B / 2, B / 2 + B * 128 / 288), "Değerini bil, doğru karar ver",
-           font=yazi_tipi(round(B * 12.5 / 288), kalin=False), fill=(190, 225, 214), anchor="mm")
+    d.text((B / 2, B / 2 + B * 102 / 288), "Değerim", font=yazi_tipi(round(B * 30 / 288)), fill=KREM, anchor="mm")
+    d.text((B / 2, B / 2 + B * 129 / 288), "Değerini bil, doğru karar ver",
+           font=yazi_tipi(round(B * 12.5 / 288), kalin=False), fill=(190, 228, 216), anchor="mm")
     return img.resize((boyut, boyut), Image.LANCZOS)
 
 

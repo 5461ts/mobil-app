@@ -162,6 +162,9 @@ class Hesap {
   }
 
   static SupabaseClient? get _c => _hazir ? Supabase.instance.client : null;
+
+  /// Supabase başlatıldıysa istemci (giriş gerekmeyen işler için, ör. hata kaydı), değilse null.
+  static SupabaseClient? get istemci => _c;
   static String? get eposta => testProfil?.eposta ?? _c?.auth.currentUser?.email;
   static bool get girisYapildi => testGiris ?? _c?.auth.currentUser != null;
 

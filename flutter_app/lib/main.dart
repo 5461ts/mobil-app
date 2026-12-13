@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/services.dart' show DeviceOrientation, SystemChrome, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import 'screens/result_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/valuation_screen.dart';
 import 'services/bulut.dart';
+import 'services/hata_kaydi.dart';
 import 'services/remote_data.dart';
 import 'theme.dart';
 import 'widgets/logo.dart';
@@ -21,10 +23,33 @@ void main() {
   // Telefonun kendi açılış ekranı, logo görseli belleğe alınana dek ekranda kalır (birkaç ms);
   // sonra Flutter aynı görseli çizer, geçiş fark edilmez. Veri arka planda hazırlanır.
   WidgetsFlutterBinding.ensureInitialized().deferFirstFrame();
+  // Beklenmeyen hatalar anonim olarak kaydedilir (services/hata_kaydi.dart, supabase/hatalar.sql)
+  HataKaydi.kur();
+  // Yayın derlemesinde bir bölüm çizilemezse gri kutu yerine anlaşılır bir mesaj gösterilir
+  if (kReleaseMode) ErrorWidget.builder = (_) => const _CizimHatasi();
   // Telefonda dikey kullanılır (yatayda formlar sığmaz). Büyük ekranlı tablet/katlanabilirlerde
   // Android 16+ bunu yok sayabilir; o durumda düzen ortada telefon genişliğinde kalır (DegerimApp).
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const Baslangic());
+}
+
+class _CizimHatasi extends StatelessWidget {
+  const _CizimHatasi();
+
+  @override
+  Widget build(BuildContext context) => const Material(
+        color: Colors.transparent,
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(
+            child: Text(
+              'Bu bölüm gösterilemedi. Lütfen geri dönüp tekrar deneyin.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xFF64748B)),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Logonun açılışta en az bu kadar görünmesi (telefonun kendi açılış ekranı süresine ek olarak).
@@ -188,25 +213,32 @@ class _ShellState extends State<Shell> {
       },
       child: Scaffold(
         body: SafeArea(bottom: false, child: body),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: (i) => setState(() {
-            if (i == 1 && tab != 1) valKey++;
-            tab = i;
-          }),
-          destinations: [
-            const NavigationDestination(
-                icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Ana Sayfa'),
-            const NavigationDestination(
-                icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Değerle'),
-            const NavigationDestination(
-                icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: 'Bölgeler'),
-            const NavigationDestination(
-                icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'Portföy'),
-            if (Hesap.acik)
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.card,
+            border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+            boxShadow: [BoxShadow(color: Color(0x0A0B1726), blurRadius: 16, offset: Offset(0, -4))],
+          ),
+          child: NavigationBar(
+            selectedIndex: tab,
+            onDestinationSelected: (i) => setState(() {
+              if (i == 1 && tab != 1) valKey++;
+              tab = i;
+            }),
+            destinations: [
               const NavigationDestination(
-                  icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
-          ],
+                  icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Ana Sayfa'),
+              const NavigationDestination(
+                  icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate_rounded), label: 'Değerle'),
+              const NavigationDestination(
+                  icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map_rounded), label: 'Bölgeler'),
+              const NavigationDestination(
+                  icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder_rounded), label: 'Portföy'),
+              if (Hesap.acik)
+                const NavigationDestination(
+                    icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profil'),
+            ],
+          ),
         ),
       ),
     );

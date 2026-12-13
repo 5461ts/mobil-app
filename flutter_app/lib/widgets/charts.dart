@@ -84,11 +84,25 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.vertical(top: Radius.circular(6));
+    const radius = BorderRadius.vertical(top: Radius.circular(8));
     if (!dashed) {
-      return Container(height: height, decoration: BoxDecoration(color: color, borderRadius: radius));
+      return Container(
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color, color.withValues(alpha: 0.76)],
+          ),
+          borderRadius: radius,
+        ),
+      );
     }
-    return SizedBox(height: height, child: CustomPaint(painter: _DashedRectPainter(color)));
+    return Container(
+      height: height,
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: radius),
+      child: CustomPaint(painter: _DashedRectPainter(color)),
+    );
   }
 }
 
@@ -104,8 +118,8 @@ class _DashedRectPainter extends CustomPainter {
       ..strokeWidth = 1.5;
     final r = RRect.fromRectAndCorners(
       Offset.zero & size,
-      topLeft: const Radius.circular(6),
-      topRight: const Radius.circular(6),
+      topLeft: const Radius.circular(8),
+      topRight: const Radius.circular(8),
     );
     final path = Path()..addRRect(r.deflate(0.75));
     for (final metric in path.computeMetrics()) {
@@ -193,7 +207,12 @@ class _Track extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: fraction.clamp(0, 1),
-            child: Container(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(99))),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [color.withValues(alpha: 0.78), color]),
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
           ),
         ),
       );

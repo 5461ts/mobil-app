@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/bulut.dart';
 import '../theme.dart';
-import '../widgets/logo.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
 
@@ -343,18 +342,35 @@ class _Ust extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: acilisZemini,
-        padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 28, 24, 52),
+        decoration: const BoxDecoration(
+          gradient: AppGradients.authHeader,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+        ),
+        padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 28, 24, 54),
         child: Column(children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Image.asset('assets/ikon.png', width: 72, height: 72),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
+              boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 8))],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset('assets/ikon.png', width: 72, height: 72),
+            ),
           ),
-          const SizedBox(height: 12),
-          const Text('Değerim', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(baslik,
-              textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFC9F2E6), fontSize: 15)),
+          const SizedBox(height: 14),
+          const Text(
+            'Değerim',
+            style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -0.6),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            baslik,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFD2F5EA), fontSize: 15, fontWeight: FontWeight.w500),
+          ),
         ]),
       );
 }
@@ -368,28 +384,37 @@ class _Sekmeler extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: AppColors.track, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.track, borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
           for (final (k, ad) in [(false, 'Giriş yap'), (true, 'Kayıt ol')])
             Expanded(
               child: Semantics(
                 button: true,
                 selected: k == kayit,
-                child: Material(
-                  color: k == kayit ? AppColors.card : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(9),
-                    onTap: () => onDegis(k),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(ad,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: k == kayit ? AppColors.primary : AppColors.muted,
-                          )),
+                child: Container(
+                  decoration: k == kayit
+                      ? BoxDecoration(
+                          color: AppColors.card,
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: const [BoxShadow(color: Color(0x120B1726), blurRadius: 8, offset: Offset(0, 2))],
+                        )
+                      : null,
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(11),
+                      onTap: () => onDegis(k),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        child: Text(ad,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: k == kayit ? AppColors.primaryDark : AppColors.muted,
+                            )),
+                      ),
                     ),
                   ),
                 ),

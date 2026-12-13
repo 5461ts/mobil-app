@@ -179,7 +179,11 @@ class _Kimlik extends StatelessWidget {
           width: 64,
           height: 64,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          decoration: const BoxDecoration(
+            gradient: AppGradients.primaryHero,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Color(0x300A7B64), blurRadius: 12, offset: Offset(0, 4))],
+          ),
           child: FittedBox(
             child: Padding(
               padding: const EdgeInsets.all(10),
@@ -222,10 +226,17 @@ class _Satir extends StatelessWidget {
                 ? null
                 : const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5))),
             child: Row(children: [
-              Icon(ikon, size: 22, color: AppColors.primary),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(ikon, size: 20, color: AppColors.primaryDark),
+              ),
               const SizedBox(width: 14),
-              Expanded(child: Text(metin, style: const TextStyle(fontSize: 15, color: AppColors.text))),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Expanded(child: Text(metin, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.text))),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
             ]),
           ),
         ),

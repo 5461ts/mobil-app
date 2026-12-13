@@ -48,37 +48,101 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Container(
-          padding: const EdgeInsets.all(20),
-          margin: const EdgeInsets.only(bottom: 20),
-          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          margin: const EdgeInsets.only(bottom: 22),
+          decoration: BoxDecoration(
+            gradient: AppGradients.primaryHero,
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: AppShadows.hero,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
             children: [
-              Row(children: [
-                Expanded(
-                  child: Text(
-                      Hesap.profil == null ? 'DEĞERİM' : 'Merhaba, ${Hesap.profil!.ilkAd}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              Positioned(
+                right: -32,
+                top: -36,
+                child: Container(
+                  width: 148,
+                  height: 148,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 36,
+                bottom: -52,
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.accent.withValues(alpha: 0.14),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                            ),
+                            child: Text(
+                              Hesap.profil == null ? 'DEĞERİM' : 'Merhaba, ${Hesap.profil!.ilkAd}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFFE2FBF3),
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12.5,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Material(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          tooltip: 'Hakkında ve gizlilik',
+                          onPressed: () => hakkindaAc(context),
+                          icon: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    Text(
+                      '${konutAktif ? 'Ev, arsa' : 'Arsa'} ve tarlanızın değerini saniyeler içinde öğrenin',
                       style: const TextStyle(
-                          color: Color(0xFFC9F2E6), fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1)),
+                        color: Colors.white,
+                        fontSize: 23.5,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                        height: 1.22,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${m.provinces.length} il, ${m.allDistricts.length} ilçe için bölge fiyatları, trendler ve yatırım analizi.',
+                      style: const TextStyle(color: Color(0xFFD5F4EA), fontSize: 13.5, height: 1.4),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: 'Hakkında ve gizlilik',
-                  onPressed: () => hakkindaAc(context),
-                  icon: const Icon(Icons.info_outline, color: Color(0xFFC9F2E6)),
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                ),
-              ]),
-              const SizedBox(height: 4),
-              Text('${konutAktif ? 'Ev, arsa' : 'Arsa'} ve tarlanızın değerini saniyeler içinde öğrenin',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.25)),
-              const SizedBox(height: 8),
-              Text(
-                '${m.provinces.length} il, ${m.allDistricts.length} ilçe için bölge fiyatları, trendler ve yatırım analizi.',
-                style: const TextStyle(color: Color(0xFFDDF5EE), fontSize: 14),
               ),
             ],
           ),
@@ -219,27 +283,58 @@ class _TypeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = typeColors[type]!;
-    return Material(
-      color: AppColors.card,
-      elevation: 1,
-      shadowColor: const Color(0x220F172A),
-      borderRadius: BorderRadius.circular(16),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border, width: 0.9),
+        boxShadow: AppShadows.card,
+      ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 118),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: c, width: 4))),
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(_icons[type], color: c, size: 30),
-              const SizedBox(height: 14),
-              Text(propertyLabels[type]!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              Text(_desc[type]!, style: smallText),
-            ],
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 132),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: c.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(_icons[type], color: c, size: 26),
+                    ),
+                    Icon(Icons.arrow_forward_rounded, color: AppColors.muted.withValues(alpha: 0.7), size: 18),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      propertyLabels[type]!,
+                      style: const TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                        color: AppColors.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(_desc[type]!, style: smallText),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -257,13 +352,31 @@ class _Avg extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: Container(
           margin: const EdgeInsets.only(right: 8),
-          padding: const EdgeInsets.only(left: 10, top: 4, bottom: 4),
-          decoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 4))),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.field,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border, width: 0.8),
+          ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: smallText),
+            Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(right: 6),
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
+                Flexible(child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
+              ],
+            ),
+            const SizedBox(height: 6),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(sayi(value), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              child: Text(
+                sayi(value),
+                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: -0.4, color: AppColors.text),
+              ),
             ),
           ]),
         ),

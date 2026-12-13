@@ -37,42 +37,113 @@ class ResultScreen extends StatelessWidget {
         children: [
           // Başlık kartı
           Container(
-            padding: const EdgeInsets.all(20),
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(20)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              gradient: AppGradients.navyHero,
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: AppShadows.navyHero,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
               children: [
-                // Dar ekranda / büyük yazıda tarih etiketin altına iner
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: tColor, borderRadius: BorderRadius.circular(99)),
-                      child: Text(propertyLabels[i.type]!,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+                Positioned(
+                  right: -34,
+                  top: -34,
+                  child: Container(
+                    width: 144,
+                    height: 144,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: tColor.withValues(alpha: 0.16),
                     ),
-                    Text(tarih(r.createdAt), style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text(konum, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                if ((i.ada ?? '').isNotEmpty && (i.parsel ?? '').isNotEmpty)
-                  Text('Ada ${i.ada} / Parsel ${i.parsel}',
-                      style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 13)),
-                const SizedBox(height: 16),
-                const Text('Tahmini piyasa değeri', style: TextStyle(color: Color(0xFF9FB3C8), fontSize: 13)),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(tl(r.deger),
-                      style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800)),
+                Positioned(
+                  left: -24,
+                  bottom: -44,
+                  child: Container(
+                    width: 108,
+                    height: 108,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primary.withValues(alpha: 0.18),
+                    ),
+                  ),
                 ),
-                Text('${tlKisa(r.altSinir)} – ${tlKisa(r.ustSinir)}  ·  Güven %${r.guven}',
-                    style: const TextStyle(color: Color(0xFFC9F2E6), fontSize: 14)),
+                Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Dar ekranda / büyük yazıda tarih etiketin altına iner
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: tColor,
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(propertyLabels[i.type]!,
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                          ),
+                          Text(tarih(r.createdAt), style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        konum,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      if ((i.ada ?? '').isNotEmpty && (i.parsel ?? '').isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text('Ada ${i.ada} / Parsel ${i.parsel}',
+                              style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 13)),
+                        ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Tahmini piyasa değeri',
+                        style: TextStyle(color: Color(0xFFA8BDD2), fontSize: 13, fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          tl(r.deger),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 36,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.8,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                        ),
+                        child: Text(
+                          '${tlKisa(r.altSinir)} – ${tlKisa(r.ustSinir)}  ·  Güven %${r.guven}',
+                          style: const TextStyle(color: Color(0xFFD5F7EC), fontSize: 13.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

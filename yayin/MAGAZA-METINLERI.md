@@ -166,6 +166,9 @@ küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşım�
 | Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | Zorunlu | Uygulama işlevleri, Hesap yönetimi |
 | Finansal bilgiler → Satın alma geçmişi (abonelik durumu) | Evet | Hayır | Zorunlu | Uygulama işlevleri |
 | Uygulama etkinliği → Uygulama etkileşimleri (aylık analiz sayısı) | Evet | Hayır | Zorunlu | Uygulama işlevleri |
+| Uygulama bilgileri ve performansı → Kilitlenme günlükleri / Teşhis (anonim hata kayıtları) | Evet | Hayır | Zorunlu | Analiz (hata giderme) |
+
+Hata kayıtları anonimdir (kullanıcı kimliği eklenmez, `supabase/hatalar.sql`); formda "Veriler geçici olarak mı işleniyor?" → Hayır.
 
 RevenueCat, aboneliği doğrulayan hizmet sağlayıcıdır (yalnızca bizim adımıza işler); Google'ın tanımına göre bu "paylaşım" sayılmaz.
 
@@ -182,6 +185,7 @@ Konum: **toplanmıyor**. Haritadaki "Konumuma git" konum iznini kullanır ama ko
 - **Kullanıcı İçeriği → Diğer Kullanıcı İçerikleri** (raporlar): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
 - **Satın Almalar → Satın Alma Geçmişi** (abonelik): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
 - **Kullanım Verileri → Ürün Etkileşimi** (aylık analiz sayısı): Uygulama İşlevselliği · Kullanıcıya bağlı: Evet · İzleme: Hayır
+- **Teşhis → Kilitlenme Verileri, Diğer Teşhis Verileri** (anonim hata kayıtları): Uygulama İşlevselliği · Kullanıcıya bağlı: **Hayır** · İzleme: Hayır
 - İzleme (tracking): **Hayır**
 
 **Yaş derecelendirmesi:** Tüm sorular "Yok/Hayır" → 4+.

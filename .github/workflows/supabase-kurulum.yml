@@ -1,0 +1,50 @@
+name: Supabase veritabanını kur / güncelle
+
+# supabase/*.sql dosyalarını sırayla Supabase veritabanına uygular; SQL Editor'e kopyala-yapıştır gerekmez.
+# Dosyaların hepsi tekrar çalıştırılabilir (create if not exists / drop if exists), mevcut veri silinmez.
+#
+# Bir kez kurulum:
+#   Supabase → projeniz → üstteki "Connect" düğmesi → "Session pooler" bağlantı adresini kopyalayın
+#   (postgresql://postgres.XXXX:[YOUR-PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres),
+#   [YOUR-PASSWORD] yerine veritabanı şifrenizi yazın.
+#   GitHub → Settings → Secrets and variables → Actions → Secrets → New repository secret:
+#   ad: SUPABASE_DB_URL, değer: bu adres.
+#   ("Direct connection" adresi yalnızca IPv6'dır, GitHub sunucularından bağlanamaz; Session pooler kullanın.)
+#
+# Sonra: supabase/ klasöründe bir dosya değişince kendiliğinden çalışır; ya da Actions → bu iş akışı → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/supabase-kurulum.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-kurulum
+  cancel-in-progress: false
+
+jobs:
+  uygula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SQL dosyalarını uygula
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL secret'ı tanımlı değil; veritabanı güncellenmedi. Kurulum: bu dosyanın başındaki açıklama."
+            exit 0
+          fi
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+          # Sıra önemli: yonetim.sql abonelik tablolarını, emsal.sql ve hatalar.sql yonetici_mi() fonksiyonunu kullanır.
+          echo "### Supabase veritabanı" >> "$GITHUB_STEP_SUMMARY"
+          for f in schema abonelik yonetim emsal hatalar; do
+            echo "::group::supabase/$f.sql"
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f "supabase/$f.sql"
+            echo "::endgroup::"
+            echo "- ✅ \`supabase/$f.sql\`" >> "$GITHUB_STEP_SUMMARY"
+          done
