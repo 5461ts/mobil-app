@@ -183,6 +183,15 @@ class Hesap {
     AuthResponse? res;
     final hata = await _dene(
         () async => res = await _c!.auth.signUp(email: eposta.trim(), password: sifre, data: profil?.toMetadata()));
+    // E-posta zaten kayıtlıysa Supabase hata vermez ve e-posta da göndermez;
+    // bunu boş "identities" listesinden anlıyoruz.
+    if (hata == null && res?.session == null && (res?.user?.identities?.isEmpty ?? false)) {
+      return (
+        hata: 'Bu e-posta adresiyle zaten bir hesap var. "Giriş yap" ile girin; '
+            'şifrenizi hatırlamıyorsanız "Şifremi unuttum"u kullanın.',
+        dogrulamaGerekli: false,
+      );
+    }
     return (hata: hata, dogrulamaGerekli: hata == null && res?.session == null);
   }
 
