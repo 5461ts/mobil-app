@@ -386,6 +386,8 @@ class _ProfilDuzenleEkraniState extends State<ProfilDuzenleEkrani> {
                 options: iller,
                 onChanged: (v) => setState(() => _il = v),
               ),
+              const SizedBox(height: 12),
+              const GizlilikNotu('Bu bilgiler yalnızca hesabınızda saklanır ve paylaşılmaz.'),
             ]),
           ),
           if (_hata != null)

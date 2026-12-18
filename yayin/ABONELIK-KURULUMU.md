@@ -20,7 +20,9 @@ Bunları siz doldurursunuz.
 ## 1. Sunucu (bir kez, yapıldı)
 
 `supabase/abonelik.sql` Supabase projesinde çalıştırıldı (analiz sayacı ve yönetici panelindeki Premium sütunu).
-Yeni bir projeye kurarken sıra: `schema.sql` → `abonelik.sql` → `yonetim.sql`.
+`supabase/abonelik-dogrulama.sql` de çalıştırıldı (18 Aralık 2026): Premium bilgisini RevenueCat'ten doğrulanmış olarak alan tablo.
+`revenuecat-webhook` Edge Function'ı Supabase'e yüklendi; gizli değer girilene kadar her isteği reddeder (aşağıda 5.8).
+Yeni bir projeye kurarken sıra: `schema.sql` → `abonelik.sql` → `abonelik-dogrulama.sql` → `yonetim.sql` → `emsal.sql` → `hatalar.sql`.
 
 ## 2. Ürün kimlikleri (iki mağazada da aynı)
 
@@ -71,6 +73,14 @@ Yeni bir projeye kurarken sıra: `schema.sql` → `abonelik.sql` → `yonetim.sq
 6. **Offerings → default** (Current): **Monthly** paketine iki mağazanın aylık ürününü, **Annual** paketine yıllık ürünlerini koyun.
 7. **API keys** sayfasındaki herkese açık SDK anahtarlarını alın: Android için `goog_…`, iOS için `appl_…`.
    (Bunlar uygulamaya gömülmek için yapılmış herkese açık anahtarlardır; **secret** anahtarı kullanmayın.)
+8. **Webhook (analiz sınırının kurcalanamaması için):**
+   - Uzun, rastgele bir metin üretin (örn. bir şifre yöneticisiyle 40 karakter). Bu metin bir şifredir; kimseyle paylaşmayın.
+   - Supabase → projeniz → **Edge Functions → Secrets → Add new secret**: ad `REVENUECAT_WEBHOOK_SECRET`, değer bu metin.
+   - RevenueCat → **Integrations → Webhooks → + New**: URL
+     `https://udamzatqrtvetgpcghls.supabase.co/functions/v1/revenuecat-webhook`, **Authorization header** = aynı metin,
+     ortam: Production ve Sandbox. Kaydedip **Send test event** ile deneyin (200 dönmeli).
+   - İlk gerçek abonelik olayı geldiği andan itibaren analiz sınırı yalnızca RevenueCat'in doğruladığı Premium durumuna göre
+     uygulanır; o zamana kadar uygulamanın bildirdiği bilgi kullanılır.
 
 ## 6. GitHub
 

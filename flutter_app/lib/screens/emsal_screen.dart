@@ -5,6 +5,7 @@ import '../services/bulut.dart';
 import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
+import 'about_screen.dart';
 
 const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
   'Kasım', 'Aralık'];
@@ -189,6 +190,8 @@ class _EmsalScreenState extends State<EmsalScreen> {
           const SizedBox(height: 8),
           const Text('İlan fiyatlarından otomatik olarak %8 pazarlık payı düşülür.',
               style: smallText, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          const GizlilikNotu('Bildirim hesabınızla birlikte saklanır; kimin bildirdiği hiçbir yerde gösterilmez.'),
           const SizedBox(height: 20),
           FutureBuilder(
             future: _gecmis,

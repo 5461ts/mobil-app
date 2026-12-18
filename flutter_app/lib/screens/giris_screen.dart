@@ -25,7 +25,8 @@ class _GirisEkraniState extends State<GirisEkrani> {
   final _kod = TextEditingController();
   _Mod _mod = _Mod.giris;
   String _tur = 'bireysel';
-  bool _onay = false;
+  bool _kosulOnay = false;
+  bool _aydinlatmaOnay = false;
   bool _sifreGizli = true;
   bool _kodGonderildi = false;
   bool _bekle = false;
@@ -84,7 +85,8 @@ class _GirisEkraniState extends State<GirisEkrani> {
             (!_epostaGecerli(e) ? 'Geçerli bir e-posta adresi yazın.' : null) ??
             (_sifre.text.length < 6 ? 'Şifre en az 6 karakter olmalı.' : null) ??
             (_sifre.text != _sifre2.text ? 'Şifreler birbirini tutmuyor.' : null) ??
-            (!_onay ? 'Devam etmek için kullanım koşullarını ve gizlilik politikasını onaylayın.' : null);
+            (!_kosulOnay ? 'Devam etmek için kullanım koşullarını kabul edin.' : null) ??
+            (!_aydinlatmaOnay ? 'Devam etmek için gizlilik politikasını (KVKK aydınlatma metni) okuduğunuzu onaylayın.' : null);
         if (sorun != null) {
           _bildir(sorun);
           return;
@@ -252,7 +254,20 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 onSubmitted: (_) => _kayitOl(),
               ),
               const SizedBox(height: 12),
-              _Onay(deger: _onay, onDegis: (v) => setState(() => _onay = v)),
+              _Onay(
+                deger: _kosulOnay,
+                onDegis: (v) => setState(() => _kosulOnay = v),
+                metin: 'Kullanım koşullarını okudum ve kabul ediyorum. ',
+                baglanti: 'Kullanım koşulları',
+                yasal: YasalMetin.kullanim,
+              ),
+              _Onay(
+                deger: _aydinlatmaOnay,
+                onDegis: (v) => setState(() => _aydinlatmaOnay = v),
+                metin: 'Kişisel verilerimin işlenmesine ilişkin aydınlatma metnini okudum. ',
+                baglanti: 'Gizlilik politikası (KVKK)',
+                yasal: YasalMetin.gizlilik,
+              ),
               const SizedBox(height: 12),
               AppButton(_bekle ? 'Bekleyin…' : 'Hesap oluştur', onPressed: _bekle ? null : _kayitOl),
             ]),
@@ -424,11 +439,20 @@ class _Sekmeler extends StatelessWidget {
       );
 }
 
-/// Kullanım koşulları ve KVKK aydınlatma metni onayı.
+/// Kayıt formundaki onay satırı (kullanım koşulları ve KVKK aydınlatma metni ayrı ayrı onaylanır).
 class _Onay extends StatelessWidget {
   final bool deger;
   final ValueChanged<bool> onDegis;
-  const _Onay({required this.deger, required this.onDegis});
+  final String metin;
+  final String baglanti;
+  final YasalMetin yasal;
+  const _Onay({
+    required this.deger,
+    required this.onDegis,
+    required this.metin,
+    required this.baglanti,
+    required this.yasal,
+  });
 
   @override
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -437,18 +461,11 @@ class _Onay extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(children: [
-              const Text('Kullanım koşullarını kabul ediyorum ve gizlilik politikasını (KVKK aydınlatma metni) okudum. ',
-                  style: TextStyle(fontSize: 13, color: AppColors.text, height: 1.35)),
+              Text(metin, style: const TextStyle(fontSize: 13, color: AppColors.text, height: 1.35)),
               InkWell(
-                onTap: () => yasalMetniAc(context, YasalMetin.kullanim),
-                child: const Text('Koşullar',
-                    style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700)),
-              ),
-              const Text(' · ', style: TextStyle(fontSize: 13, color: AppColors.muted)),
-              InkWell(
-                onTap: () => yasalMetniAc(context, YasalMetin.gizlilik),
-                child: const Text('Gizlilik',
-                    style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700)),
+                onTap: () => yasalMetniAc(context, yasal),
+                child: Text(baglanti,
+                    style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700)),
               ),
             ]),
           ),

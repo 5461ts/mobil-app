@@ -28,6 +28,21 @@ String yerTutuculariDoldur(String metin) =>
 void yasalMetniAc(BuildContext context, YasalMetin m) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => YasalMetinScreen(m)));
 
+/// Kişisel veri toplayan formların altına konan kısa bilgi notu ve gizlilik politikası (KVKK aydınlatma metni) bağlantısı.
+class GizlilikNotu extends StatelessWidget {
+  final String metin;
+  const GizlilikNotu(this.metin, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Text(metin, style: smallText, textAlign: TextAlign.center),
+        TextButton(
+          onPressed: () => yasalMetniAc(context, YasalMetin.gizlilik),
+          child: const Text('Gizlilik politikası (KVKK aydınlatma metni)', textAlign: TextAlign.center),
+        ),
+      ]);
+}
+
 void hakkindaAc(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutScreen()));
 

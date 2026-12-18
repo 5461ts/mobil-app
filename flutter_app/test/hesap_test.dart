@@ -101,7 +101,14 @@ void main() {
 
       await tester.enterText(alanlar.at(4), 'gizli123');
       await gonder();
-      expect(find.textContaining('onaylayın'), findsOneWidget);
+      expect(find.text('Devam etmek için kullanım koşullarını kabul edin.'), findsOneWidget);
+
+      // Kullanım koşulları ve aydınlatma metni ayrı ayrı onaylanır.
+      expect(find.byType(Checkbox), findsNWidgets(2));
+      await tester.ensureVisible(find.byType(Checkbox).first);
+      await tester.tap(find.byType(Checkbox).first);
+      await gonder();
+      expect(find.textContaining('aydınlatma metni) okuduğunuzu onaylayın'), findsOneWidget);
     });
 
     testWidgets('giriş yapılmışsa uygulama, Profil sekmesi ve selamlama görünür', (tester) async {
