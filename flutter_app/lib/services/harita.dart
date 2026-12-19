@@ -12,18 +12,29 @@ final tkgmParselSorguAdresi = Uri.parse('https://parselsorgu.tkgm.gov.tr/');
 
 enum HaritaKatmani { harita, uydu }
 
+/// Esri ArcGIS Location Platform API anahtarı (derlemede --dart-define=ESRI_ANAHTARI=...).
+/// Anahtarlı adres ticari kullanıma lisanslıdır; anahtarsız ücretsiz Esri adresi ticari kullanıma
+/// açık olmadığından anahtar yoksa uydu katmanı hiç gösterilmez. Kurulum: yayin/HARITA-LISANSI.md
+const esriAnahtari = String.fromEnvironment('ESRI_ANAHTARI');
+
+/// Uydu görüntüsü bu derlemede kullanılabilir mi?
+const uyduVar = esriAnahtari != '';
+
+/// Haritanın açılıştaki görünümü: uydu varsa uydu, yoksa sokak haritası.
+const varsayilanKatman = uyduVar ? HaritaKatmani.uydu : HaritaKatmani.harita;
+
 /// Karo adresleri ve zorunlu kaynak gösterimleri.
-/// Uydu: Esri World Imagery. Uygulama ücretli/reklamlı yayımlanırsa Esri koşulları için bkz. yayin/YAYIN-REHBERI.md.
 extension HaritaKatmaniBilgisi on HaritaKatmani {
   String get adres => switch (this) {
     HaritaKatmani.harita => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     HaritaKatmani.uydu =>
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+          '?token=$esriAnahtari',
   };
 
   String get kaynak => switch (this) {
     HaritaKatmani.harita => '© OpenStreetMap katkıcıları',
-    HaritaKatmani.uydu => 'Uydu: Esri, Maxar, Earthstar Geographics',
+    HaritaKatmani.uydu => 'Powered by Esri · Uydu: Esri, Maxar, Earthstar Geographics',
   };
 
   Uri get kaynakAdresi => switch (this) {
@@ -81,9 +92,7 @@ Future<List<YerSonucu>> yerAra(String metin, {http.Client? istemci}) async {
       'limit': '6',
       'accept-language': 'tr',
     });
-    final r = await c
-        .get(uri, headers: yerAramaBasliklari)
-        .timeout(const Duration(seconds: 12));
+    final r = await c.get(uri, headers: yerAramaBasliklari).timeout(const Duration(seconds: 12));
     if (r.statusCode != 200) throw const HaritaHatasi('Arama şu an yapılamıyor, biraz sonra tekrar deneyin.');
     return yerSonuclariniOku(utf8.decode(r.bodyBytes));
   } on HaritaHatasi {

@@ -39,7 +39,7 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   final _harita = MapController();
   final _arama = TextEditingController();
   late final List<LatLng> _koseler = [for (final (e, b) in widget.sinir ?? const <(double, double)>[]) LatLng(e, b)];
-  HaritaKatmani _katman = HaritaKatmani.uydu;
+  HaritaKatmani _katman = varsayilanKatman;
   bool _araniyor = false;
   bool _konumAliniyor = false;
   LatLng? _konum;
@@ -163,12 +163,13 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
       appBar: AppBar(
         title: const Text('Parseli haritada işaretle', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         actions: [
-          IconButton(
-            tooltip: _katman == HaritaKatmani.uydu ? 'Harita görünümü' : 'Uydu görünümü',
-            icon: Icon(_katman == HaritaKatmani.uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
-            onPressed: () =>
-                setState(() => _katman = _katman == HaritaKatmani.uydu ? HaritaKatmani.harita : HaritaKatmani.uydu),
-          ),
+          if (uyduVar)
+            IconButton(
+              tooltip: _katman == HaritaKatmani.uydu ? 'Harita görünümü' : 'Uydu görünümü',
+              icon: Icon(_katman == HaritaKatmani.uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
+              onPressed: () =>
+                  setState(() => _katman = _katman == HaritaKatmani.uydu ? HaritaKatmani.harita : HaritaKatmani.uydu),
+            ),
         ],
       ),
       body: LayoutBuilder(
@@ -346,10 +347,15 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
                               Text(
                                 [
                                   'TKGM parseli',
-                                  if (t.ada != null || t.parsel != null) 'Ada ${t.ada ?? '—'} / Parsel ${t.parsel ?? '—'}',
+                                  if (t.ada != null || t.parsel != null)
+                                    'Ada ${t.ada ?? '—'} / Parsel ${t.parsel ?? '—'}',
                                   if (t.alan != null && !t.alanHesaplandi) 'Tapu alanı ${sayi(t.alan!)} m²',
                                 ].join(' · '),
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
                               )
                             else
                               Text(
@@ -361,9 +367,8 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
                           AppButton(
                             'Bu sınırı kullan',
                             onPressed: _koseler.length >= 3
-                                ? () => Navigator.of(context).pop(
-                                    HaritaSonucu([for (final k in _koseler) (k.latitude, k.longitude)], _tkgm),
-                                  )
+                                ? () => Navigator.of(context)
+                                      .pop(HaritaSonucu([for (final k in _koseler) (k.latitude, k.longitude)], _tkgm))
                                 : null,
                           ),
                           const SizedBox(height: 8),
@@ -433,15 +438,11 @@ class ParselOnizleme extends StatelessWidget {
           options: MapOptions(
             initialCenter: noktalar.first,
             initialZoom: 16,
-            initialCameraFit: CameraFit.coordinates(
-              coordinates: hepsi,
-              padding: const EdgeInsets.all(28),
-              maxZoom: 18,
-            ),
+            initialCameraFit: CameraFit.coordinates(coordinates: hepsi, padding: const EdgeInsets.all(28), maxZoom: 18),
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
           ),
           children: [
-            haritaKarolari(HaritaKatmani.uydu),
+            haritaKarolari(varsayilanKatman),
             PolygonLayer(
               polygons: [
                 Polygon(
@@ -470,7 +471,7 @@ class ParselOnizleme extends StatelessWidget {
                     ),
                 ],
               ),
-            SimpleAttributionLayer(builder: (_) => const Text('Esri, Maxar', style: TextStyle(fontSize: 10))),
+            SimpleAttributionLayer(builder: (_) => Text(varsayilanKatman.kaynak, style: const TextStyle(fontSize: 10))),
           ],
         ),
       ),

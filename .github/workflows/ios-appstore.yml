@@ -123,6 +123,7 @@ jobs:
           # Premium abonelik (RevenueCat herkese açık SDK anahtarları; boşsa bütün özellikler ücretsiz açık)
           REVENUECAT_ANDROID: ${{ vars.REVENUECAT_ANDROID }}
           REVENUECAT_IOS: ${{ vars.REVENUECAT_IOS }}
+          ESRI_ANAHTARI: ${{ vars.ESRI_ANAHTARI }}
         run: |
           if [ -z "$REVENUECAT_IOS" ]; then
             echo "::warning::REVENUECAT_IOS tanımlı değil: bu derlemede Premium abonelik KAPALI olacak."
@@ -134,6 +135,7 @@ jobs:
             --dart-define=SUPABASE_KEY="$SUPABASE_KEY" \
             --dart-define=REVENUECAT_ANDROID="$REVENUECAT_ANDROID" \
             --dart-define=REVENUECAT_IOS="$REVENUECAT_IOS" \
+            --dart-define=ESRI_ANAHTARI="$ESRI_ANAHTARI" \
             --dart-define=SURUM="ios-${{ github.run_number }}"
           ls -la build/ios/ipa
 
