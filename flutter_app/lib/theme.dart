@@ -81,22 +81,24 @@ ThemeData buildTheme() {
     secondary: AppColors.accent,
     surface: AppColors.bg,
   );
+  // Başlık stili temanın yazı tipinden türetilir (Android'de Roboto, iOS'ta sistem yazı tipi).
+  final baslik = ThemeData(useMaterial3: true, colorScheme: scheme).textTheme.titleLarge!.copyWith(
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.3,
+        color: AppColors.text,
+      );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.bg,
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.bg,
       foregroundColor: AppColors.text,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      titleTextStyle: TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-        color: AppColors.text,
-      ),
+      titleTextStyle: baslik,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -118,7 +120,7 @@ ThemeData buildTheme() {
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.navy,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+      contentTextStyle: TextStyle(fontFamily: baslik.fontFamily, color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.card,
@@ -152,7 +154,7 @@ ThemeData buildTheme() {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        textStyle: TextStyle(fontFamily: baslik.fontFamily, fontWeight: FontWeight.w700, fontSize: 14),
       ),
     ),
   );

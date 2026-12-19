@@ -144,19 +144,16 @@ class DegerimApp extends StatelessWidget {
       );
 }
 
-/// Hesap sistemi açıksa (Supabase tanımlı) giriş zorunludur: giriş yapılmamışsa giriş ekranı,
-/// yapılmışsa uygulama gösterilir. Çıkış yapılınca kendiliğinden giriş ekranına döner.
+/// Uygulama girişsiz de kullanılır (değer hesaplama, bölgeler, cihazdaki portföy).
+/// Hesap yalnızca yedekleme, satış bildirme ve Premium için istenir; Profil sekmesi giriş yapılmamışsa
+/// giriş ekranını gösterir (App Store 5.1.1: temel özellik için hesap şartı konmaz).
 class HesapKapisi extends StatelessWidget {
   const HesapKapisi({super.key});
 
   @override
   Widget build(BuildContext context) {
     AppScope.of(context); // giriş/çıkışta yeniden çizilsin
-    final giris = !Hesap.acik || Hesap.girisYapildi;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      child: giris ? const Shell(key: ValueKey('uygulama')) : const GirisEkrani(key: ValueKey('giris')),
-    );
+    return const Shell(key: ValueKey('uygulama'));
   }
 }
 
@@ -201,7 +198,7 @@ class _ShellState extends State<Shell> {
         ),
       1 => ValuationScreen(key: ValueKey(valKey), initialType: valType, onResult: _openResult),
       2 => RegionScreen(il: regionIl, onChangeIl: (il) => setState(() => regionIl = il)),
-      4 when Hesap.acik => const AccountScreen(sekme: true),
+      4 when Hesap.acik => Hesap.girisYapildi ? const AccountScreen(sekme: true) : const GirisEkrani(),
       _ => SavedScreen(onOpen: _openResult, onNew: () => _startValuation(aktifTipler.first)),
     };
 

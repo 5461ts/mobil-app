@@ -111,7 +111,13 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(15));
     const size = Size.fromHeight(52);
-    const text = TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, letterSpacing: -0.1);
+    // Yazı tipi temadan (Android'de Roboto, iOS'ta sistem yazı tipi).
+    final text = TextStyle(
+      fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+      fontSize: 15.5,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.1,
+    );
     return switch (kind) {
       ButtonKind.primary => FilledButton(
           onPressed: onPressed,

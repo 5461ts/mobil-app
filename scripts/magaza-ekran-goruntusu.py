@@ -82,6 +82,9 @@ def cerceve(goruntu, baslik, w, h):
 
 
 def main():
+    # Windows konsolu (cp1254) ok ve Türkçe karakterleri basabilsin
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
         raise SystemExit(__doc__)
     klasor = sys.argv[1]

@@ -8,9 +8,12 @@ import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
+import 'giris_screen.dart';
 
 /// Premium ekranını açar. Ekran kapandığında Premium özellikler açıksa true döner.
 Future<bool> premiumAc(BuildContext context, {String? neden}) async {
+  // Abonelik hesaba bağlanır (RevenueCat kullanıcı kimliği = hesap kimliği); önce giriş istenir.
+  if (!await girisIste(context) || !context.mounted) return Abonelik.yararlanir;
   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PremiumScreen(neden: neden)));
   return Abonelik.yararlanir;
 }

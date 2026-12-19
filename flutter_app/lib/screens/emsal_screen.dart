@@ -6,13 +6,17 @@ import '../theme.dart';
 import '../util/format.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
+import 'giris_screen.dart';
 
 const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
   'Kasım', 'Aralık'];
 
 /// "Gerçek satış bildir" ekranını açar. [il], [ilce], [tip] raporlardan gelirse önceden doldurulur.
-Future<void> emsalBildirAc(BuildContext context, {String? il, String? ilce, String? tip}) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmsalScreen(il: il, ilce: ilce, tip: tip)));
+/// Bildirim hesaba bağlı tutulduğu için önce giriş istenir.
+Future<void> emsalBildirAc(BuildContext context, {String? il, String? ilce, String? tip}) async {
+  if (!await girisIste(context) || !context.mounted) return;
+  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmsalScreen(il: il, ilce: ilce, tip: tip)));
+}
 
 /// Kullanıcıların bildiği gerçek arsa / tarla satışlarını (veya ilanları) toplayan form.
 /// Kayıtlar yönetici onayından sonra o ilçenin fiyatına katılır; kimin bildirdiği hiçbir yerde gösterilmez.

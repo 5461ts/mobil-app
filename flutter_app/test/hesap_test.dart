@@ -59,14 +59,23 @@ void main() {
     });
   });
 
-  group('Zorunlu giriş', () {
-    testWidgets('giriş yapılmamışsa uygulama yerine giriş ekranı açılır', (tester) async {
+  group('İsteğe bağlı giriş', () {
+    testWidgets('giriş yapılmadan uygulama açılır; Profil sekmesi giriş ekranını gösterir', (tester) async {
       Hesap.testGiris = false;
       await tester.pumpWidget(DegerimApp(state: AppState(MarketStore(market))));
       await tester.pumpAndSettle();
+      // Değer hesaplama ve diğer sekmeler girişsiz kullanılabilir (App Store 5.1.1).
+      expect(find.byType(GirisEkrani), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tester.tap(find.text('Değerle'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GirisEkrani), findsNothing);
+
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
       expect(find.byType(GirisEkrani), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
       expect(find.text('Hoş geldiniz'), findsOneWidget);
+      expect(find.textContaining('Değer hesaplamak için hesap gerekmez'), findsOneWidget);
     });
 
     testWidgets('kayıt formu eksik bilgiyi Türkçe uyarır', (tester) async {
@@ -75,6 +84,8 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(DegerimApp(state: AppState(MarketStore(market))));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kayıt ol'));
       await tester.pumpAndSettle();

@@ -9,6 +9,7 @@ import '../util/format.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
 import 'account_screen.dart';
+import 'giris_screen.dart';
 
 class SavedScreen extends StatelessWidget {
   final ValueChanged<ValuationResult> onOpen;
@@ -145,7 +146,9 @@ class _HesapKarti extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccountScreen())),
+          onTap: () => giris
+              ? Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccountScreen()))
+              : girisIste(context),
           child: Padding(
             padding: const EdgeInsets.all(15),
             child: Row(children: [

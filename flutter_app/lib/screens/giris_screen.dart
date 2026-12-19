@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_state.dart';
 import '../services/bulut.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -7,10 +8,22 @@ import 'about_screen.dart';
 
 enum _Mod { giris, kayit, dogrula, sifirla }
 
-/// Uygulama açılınca giriş yapılmamışsa gösterilen ekran: giriş, kayıt ve şifre sıfırlama.
-/// Giriş başarılı olunca [HesapKapisi] kendiliğinden ana ekrana geçer.
+/// Giriş gerektiren bir işlemden (rapor yedekleme, satış bildirme, Premium) önce çağrılır.
+/// Giriş yapılmamışsa giriş sayfasını açar; giriş yapılınca sayfa kendiliğinden kapanır.
+/// Hesap sistemi kapalıysa ya da giriş yapılmışsa hemen true döner.
+Future<bool> girisIste(BuildContext context) async {
+  if (!Hesap.acik || Hesap.girisYapildi) return true;
+  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GirisEkrani(sayfa: true)));
+  return Hesap.girisYapildi;
+}
+
+/// Giriş, kayıt ve şifre sıfırlama. Değer hesaplamak için giriş gerekmez; hesap yalnızca raporları
+/// yedeklemek, satış bildirmek ve Premium için istenir.
+/// - Profil sekmesinde (giriş yapılmamışken) sekme içeriği olarak gösterilir.
+/// - [sayfa] true ise ([girisIste]) geri tuşlu ayrı sayfa olarak açılır ve giriş yapılınca kapanır.
 class GirisEkrani extends StatefulWidget {
-  const GirisEkrani({super.key});
+  final bool sayfa;
+  const GirisEkrani({super.key, this.sayfa = false});
 
   @override
   State<GirisEkrani> createState() => _GirisEkraniState();
@@ -135,9 +148,16 @@ class _GirisEkraniState extends State<GirisEkrani> {
 
   @override
   Widget build(BuildContext context) {
+    AppScope.of(context); // giriş/çıkışta yeniden çizilsin
+    if (widget.sayfa && Hesap.girisYapildi) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+      });
+    }
     return Scaffold(
       backgroundColor: AppColors.bg,
-      body: ListView(
+      body: Stack(children: [
+        ListView(
         padding: EdgeInsets.zero,
         children: [
           _Ust(baslik: switch (_mod) {
@@ -165,6 +185,14 @@ class _GirisEkraniState extends State<GirisEkrani> {
           ),
         ],
       ),
+        if (widget.sayfa)
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: BackButton(color: Colors.white, onPressed: () => Navigator.of(context).maybePop()),
+            ),
+          ),
+      ]),
     );
   }
 
@@ -331,8 +359,8 @@ class _GirisEkraniState extends State<GirisEkrani> {
 
   List<Widget> _altBaglantilar() => [
         const Text(
-          'Raporlarınız hesabınızda saklanır; telefonunuz değişse de kaybolmaz. '
-          'Bilgilerinizi yalnızca siz görebilirsiniz.',
+          'Değer hesaplamak için hesap gerekmez. Hesapla raporlarınız yedeklenir, telefonunuz değişse de '
+          'kaybolmaz; gerçek satış bildirebilir ve Premium\'a geçebilirsiniz. Bilgilerinizi yalnızca siz görebilirsiniz.',
           style: smallText,
           textAlign: TextAlign.center,
         ),
