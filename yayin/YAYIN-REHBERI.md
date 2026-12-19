@@ -53,8 +53,8 @@ GitHub Pages ücretsiz planda yalnızca **herkese açık** depolarda çalışır
 `python scripts/yasal-sayfalari-uret.py` ile üretilen `docs/` klasörünü Netlify Drop veya Cloudflare Pages'e sürükleyip bırakın.
 
 ### 0.5 Hesap özelliği
-Supabase kurulumu kök README'de. Kurarsanız giriş zorunlu olur ve mağaza incelemesi için bir **deneme hesabı**
-gerekir (MAGAZA-METINLERI.md → İnceleme notu). Kurmazsanız giriş ve Profil sekmesi görünmez, veri formları daha basit olur
+Supabase kurulumu kök README'de. Kurarsanız giriş isteğe bağlı olur (yedekleme ve Premium için) ve mağaza incelemesi için bir **deneme hesabı**
+önerilir (MAGAZA-METINLERI.md → İnceleme notu). Kurmazsanız giriş ve Profil sekmesi görünmez, veri formları daha basit olur
 (bkz. MAGAZA-METINLERI.md → Veri güvenliği A seçeneği). Kurarsanız Supabase projesinin bölgesi **Frankfurt** olmalı
 (gizlilik politikası bunu yazıyor); farklıysa `flutter_app/assets/yasal/gizlilik.md`'yi düzeltin.
 

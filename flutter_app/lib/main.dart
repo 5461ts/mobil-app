@@ -145,7 +145,7 @@ class DegerimApp extends StatelessWidget {
 }
 
 /// Uygulama girişsiz de kullanılır (değer hesaplama, bölgeler, cihazdaki portföy).
-/// Hesap yalnızca yedekleme, satış bildirme ve Premium için istenir; Profil sekmesi giriş yapılmamışsa
+/// Hesap yalnızca yedekleme ve Premium için istenir; Profil sekmesi giriş yapılmamışsa
 /// giriş ekranını gösterir (App Store 5.1.1: temel özellik için hesap şartı konmaz).
 class HesapKapisi extends StatelessWidget {
   const HesapKapisi({super.key});

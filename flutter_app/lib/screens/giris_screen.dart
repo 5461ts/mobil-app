@@ -8,7 +8,7 @@ import 'about_screen.dart';
 
 enum _Mod { giris, kayit, dogrula, sifirla }
 
-/// Giriş gerektiren bir işlemden (rapor yedekleme, satış bildirme, Premium) önce çağrılır.
+/// Giriş gerektiren bir işlemden (rapor yedekleme, Premium) önce çağrılır.
 /// Giriş yapılmamışsa giriş sayfasını açar; giriş yapılınca sayfa kendiliğinden kapanır.
 /// Hesap sistemi kapalıysa ya da giriş yapılmışsa hemen true döner.
 Future<bool> girisIste(BuildContext context) async {
@@ -18,7 +18,7 @@ Future<bool> girisIste(BuildContext context) async {
 }
 
 /// Giriş, kayıt ve şifre sıfırlama. Değer hesaplamak için giriş gerekmez; hesap yalnızca raporları
-/// yedeklemek, satış bildirmek ve Premium için istenir.
+/// yedeklemek ve Premium için istenir.
 /// - Profil sekmesinde (giriş yapılmamışken) sekme içeriği olarak gösterilir.
 /// - [sayfa] true ise ([girisIste]) geri tuşlu ayrı sayfa olarak açılır ve giriş yapılınca kapanır.
 class GirisEkrani extends StatefulWidget {
@@ -360,7 +360,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
   List<Widget> _altBaglantilar() => [
         const Text(
           'Değer hesaplamak için hesap gerekmez. Hesapla raporlarınız yedeklenir, telefonunuz değişse de '
-          'kaybolmaz; gerçek satış bildirebilir ve Premium\'a geçebilirsiniz. Bilgilerinizi yalnızca siz görebilirsiniz.',
+          'kaybolmaz; Premium\'a da geçebilirsiniz. Bilgilerinizi yalnızca siz görebilirsiniz.',
           style: smallText,
           textAlign: TextAlign.center,
         ),

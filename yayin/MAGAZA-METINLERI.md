@@ -118,27 +118,29 @@ arsa,tarla,değerleme,emlak,gayrimenkul,ekspertiz,m2,dönüm,parsel,tapu,imar,ya
 **Destek URL'si:** `https://5461ts.github.io/mobil-app/`
 **Gizlilik politikası URL'si:** `https://5461ts.github.io/mobil-app/gizlilik.html`
 
+**Destek e-postası:** `degerimdestek@gmail.com`
+
 **İnceleme notu (App Review Information → Notes)**
 ```
-Değerim'i kullanmak için ücretsiz bir hesap gerekir; raporlar kullanıcının hesabında saklanır ve cihazlar arasında eşitlenir. Deneme hesabı bilgileri "Sign-in required" alanındadır.
-Hesap silme: alttaki Profil sekmesi → "Hesabımı sil".
-Gizlilik politikası uygulama içinde: Ana sayfa → sağ üstteki (i) simgesi → Gizlilik politikası.
+Değerim hesap açmadan kullanılabilir: değer hesaplama, rapor, bölge analizi ve cihazdaki portföy herkese açıktır. Hesap yalnızca raporları yedeklemek ve Premium abonelik için istenir (Profil sekmesi). İsterseniz "Sign-in required" alanındaki deneme hesabıyla giriş yapabilirsiniz.
+Hesap silme: alttaki Profil sekmesi → (giriş yapınca) "Hesabımı sil".
+Gizlilik politikası uygulama içinde: Profil → "Hakkında, gizlilik ve kullanım koşulları" → Gizlilik politikası.
 TKGM özelliği: Uygulama TKGM'ye bağlanmaz; yalnızca kullanıcının kendi indirdiği GeoJSON/KML dosyasını cihazda okur.
-Hesaplanan değerler bilgilendirme amaçlı tahminlerdir; uygulama içinde açıkça belirtilir.
-Abonelik: Ücretsiz üyelikte ayda 3 analiz yapılabilir. Premium (otomatik yenilenen aylık/yıllık abonelik, 7 gün ücretsiz deneme) sınırsız analiz ve PDF paylaşımı açar. Premium ekranına: Değerle sekmesi → "Premium" ya da Profil → "Premium'a geç". Ekranda "Satın alımları geri yükle", Kullanım Koşulları (EULA) ve Gizlilik Politikası bağlantıları bulunur.
+Hesaplanan değerler bilgilendirme amaçlı tahminlerdir; m² fiyatlarının örnek tahmin olduğu raporda açıkça belirtilir.
+Abonelik: Ücretsiz kullanımda ayda 3 analiz yapılabilir. Premium (otomatik yenilenen aylık/yıllık abonelik, 7 gün ücretsiz deneme) sınırsız analiz ve PDF paylaşımı açar. Premium ekranında "Satın alımları geri yükle", Kullanım Koşulları (EULA) ve Gizlilik Politikası bağlantıları bulunur.
+Destek: degerimdestek@gmail.com
 ```
-**Giriş zorunlu olduğu için deneme hesabı şart:** uygulamada kendiniz bir hesap açın (ör. `inceleme@...`), içine
-birkaç örnek rapor kaydedin ve e-posta/şifresini App Store'da "Sign-in required", Google Play'de **Uygulama erişimi**
-alanına yazın. Yoksa uygulama reddedilir. İnceleme ekibi hesap silmeyi deneyebilir; silerlerse yenisini açın.
-Not: Apple, hesap gerektirmeyen özellikler için giriş zorunluluğunu bazen sorgular (Kural 5.1.1). Gerekçe:
-raporlar hesaba bağlı saklanır ve cihazlar arası eşitlenir. Reddedilirse giriş isteğe bağlı yapılabilir.
+**Deneme hesabı (önerilir):** Giriş artık zorunlu değil, ama inceleme ekibi yedekleme, Premium ve hesap silmeyi
+denemek isteyebilir. Uygulamada bir hesap açın (ör. `degerimdestek@gmail.com` ile), içine 1-2 örnek rapor kaydedin
+ve e-posta/şifresini App Store'da "Sign-in required", Google Play'de **Uygulama erişimi** alanına yazın.
+İnceleme ekibi hesabı silebilir; silerlerse yenisini açın.
 
 ---
 
 ## Google Play → Uygulama içeriği formları
 
-**Uygulama erişimi:** Hesap özelliği açıksa "Tüm işlevler veya bir kısmı kısıtlı" → deneme hesabının e-posta ve
-şifresini yazın. Kapalıysa "Tüm işlevler özel erişim gerektirmeden kullanılabilir."
+**Uygulama erişimi:** "Tüm işlevler veya bir kısmı kısıtlı" → deneme hesabının e-posta ve şifresini yazın
+(temel özellikler hesapsız açık; yedekleme ve Premium için giriş gerekir).
 **Reklamlar:** Hayır, uygulamamda reklam yok.
 **Hedef kitle:** 18 ve üzeri.
 **Haber uygulaması:** Hayır. **Devlet uygulaması:** Hayır. **Finansal özellikler:** "Uygulamam finansal özellik sunmuyor."
@@ -159,16 +161,16 @@ küfür, uyuşturucu, kumar, kullanıcılar arası etkileşim, konum paylaşım�
 
 | Veri türü | Toplanıyor | Paylaşılıyor | Zorunlu mu? | Amaç |
 |---|---|---|---|---|
-| Kişisel bilgiler → Ad | Evet | Hayır | Zorunlu | Hesap yönetimi |
-| Kişisel bilgiler → E-posta adresi | Evet | Hayır | Zorunlu | Hesap yönetimi |
+| Kişisel bilgiler → Ad | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
+| Kişisel bilgiler → E-posta adresi | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
 | Kişisel bilgiler → Telefon numarası | Evet | Hayır | İsteğe bağlı | Hesap yönetimi |
 | Kişisel bilgiler → Diğer bilgiler (kullanıcı türü, il) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri |
-| Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | Zorunlu | Uygulama işlevleri, Hesap yönetimi |
-| Finansal bilgiler → Satın alma geçmişi (abonelik durumu) | Evet | Hayır | Zorunlu | Uygulama işlevleri |
-| Uygulama etkinliği → Uygulama etkileşimleri (aylık analiz sayısı) | Evet | Hayır | Zorunlu | Uygulama işlevleri |
+| Uygulama etkinliği → Diğer kullanıcı içerikleri (kaydedilen raporlar) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri, Hesap yönetimi |
+| Finansal bilgiler → Satın alma geçmişi (abonelik durumu) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri |
+| Uygulama etkinliği → Uygulama etkileşimleri (aylık analiz sayısı) | Evet | Hayır | İsteğe bağlı | Uygulama işlevleri |
 | Uygulama bilgileri ve performansı → Kilitlenme günlükleri / Teşhis (anonim hata kayıtları) | Evet | Hayır | Zorunlu | Analiz (hata giderme) |
 
-Hata kayıtları anonimdir (kullanıcı kimliği eklenmez, `supabase/hatalar.sql`); formda "Veriler geçici olarak mı işleniyor?" → Hayır.
+Hesap açmak isteğe bağlı olduğu için hesapla ilgili veriler "İsteğe bağlı" işaretlenir. Hata kayıtları anonimdir (kullanıcı kimliği eklenmez, `supabase/hatalar.sql`); formda "Veriler geçici olarak mı işleniyor?" → Hayır.
 
 RevenueCat, aboneliği doğrulayan hizmet sağlayıcıdır (yalnızca bizim adımıza işler); Google'ın tanımına göre bu "paylaşım" sayılmaz.
 
