@@ -5,6 +5,9 @@ Ek paket kurulumu yoktur; yalnızca [Node.js](https://nodejs.org) 18 veya üstü
 
 ## Kurulum
 
+Kolay yol: Node.js kurduktan sonra **`BASLAT-Windows.bat`** (Mac'te `BASLAT-Mac.command`) dosyasına çift tıklayın.
+Pencereyi maç boyunca kapatmayın. Elle başlatmak için:
+
 1. Bilgisayara Node.js kurun ve bu klasörde `npm start` (veya `node server.js`) çalıştırın.
 2. Terminalde adres ve iki PIN yazar:
 
