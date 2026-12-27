@@ -44,20 +44,19 @@ Windows güvenlik duvarı sorarsa özel ağda Node.js'e izin verin.
 
 | Durum | Puan | Kim girer |
 |---|---|---|
-| Baş / gövdeye yumruk | 1 | Yan hakem |
-| Uyluğa tekme | 1 | Yan hakem |
-| Baş / gövdeye tekme | 2 | Yan hakem |
-| Rakibi düşürüp ayakta kalma | 2 | Yan hakem |
+| İsabetli teknik (tek **+1** tuşu) | 1 | Yan hakem |
 | Rakip platformdan düştü | 2 | Ana hakem |
 | Rakibe zorunlu sayım | 2 | Ana hakem |
 | Rakibe ikaz (admonition) | 1 | Ana hakem |
 | Rakibe ihtar (warning) | 2 | Ana hakem |
 
-**Elektronik mod (varsayılan):** aynı köşeye aynı puan değerini, 1,5 saniye içinde hakemlerin
+Skor ekranında büyük puanın altında her yan hakemin o turdaki kendi puanı da ayrı ayrı görünür.
+
+**Elektronik mod (varsayılan):** aynı köşeye 1,5 saniye içinde hakemlerin
 çoğunluğu (5'te 3, 3'te 2) basarsa puan yazılır.
 
 **Hakem kartı modu:** her hakemin basışları kendi kartında toplanır, ana hakem olayları tüm kartlara
-eklenir. Turu kartların çoğunluğunu alan kazanır. Kartlar tur onaylanınca skor ekranında açıklanır.
+eklenir. Turu kartların çoğunluğunu alan kazanır. Kartlar skor ekranında canlı görünür.
 
 **Tur / maç sonucu:**
 - Süre sonunda puanı (veya kart çoğunluğu) yüksek olan turu alır.

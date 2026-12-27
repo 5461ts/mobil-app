@@ -9,6 +9,7 @@
     <div class="orta"><div id="tur" class="faz"></div><div id="sure" class="saat">0:00</div><div id="faz" class="faz"></div></div>
     <section class="kose siyah" id="siyah"></section>
   </div>
+  <div class="hakemler" id="hakemler"></div>
   <footer id="gecmisTur"></footer>
 </div>
 <div class="sonuc" id="sonuc" hidden></div>
@@ -58,6 +59,10 @@ const b = baglan({ rol: 'skor' }, (d) => {
   $('#faz').textContent = d.faz === 'tur' && !d.calisiyor ? 'Durduruldu' : FAZ_AD[d.faz];
   kose(d, 'kirmizi');
   kose(d, 'siyah');
+  $('#hakemler').replaceChildren(...d.hakemPuanlari.map((h) => el('div', { className: 'hakem' },
+    el('span', { textContent: `Hakem ${h.hakem}` }),
+    el('b', { className: 'kirmizi', textContent: h.kirmizi }),
+    el('b', { className: 'siyah', textContent: h.siyah }))));
   $('#gecmisTur').replaceChildren(...d.turlar.map((t) => {
     const ayrinti = t.kartlar
       ? t.kartlar.map((c) => `${c.kirmizi}-${c.siyah}`).join(' | ')

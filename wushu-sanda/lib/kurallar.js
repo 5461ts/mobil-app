@@ -23,10 +23,7 @@ const VARSAYILAN = {
 
 // Yan hakem tuşları
 const TEKNIKLER = [
-  { kod: 'yumruk', ad: 'Yumruk (baş / gövde)', puan: 1 },
-  { kod: 'uyluk', ad: 'Uyluğa tekme', puan: 1 },
-  { kod: 'tekme', ad: 'Tekme (baş / gövde)', puan: 2 },
-  { kod: 'dusurme', ad: 'Düşürme (ayakta kalarak)', puan: 2 }
+  { kod: 'puan', ad: 'Puan', puan: 1 }
 ];
 
 const SINIRLAR = {

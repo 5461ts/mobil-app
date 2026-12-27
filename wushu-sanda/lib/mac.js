@@ -112,6 +112,18 @@ function kartlar(m, tur) {
   });
 }
 
+// Skor ekranı için her yan hakemin kendi puanı.
+// Elektronik modda yalnız kendi basışları; kart modunda kartı (ana hakem olayları dahil).
+function hakemPuanlari(m, tur) {
+  return Array.from({ length: m.ayar.hakemSayisi }, (_, i) => {
+    const hakem = i + 1;
+    if (m.ayar.mod === 'kart') return { hakem, ...hakemKarti(m, hakem, tur) };
+    const t = { hakem, kirmizi: 0, siyah: 0 };
+    for (const b of gecerli(m.basislar, tur)) if (b.hakem === hakem) t[b.renk] += b.puan;
+    return t;
+  });
+}
+
 // Süre sonunda puana göre tur kararı
 function puanKarari(m) {
   if (m.ayar.mod === 'kart') {
@@ -321,7 +333,7 @@ function gorunum(m, rol, simdi) {
   Object.assign(temel, {
     skor: kart ? null : puanlar(m, gosterilen),
     durum,
-    // Kart modunda kartlar ancak tur onaylanınca açıklanır
+    hakemPuanlari: hakemPuanlari(m, gosterilen),
     turlar: m.turlar
   });
   if (rol !== 'ana') return temel;

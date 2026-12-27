@@ -10,30 +10,30 @@ const olay = (m, tip, renk, t = 1000) => mac.islem(m, 'olay', { tip, renk }, t);
 
 test('5 hakemde 2 basış puan olmaz, 3. basış puan olur', () => {
   const m = basla();
-  bas(m, 1, 'kirmizi', 'tekme', 1000);
-  bas(m, 2, 'kirmizi', 'tekme', 1200);
+  bas(m, 1, 'kirmizi', 'puan', 1000);
+  bas(m, 2, 'kirmizi', 'puan', 1200);
   assert.equal(mac.puanlar(m).kirmizi, 0);
-  bas(m, 3, 'kirmizi', 'tekme', 1400);
-  assert.equal(mac.puanlar(m).kirmizi, 2);
+  bas(m, 3, 'kirmizi', 'puan', 1400);
+  assert.equal(mac.puanlar(m).kirmizi, 1);
 });
 
 test('geç kalan 4. ve 5. hakem ikinci puan üretmez', () => {
   const m = basla();
-  for (let h = 1; h <= 5; h++) bas(m, h, 'siyah', 'yumruk', 1000 + h * 100);
+  for (let h = 1; h <= 5; h++) bas(m, h, 'siyah', 'puan', 1000 + h * 100);
   assert.equal(mac.puanlar(m).siyah, 1);
 });
 
 test('aynı hakemin tekrar basması çoğunluk sayılmaz; süre dışı basış eşleşmez', () => {
   const m = basla();
-  for (let i = 0; i < 3; i++) bas(m, 1, 'kirmizi', 'yumruk', 1000 + i);
-  bas(m, 2, 'kirmizi', 'yumruk', 1100);
-  bas(m, 3, 'kirmizi', 'yumruk', 5000);
+  for (let i = 0; i < 3; i++) bas(m, 1, 'kirmizi', 'puan', 1000 + i);
+  bas(m, 2, 'kirmizi', 'puan', 1100);
+  bas(m, 3, 'kirmizi', 'puan', 5000);
   assert.equal(mac.puanlar(m).kirmizi, 0);
 });
 
 test('art arda iki ayrı vuruş iki puan sayılır', () => {
   const m = basla({ hakemSayisi: 3 });
-  for (const t of [1000, 1500]) { bas(m, 1, 'kirmizi', 'yumruk', t); bas(m, 2, 'kirmizi', 'yumruk', t + 50); }
+  for (const t of [1000, 1500]) { bas(m, 1, 'kirmizi', 'puan', t); bas(m, 2, 'kirmizi', 'puan', t + 50); }
   assert.equal(mac.puanlar(m).kirmizi, 2);
 });
 
@@ -53,7 +53,7 @@ test('süre dolunca karar aşaması ve puana göre öneri', () => {
   mac.zamanKontrol(m, 120000);
   assert.equal(m.faz, 'karar');
   assert.equal(mac.oneri(m).kazanan, 'kirmizi');
-  assert.throws(() => bas(m, 1, 'kirmizi', 'yumruk', 130000), mac.Hata);
+  assert.throws(() => bas(m, 1, 'kirmizi', 'puan', 130000), mac.Hata);
 });
 
 test('eşitlikte hafif sporcu turu alır; iki tur alan maçı kazanır', () => {
@@ -102,9 +102,9 @@ test('12 puan üstünlük önerisi', () => {
 
 test('kart modu: tur, hakem çoğunluğuyla belirlenir; skor gizlenir', () => {
   const m = basla({ mod: 'kart', hakemSayisi: 3 });
-  bas(m, 1, 'kirmizi', 'tekme', 1000);
-  bas(m, 2, 'kirmizi', 'yumruk', 3000);
-  bas(m, 3, 'siyah', 'tekme', 5000);
+  bas(m, 1, 'kirmizi', 'puan', 1000);
+  bas(m, 2, 'kirmizi', 'puan', 3000);
+  bas(m, 3, 'siyah', 'puan', 5000);
   assert.equal(mac.gorunum(m, 'skor', 6000).skor, null);
   mac.zamanKontrol(m, 120000);
   assert.equal(mac.oneri(m).kazanan, 'kirmizi');
@@ -113,7 +113,24 @@ test('kart modu: tur, hakem çoğunluğuyla belirlenir; skor gizlenir', () => {
 
 test('yan hakem ve skor görünümü hakem basışlarını içermez', () => {
   const m = basla();
-  bas(m, 1, 'kirmizi', 'tekme', 1000);
+  bas(m, 1, 'kirmizi', 'puan', 1000);
   assert.equal(mac.gorunum(m, 'yan', 1000).skor, undefined);
   assert.equal(mac.gorunum(m, 'skor', 1000).basislar, undefined);
+});
+
+test('skor görünümünde 5 hakemin kendi puanı ayrı ayrı yer alır', () => {
+  const m = basla();
+  bas(m, 1, 'kirmizi', 'puan', 1000);
+  bas(m, 1, 'kirmizi', 'puan', 4000);
+  bas(m, 5, 'siyah', 'puan', 7000);
+  const h = mac.gorunum(m, 'skor', 8000).hakemPuanlari;
+  assert.equal(h.length, 5);
+  assert.deepEqual(h[0], { hakem: 1, kirmizi: 2, siyah: 0 });
+  assert.deepEqual(h[4], { hakem: 5, kirmizi: 0, siyah: 1 });
+  assert.equal(mac.gorunum(m, 'yan', 8000).hakemPuanlari, undefined);
+});
+
+test('yan hakem 2 puan veremez', () => {
+  const m = basla();
+  assert.throws(() => bas(m, 1, 'kirmizi', 'tekme', 1000), mac.Hata);
 });

@@ -17,7 +17,7 @@ test('sunucu: PIN, maç kurma, sayfalar ve dizin dışı erişim', async (t) => 
 
   assert.equal((await gonder({ rol: 'ana', pin: '2222', islem: 'yeniMac', veri })).status, 401);
   assert.equal((await gonder({ rol: 'ana', pin: '1111', islem: 'yeniMac', veri })).status, 200);
-  assert.equal((await gonder({ rol: 'yan', pin: '2222', no: 1, renk: 'kirmizi', teknik: 'yumruk' })).status, 400);
+  assert.equal((await gonder({ rol: 'yan', pin: '2222', no: 1, renk: 'kirmizi', teknik: 'puan' })).status, 400);
   for (const p of ['/', '/skor.html', '/ana-hakem.js', '/stil.css', '/sabitler']) assert.equal((await fetch(adres + p)).status, 200, p);
   for (const p of ['/server.js', '/veri/mac.json', '/..%2fserver.js']) assert.equal((await fetch(adres + p)).status, 404, p);
   assert.equal((await fetch(`${adres}/gecmis?pin=2222`)).status, 401);
