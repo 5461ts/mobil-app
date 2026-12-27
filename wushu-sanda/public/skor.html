@@ -7,7 +7,7 @@
   <div class="alan">
     <section class="kose kirmizi" id="kirmizi"></section>
     <div class="orta"><div id="tur" class="faz"></div><div id="sure" class="saat">0:00</div><div id="faz" class="faz"></div></div>
-    <section class="kose siyah" id="siyah"></section>
+    <section class="kose mavi" id="mavi"></section>
   </div>
   <div class="hakemler" id="hakemler"></div>
   <footer id="gecmisTur"></footer>
@@ -37,16 +37,24 @@ $('#tam').onclick = () => {
   $('#tam').hidden = true;
 };
 
+function onde(d, renk) {
+  if (!d.hakemPuanlari) return '–';
+  const diger = renk === 'kirmizi' ? 'mavi' : 'kirmizi';
+  return d.hakemPuanlari.filter((h) => (h.karar ? h.karar === renk : h[renk] > h[diger])).length;
+}
+
 function kose(d, renk) {
   const s = d[renk];
   const c = d.durum[renk];
-  const gerekli = Math.floor(d.ayar.turSayisi / 2) + 1;
+  const gerekli = 2; // üç turdan ikisini alan kazanır
   const ceza = [['İkaz', c.ikaz], ['İhtar', c.ihtar], ['Dışarı', c.cikis], ['Sayım', c.sayim]]
     .map(([ad, n]) => el('div', {}, ad, el('b', { textContent: n })));
   $('#' + renk).replaceChildren(
     el('div', {}, el('div', { className: 'ad', textContent: s.ad || RENK_AD[renk] }),
       el('div', { className: 'kulup', textContent: [s.kulup, s.kilo && `${s.kilo} kg`].filter(Boolean).join(' · ') })),
-    el('div', { className: 'puan', textContent: d.skor ? d.skor[renk] : '–' }),
+    // Kart modunda büyük sayı: o köşeyi önde gösteren hakem sayısı
+    el('div', { className: 'puan', textContent: d.skor ? d.skor[renk] : onde(d, renk) }),
+    d.skor ? null : el('div', { className: 'etiket', textContent: 'HAKEM' }),
     el('div', { className: 'turlar' }, ...Array.from({ length: gerekli }, (_, i) => el('i', { className: i < d.turSayilari[renk] ? 'dolu' : '' }))),
     el('div', { className: 'ceza' }, ...ceza)
   );
@@ -58,15 +66,15 @@ const b = baglan({ rol: 'skor' }, (d) => {
   $('#tur').textContent = `${d.tur}. TUR`;
   $('#faz').textContent = d.faz === 'tur' && !d.calisiyor ? 'Durduruldu' : FAZ_AD[d.faz];
   kose(d, 'kirmizi');
-  kose(d, 'siyah');
-  $('#hakemler').replaceChildren(...d.hakemPuanlari.map((h) => el('div', { className: 'hakem' },
+  kose(d, 'mavi');
+  $('#hakemler').replaceChildren(...(d.hakemPuanlari || []).map((h) => el('div', { className: `hakem ${h.karar ? 'karar-' + h.karar : ''}` },
     el('span', { textContent: `Hakem ${h.hakem}` }),
     el('b', { className: 'kirmizi', textContent: h.kirmizi }),
-    el('b', { className: 'siyah', textContent: h.siyah }))));
+    el('b', { className: 'mavi', textContent: h.mavi }))));
   $('#gecmisTur').replaceChildren(...d.turlar.map((t) => {
     const ayrinti = t.kartlar
-      ? t.kartlar.map((c) => `${c.kirmizi}-${c.siyah}`).join(' | ')
-      : `${t.skor.kirmizi}-${t.skor.siyah}`;
+      ? t.kartlar.map((c) => `${c.kirmizi}-${c.mavi}`).join(' | ')
+      : `${t.skor.kirmizi}-${t.skor.mavi}`;
     return el('span', { textContent: `${t.tur}. tur: ${RENK_AD[t.kazanan]} (${ayrinti})` });
   }));
   $('#sonuc').hidden = !d.sonuc;

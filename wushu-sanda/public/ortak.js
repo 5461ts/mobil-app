@@ -1,6 +1,6 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
-const RENK_AD = { kirmizi: 'Kırmızı', siyah: 'Siyah', berabere: 'Berabere' };
+const RENK_AD = { kirmizi: 'Kırmızı', mavi: 'Mavi', berabere: 'Berabere' };
 const FAZ_AD = { hazir: 'Hazır', tur: 'Mücadele', karar: 'Tur kararı bekleniyor', dinlenme: 'Dinlenme', bitti: 'Maç bitti' };
 
 function el(etiket, ozellik = {}, ...cocuk) {

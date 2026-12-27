@@ -1,10 +1,10 @@
 'use strict';
 // Maç durumu ve puan hesabı. Ağ/dosya işlemi yok; zaman dışarıdan verilir (test edilebilir).
-const { TEKNIKLER, ayarDogrula } = require('./kurallar');
+const { SABIT, TEKNIKLER, OLAYLAR, ayarDogrula } = require('./kurallar');
 
-const RENKLER = ['kirmizi', 'siyah'];
-const AD = { kirmizi: 'Kırmızı', siyah: 'Siyah', berabere: 'Berabere' };
-const rakip = (r) => (r === 'kirmizi' ? 'siyah' : 'kirmizi');
+const RENKLER = ['kirmizi', 'mavi'];
+const AD = { kirmizi: 'Kırmızı', mavi: 'Mavi', berabere: 'Berabere' };
+const rakip = (r) => (r === 'kirmizi' ? 'mavi' : 'kirmizi');
 const EK_SURE_MS = 2000; // süre durduktan sonra son hareket için basış kabul süresi
 
 class Hata extends Error {}
@@ -20,11 +20,12 @@ function sporcu(g = {}) {
 function yeniMac(girdi = {}) {
   const ayar = ayarDogrula(girdi.ayar);
   return {
+    surum: 2,
     macNo: String(girdi.macNo ?? '').slice(0, 20),
     kategori: String(girdi.kategori ?? '').slice(0, 60),
     ayar,
     kirmizi: sporcu(girdi.kirmizi),
-    siyah: sporcu(girdi.siyah),
+    mavi: sporcu(girdi.mavi),
     faz: 'hazir', // hazir | tur | karar | dinlenme | bitti
     tur: 1,
     saat: { calisiyor: false, kalanMs: ayar.turSn * 1000, baslangic: 0, durusAni: 0 },
@@ -71,18 +72,20 @@ function turHazirla(m) {
 const gecerli = (liste, tur) => liste.filter((x) => !x.iptal && (tur === undefined || x.tur === tur));
 const say = (m, tip, renk, tur) => gecerli(m.olaylar, tur).filter((o) => o.tip === tip && o.renk === renk).length;
 
-// Hakem olaylarından (ikaz, ihtar, çıkış, sayım, düzeltme) ve elektronik puanlardan toplam
+// Platform hakeminin olayları + elektronik puanlar + düzeltmeler
 function puanlar(m, tur) {
-  const t = { kirmizi: 0, siyah: 0 };
-  const a = m.ayar;
+  const t = { kirmizi: 0, mavi: 0 };
   for (const o of gecerli(m.olaylar, tur)) {
     if (o.tip === 'puan' || o.tip === 'duzeltme') t[o.renk] += o.puan;
-    else t[rakip(o.renk)] += a[o.tip + 'Puani'];
+    else {
+      const k = OLAYLAR[o.tip];
+      t[k.kime === 'kendi' ? o.renk : rakip(o.renk)] += k.puan;
+    }
   }
   return t;
 }
 
-// Kart modunda bir yan hakemin kartı: kendi basışları + ana hakemin verdiği olaylar
+// Bir yan hakemin kartı: kendi yumruk/tekme puanları + kayıtçının yazdığı puanlar (24.2.1, Ek 10)
 function hakemKarti(m, hakem, tur) {
   const t = puanlar({ ...m, olaylar: m.olaylar.filter((o) => o.tip !== 'puan') }, tur);
   for (const b of gecerli(m.basislar, tur)) if (b.hakem === hakem) t[b.renk] += b.puan;
@@ -93,33 +96,34 @@ function hakemKarti(m, hakem, tur) {
 function esitlikBoz(m, tur) {
   for (const [tip, metin] of [['ihtar', 'daha az ihtar'], ['ikaz', 'daha az ikaz']]) {
     const k = say(m, tip, 'kirmizi', tur);
-    const s = say(m, tip, 'siyah', tur);
-    if (k !== s) return { kazanan: k < s ? 'kirmizi' : 'siyah', gerekce: metin };
+    const s = say(m, tip, 'mavi', tur);
+    if (k !== s) return { kazanan: k < s ? 'kirmizi' : 'mavi', gerekce: metin };
   }
   const { kilo: k } = m.kirmizi;
-  const { kilo: s } = m.siyah;
-  if (k && s && k !== s) return { kazanan: k < s ? 'kirmizi' : 'siyah', gerekce: 'daha hafif sporcu' };
+  const { kilo: s } = m.mavi;
+  if (k && s && k !== s) return { kazanan: k < s ? 'kirmizi' : 'mavi', gerekce: 'daha hafif sporcu' };
   return { kazanan: 'berabere', gerekce: 'eşitlik' };
 }
 
 function kartlar(m, tur) {
   return Array.from({ length: m.ayar.hakemSayisi }, (_, i) => {
     const skor = hakemKarti(m, i + 1, tur);
-    const karar = skor.kirmizi === skor.siyah
+    const karar = skor.kirmizi === skor.mavi
       ? esitlikBoz(m, tur).kazanan
-      : skor.kirmizi > skor.siyah ? 'kirmizi' : 'siyah';
+      : skor.kirmizi > skor.mavi ? 'kirmizi' : 'mavi';
     return { hakem: i + 1, ...skor, karar };
   });
 }
 
-// Skor ekranı için her yan hakemin kendi puanı.
-// Elektronik modda yalnız kendi basışları; kart modunda kartı (ana hakem olayları dahil).
-function hakemPuanlari(m, tur) {
+// Skor ekranı için her yan hakemin puanı. Tur bitince renk kartı (karar) da eklenir.
+// Elektronik modda yalnız kendi basışları; kart modunda resmî kartı.
+function hakemPuanlari(m, tur, turBitti) {
+  if (m.ayar.mod === 'kart') {
+    return kartlar(m, tur).map(({ karar, ...k }) => ({ ...k, karar: turBitti ? karar : null }));
+  }
   return Array.from({ length: m.ayar.hakemSayisi }, (_, i) => {
-    const hakem = i + 1;
-    if (m.ayar.mod === 'kart') return { hakem, ...hakemKarti(m, hakem, tur) };
-    const t = { hakem, kirmizi: 0, siyah: 0 };
-    for (const b of gecerli(m.basislar, tur)) if (b.hakem === hakem) t[b.renk] += b.puan;
+    const t = { hakem: i + 1, kirmizi: 0, mavi: 0, karar: null };
+    for (const b of gecerli(m.basislar, tur)) if (b.hakem === i + 1) t[b.renk] += b.puan;
     return t;
   });
 }
@@ -129,43 +133,42 @@ function puanKarari(m) {
   if (m.ayar.mod === 'kart') {
     const liste = kartlar(m, m.tur);
     const k = liste.filter((c) => c.karar === 'kirmizi').length;
-    const s = liste.filter((c) => c.karar === 'siyah').length;
-    const kazanan = k === s ? 'berabere' : k > s ? 'kirmizi' : 'siyah';
+    const s = liste.filter((c) => c.karar === 'mavi').length;
+    const kazanan = k === s ? 'berabere' : k > s ? 'kirmizi' : 'mavi';
     return { kazanan, gerekce: `hakem kartları ${k}-${s}`, kapsam: 'tur' };
   }
   const p = puanlar(m, m.tur);
-  if (p.kirmizi !== p.siyah) {
-    return { kazanan: p.kirmizi > p.siyah ? 'kirmizi' : 'siyah', gerekce: `puan ${p.kirmizi}-${p.siyah}`, kapsam: 'tur' };
+  if (p.kirmizi !== p.mavi) {
+    return { kazanan: p.kirmizi > p.mavi ? 'kirmizi' : 'mavi', gerekce: `puan ${p.kirmizi}-${p.mavi}`, kapsam: 'tur' };
   }
   return { ...esitlikBoz(m, m.tur), kapsam: 'tur' };
 }
 
 // Süre dolmadan turu/maçı bitiren durum varsa döner. Ana hakem onaylar.
 function erkenBitis(m) {
-  const a = m.ayar;
   for (const r of RENKLER) {
     const k = rakip(r);
-    if (a.macSayimSiniri && say(m, 'sayim', r) >= a.macSayimSiniri) {
-      return { kazanan: k, kapsam: 'mac', gerekce: `${AD[r]} ${a.macSayimSiniri} kez sayım aldı` };
+    if (say(m, 'sayim', r) >= SABIT.macSayimSiniri) {
+      return { kazanan: k, kapsam: 'mac', gerekce: `${AD[r]} ${SABIT.macSayimSiniri} kez sayım aldı (24.1.3)` };
     }
-    if (a.macIhtarSiniri && say(m, 'ihtar', r) >= a.macIhtarSiniri) {
-      return { kazanan: k, kapsam: 'mac', gerekce: `${AD[r]} ${a.macIhtarSiniri} ihtarla diskalifiye` };
+    if (say(m, 'ihtar', r) >= SABIT.macIhtarSiniri) {
+      return { kazanan: k, kapsam: 'mac', gerekce: `${AD[r]} ${SABIT.macIhtarSiniri} ihtarla diskalifiye (22.3.3)` };
     }
   }
   for (const r of RENKLER) {
     const k = rakip(r);
-    if (a.turSayimSiniri && say(m, 'sayim', r, m.tur) >= a.turSayimSiniri) {
-      return { kazanan: k, kapsam: 'tur', gerekce: `${AD[r]} bu turda ${a.turSayimSiniri} kez sayım aldı` };
+    if (say(m, 'sayim', r, m.tur) >= SABIT.turSayimSiniri) {
+      return { kazanan: k, kapsam: 'tur', gerekce: `${AD[r]} bu turda 2 kez sayım aldı (24.2.2)` };
     }
-    if (a.turCikisSiniri && say(m, 'cikis', r, m.tur) >= a.turCikisSiniri) {
-      return { kazanan: k, kapsam: 'tur', gerekce: `${AD[r]} ${a.turCikisSiniri} kez platformdan düştü` };
+    if (say(m, 'cikis', r, m.tur) >= SABIT.turCikisSiniri) {
+      return { kazanan: k, kapsam: 'tur', gerekce: `${AD[r]} 2 kez platformdan düştü (24.2.3)` };
     }
   }
-  if (a.mod === 'elektronik' && a.ustunlukFarki) {
-    const p = puanlar(m, m.tur);
-    const fark = p.kirmizi - p.siyah;
-    if (Math.abs(fark) >= a.ustunlukFarki) {
-      return { kazanan: fark > 0 ? 'kirmizi' : 'siyah', kapsam: a.ustunlukSonucu, gerekce: `${Math.abs(fark)} puan üstünlük` };
+  // 24.1.4: kart modunda bütün yan hakemlerin kartında 12 puan fark olmalı
+  const skorlar = m.ayar.mod === 'kart' ? kartlar(m, m.tur) : [puanlar(m, m.tur)];
+  for (const r of RENKLER) {
+    if (skorlar.every((p) => p[r] - p[rakip(r)] >= SABIT.ustunlukFarki)) {
+      return { kazanan: r, kapsam: 'mac', gerekce: `${SABIT.ustunlukFarki} puan üstünlük (24.1.4)` };
     }
   }
   return null;
@@ -178,7 +181,7 @@ function oneri(m) {
 
 const turSayilari = (m) => ({
   kirmizi: m.turlar.filter((t) => t.kazanan === 'kirmizi').length,
-  siyah: m.turlar.filter((t) => t.kazanan === 'siyah').length
+  mavi: m.turlar.filter((t) => t.kazanan === 'mavi').length
 });
 
 function macBitir(m, kazanan, gerekce, simdi) {
@@ -234,7 +237,7 @@ const ISLEMLER = {
   baslat(m, _, simdi) {
     sart(m.faz === 'hazir' || m.faz === 'tur' || m.faz === 'dinlenme', 'Şu an başlatılamaz');
     if (m.faz === 'dinlenme') turHazirla(m);
-    sart(m.kirmizi.ad && m.siyah.ad, 'Önce sporcu adlarını girip maçı kurun');
+    sart(m.kirmizi.ad && m.mavi.ad, 'Önce sporcu adlarını girip maçı kurun');
     m.faz = 'tur';
     baslat(m, simdi);
   },
@@ -247,14 +250,21 @@ const ISLEMLER = {
     durdur(m, simdi);
     m.faz = 'karar';
   },
-  // ikaz / ihtar / cikis / sayim: renk = kuralı ihlal eden sporcu
+  // Platform hakemi kararı. renk = düğmesine basılan sporcu. Her karar maçı durdurur (23.1, 23.2).
   olay(m, { tip, renk }, simdi) {
     renkSart(renk);
-    sart(['ikaz', 'ihtar', 'cikis', 'sayim'].includes(tip), 'Geçersiz olay');
+    sart(Object.hasOwn(OLAYLAR, tip), 'Geçersiz olay');
     sart(m.faz === 'tur' || m.faz === 'karar', 'Olay yalnızca tur sırasında girilir');
-    if (tip === 'cikis' || tip === 'sayim') durdur(m, simdi);
+    durdur(m, simdi);
     olayEkle(m, { tip, renk, zaman: simdi });
-    if (erkenBitis(m)) durdur(m, simdi);
+  },
+  // Kart modunda hatalı yan hakem basışını baş hakem düzeltir (23.8)
+  basisIptal(m, { id }) {
+    sart(m.ayar.mod === 'kart', 'Yalnız kart modunda');
+    sart(m.faz === 'tur' || m.faz === 'karar', 'Onaylanmış tur değiştirilemez');
+    const b = m.basislar.find((x) => x.id === id && x.tur === m.tur && !x.iptal);
+    sart(b, 'Basış bulunamadı');
+    b.iptal = true;
   },
   duzeltme(m, { renk, puan }, simdi) {
     renkSart(renk);
@@ -280,17 +290,25 @@ const ISLEMLER = {
     durdur(m, simdi);
     m.turlar.push({
       tur: m.tur, kazanan: secilen, gerekce: neden, skor: puanlar(m, m.tur),
-      kartlar: m.ayar.mod === 'kart' ? kartlar(m, m.tur) : null
+      kartlar: m.ayar.mod === 'kart' ? kartlar(m, m.tur) : null,
+      // Ek 10 kayıt formu sütunları
+      ceza: Object.fromEntries(RENKLER.map((r) => [r, Object.fromEntries(
+        ['ihtar', 'ikaz', 'cikis', 'sayim'].map((tip) => [tip, say(m, tip, r, m.tur)]))]))
     });
     if (macBiter) return macBitir(m, secilen, neden, simdi);
 
     const t = turSayilari(m);
-    const gerekli = Math.floor(m.ayar.turSayisi / 2) + 1;
-    for (const r of RENKLER) if (t[r] >= gerekli) return macBitir(m, r, `tur ${t.kirmizi}-${t.siyah}`, simdi);
-    if (m.tur >= m.ayar.turSayisi && t.kirmizi !== t.siyah) {
-      return macBitir(m, t.kirmizi > t.siyah ? 'kirmizi' : 'siyah', `tur ${t.kirmizi}-${t.siyah}`, simdi);
+    for (const r of RENKLER) if (t[r] >= 2) return macBitir(m, r, `tur ${t.kirmizi}-${t.mavi} (24.3.1)`, simdi);
+    if (m.tur >= SABIT.turSayisi) {
+      if (t.kirmizi !== t.mavi) return macBitir(m, t.kirmizi > t.mavi ? 'kirmizi' : 'mavi', `tur ${t.kirmizi}-${t.mavi}`, simdi);
+      if (m.ayar.sistem === 'lig') return macBitir(m, 'berabere', 'tur eşitliği (24.3.5)', simdi);
+      // Eleme: az ihtar → az ikaz → ek tur (24.3.6)
+      for (const [tip, metin] of [['ihtar', 'daha az ihtar'], ['ikaz', 'daha az ikaz']]) {
+        const k = say(m, tip, 'kirmizi');
+        const mv = say(m, tip, 'mavi');
+        if (k !== mv) return macBitir(m, k < mv ? 'kirmizi' : 'mavi', `${metin} (24.3.6)`, simdi);
+      }
     }
-    // Eşitlik son turdan sonra sürüyorsa ek tur oynanır (veya ana hakem maçı bitirir)
     m.tur += 1;
     m.faz = 'dinlenme';
     m.saat = { calisiyor: false, kalanMs: m.ayar.dinlenmeSn * 1000, baslangic: 0, durusAni: 0 };
@@ -314,7 +332,7 @@ function islem(m, ad, veri, simdi) {
 // Ekrana göre gönderilecek görünüm
 function gorunum(m, rol, simdi) {
   const temel = {
-    macNo: m.macNo, kategori: m.kategori, ayar: m.ayar, kirmizi: m.kirmizi, siyah: m.siyah,
+    macNo: m.macNo, kategori: m.kategori, ayar: m.ayar, kirmizi: m.kirmizi, mavi: m.mavi,
     faz: m.faz, tur: m.tur, calisiyor: m.saat.calisiyor, kalanMs: kalanMs(m, simdi),
     sonuc: m.sonuc, turSayilari: turSayilari(m)
   };
@@ -323,6 +341,7 @@ function gorunum(m, rol, simdi) {
   const kart = m.ayar.mod === 'kart';
   const aktif = m.faz === 'tur' || m.faz === 'karar';
   const gosterilen = aktif ? m.tur : m.turlar.at(-1)?.tur ?? m.tur;
+  const turBitti = m.faz !== 'tur' && m.faz !== 'hazir';
   const durum = {};
   for (const r of RENKLER) {
     durum[r] = {
@@ -330,10 +349,11 @@ function gorunum(m, rol, simdi) {
       sayim: say(m, 'sayim', r, gosterilen)
     };
   }
+  const gizli = rol === 'skor' && m.faz === 'tur' && m.ayar.kartGoster === 'turSonu';
   Object.assign(temel, {
     skor: kart ? null : puanlar(m, gosterilen),
     durum,
-    hakemPuanlari: hakemPuanlari(m, gosterilen),
+    hakemPuanlari: gizli ? null : hakemPuanlari(m, gosterilen, turBitti),
     turlar: m.turlar
   });
   if (rol !== 'ana') return temel;

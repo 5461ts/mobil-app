@@ -33,48 +33,66 @@ Windows güvenlik duvarı sorarsa özel ağda Node.js'e izin verin.
 2. Yan hakem numaralarının yeşil yandığını kontrol eder.
 3. **Başlat / Durdur** (klavyede boşluk tuşu). Yan hakemler yalnızca süre akarken
    (ve durduktan sonraki 2 saniyede) basabilir.
-4. İkaz, ihtar, platformdan düşme ve sayımı ana hakem girer. Yanlış giriş **Geri al** ile silinir
+4. Düşme, dışarı, sayım, ikaz, ihtar gibi kararları ana hakem girer. Yanlış karar **Geri al**, yanlış yan hakem basışı **Sil** ile kaldırılır
    (tur onaylanmadan önce).
 5. Süre bitince veya erken bitiş koşulu oluşunca sistem sonuç **önerir**; ana hakem onaylar ya da değiştirir.
 6. Dinlenme kendiliğinden sayılır. İki tur alan maçı kazanır. Nakavt, sakatlık, diskalifiye gibi
    durumlarda **Maçı bitir** kullanılır.
 7. Biten maçlar CSV olarak indirilebilir (Excel'de açılır).
 
-## Puan hesabı
+## Puan hesabı (IWUF 2024)
 
-| Durum | Puan | Kim girer |
+Kaynak: [Wushu Sanda Competition Rules & Judging Methods (2024)](https://www.iwuf.org/xhimg/soft/240912/WUSHU-SANDA-COMPETITION-RULES-JUDGING-METHODS-2024.pdf).
+Parantez içindekiler madde numarasıdır. Köşeler kırmızı ve mavidir (7.2).
+
+### Yan hakem (16.6.1: yalnız yumruk ve tekme)
+
+| Tuş | Teknik |
+|---|---|
+| +1 | Baş / gövdeye yumruk (21.2.1), uyluğa tekme (21.2.2) |
+| +2 | Baş / gövdeye tekme (21.1.3) |
+
+Teknik net ve etkili değilse, tutuşma (clinch) sırasındaysa puan verilmez (21.3).
+
+### Ana hakem (platform hakemi ve kayıtçı kararları)
+
+| Durum | Puan | Kime |
 |---|---|---|
-| İsabetli teknik (tek **+1** tuşu) | 1 | Yan hakem |
-| Rakip platformdan düştü | 2 | Ana hakem |
-| Rakibe zorunlu sayım | 2 | Ana hakem |
-| Rakibe ikaz (admonition) | 1 | Ana hakem |
-| Rakibe ihtar (warning) | 2 | Ana hakem |
+| Yere düştü, rakip ayakta (21.1.2) | 2 | Rakibe |
+| Platformdan düştü (21.1.1) | 2 | Rakibe |
+| Zorunlu 8 sayımı (21.1.5) | 2 | Rakibe |
+| İhtar: kişisel faul (21.1.6) | 2 | Rakibe |
+| İkaz: teknik faul (21.2.7) | 1 | Rakibe |
+| 5 sn içinde hücum etmedi (21.2.5) | 1 | Rakibe |
+| Kendini attı, 3 sn kalkmadı (21.2.6) | 1 | Rakibe |
+| Birlikte düşüşte sonra düştü (21.2.3) | 1 | Kendisine |
+| Süpürmeyle düşürdü, hemen kalktı (21.1.4) | 2 | Kendisine |
+| Süpürmeyle düşürdü, kalkamadı (21.2.4) | 1 | Kendisine |
 
-Skor ekranında büyük puanın altında her yan hakemin o turdaki kendi puanı da ayrı ayrı görünür.
+İkisi birden düşer ya da platformdan çıkarsa puan yoktur (21.3.2). Her karar süreyi durdurur (23).
 
-**Elektronik mod (varsayılan):** aynı köşeye 1,5 saniye içinde hakemlerin
-çoğunluğu (5'te 3, 3'te 2) basarsa puan yazılır.
+### Tur ve maç
 
-**Hakem kartı modu:** her hakemin basışları kendi kartında toplanır, ana hakem olayları tüm kartlara
-eklenir. Turu kartların çoğunluğunu alan kazanır. Kartlar skor ekranında canlı görünür.
+- Her yan hakemin kartı = kendi yumruk/tekme puanları + ana hakem kararlarından gelen puanlar.
+  Turu, kartların çoğunluğunu alan kazanır (24.2.1).
+- Kartta eşitlik: daha az ihtar → daha az ikaz → daha hafif sporcu → berabere (24.2.4).
+- Bir turda 2 sayım veya 2 kez platformdan düşme turu kaybettirir (24.2.2, 24.2.3).
+- Maçta 3 sayım veya 3 ihtar maçı kaybettirir (24.1.3, 22.3.3).
+- Bütün yan hakemlerin kartında 12 puan fark maçı bitirir (24.1.4).
+- İki tur alan maçı kazanır (24.3.1). Turlar eşit kalırsa ligde berabere; elemede daha az ihtar,
+  daha az ikaz, o da eşitse ek tur (24.3.5, 24.3.6).
+- Nakavt, sakatlık, teknik üstünlük, çekilme gibi durumlar **Maçı bitir** ile girilir.
+- **Kayıt Formu** tablosu ve CSV, kural kitabındaki Ek 10 sütunlarını izler.
 
-**Tur / maç sonucu:**
-- Süre sonunda puanı (veya kart çoğunluğu) yüksek olan turu alır.
-- Eşitlikte sırasıyla: daha az ihtar, daha az ikaz, daha hafif sporcu; hepsi eşitse berabere.
-- Bir turda 2 kez platformdan düşen veya 2 sayım alan turu kaybeder.
-- Maçta 3 sayım ya da 3 ihtar alan maçı kaybeder.
-- Turda 12 puan fark üstünlük sayılır (yalnız elektronik mod).
-- Son turdan sonra eşitlik sürerse ek tur açılır; ana hakem isterse maçı elle bitirir.
+### Kitaptan ayrılan noktalar
 
-## Kurallar — turnuvadan önce kontrol edin
+- Kitaba göre hakem kararları tur sonunda açıklanır (16.6.2). Skor ekranında varsayılan olarak canlı
+  gösterilir; **Skor ekranında hakem puanları → Tur bitince** seçilebilir.
+- Kitap elektronik puanlama sisteminden söz eder ama nasıl hesapladığını tarif etmez. **Elektronik
+  ortak skor** seçeneği (hakemlerin çoğunluğu 1,5 sn içinde aynı puana basarsa yazılır) bu sisteme
+  özgüdür, resmî yöntem değildir.
 
-Varsayılanlar IWUF Sanda kurallarının arama özetlerine ve genel uygulamaya dayanır. Resmî 2024
-metni bu sistem yazılırken açılıp **satır satır doğrulanamadı**. Özellikle turda düşme / sayım
-sınırı, ihtar sınırı, eşitlik bozma sırası ve 12 puan üstünlüğün turu mu maçı mı bitirdiği
-uygulayacağınız reglamandan kontrol edilmelidir. Tüm sayılar **Kural ayarları** bölümünden
-değiştirilebilir; kalıcı değişiklik için `lib/kurallar.js`.
-
-- [IWUF Wushu Sanda Competition Rules & Judging Methods (2024)](https://www.iwuf.org/xhimg/soft/240912/WUSHU-SANDA-COMPETITION-RULES-JUDGING-METHODS-2024.pdf)
+Bu yazılım IWUF onaylı bir puanlama sistemi değildir. Federasyonunuzun ek talimatı varsa onu da kontrol edin.
 
 ## Dosyalar
 

@@ -13,11 +13,11 @@ test('sunucu: PIN, maç kurma, sayfalar ve dizin dışı erişim', async (t) => 
   t.after(() => { s.closeAllConnections(); s.close(); fs.rmSync(klasor, { recursive: true, force: true }); });
   const adres = `http://127.0.0.1:${s.address().port}`;
   const gonder = (g) => fetch(`${adres}/komut`, { method: 'POST', body: JSON.stringify(g) });
-  const veri = { kirmizi: { ad: 'A' }, siyah: { ad: 'B' } };
+  const veri = { kirmizi: { ad: 'A' }, mavi: { ad: 'B' } };
 
   assert.equal((await gonder({ rol: 'ana', pin: '2222', islem: 'yeniMac', veri })).status, 401);
   assert.equal((await gonder({ rol: 'ana', pin: '1111', islem: 'yeniMac', veri })).status, 200);
-  assert.equal((await gonder({ rol: 'yan', pin: '2222', no: 1, renk: 'kirmizi', teknik: 'puan' })).status, 400);
+  assert.equal((await gonder({ rol: 'yan', pin: '2222', no: 1, renk: 'kirmizi', teknik: 'bir' })).status, 400);
   for (const p of ['/', '/skor.html', '/ana-hakem.js', '/stil.css', '/sabitler']) assert.equal((await fetch(adres + p)).status, 200, p);
   for (const p of ['/server.js', '/veri/mac.json', '/..%2fserver.js']) assert.equal((await fetch(adres + p)).status, 404, p);
   assert.equal((await fetch(`${adres}/gecmis?pin=2222`)).status, 401);

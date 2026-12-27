@@ -6,7 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const mac = require('./lib/mac');
-const { TEKNIKLER, VARSAYILAN } = require('./lib/kurallar');
+const { TEKNIKLER, OLAYLAR, VARSAYILAN } = require('./lib/kurallar');
 
 const TIP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const GENEL = path.join(__dirname, 'public');
@@ -27,7 +27,8 @@ function sunucuOlustur({ veriKlasoru, anaPin, yanPin }) {
     fs.renameSync(dosya + '.tmp', dosya);
   };
 
-  let aktif = oku(durumDosyasi, null) || mac.yeniMac();
+  const kayitli = oku(durumDosyasi, null);
+  let aktif = kayitli?.surum === 2 ? kayitli : mac.yeniMac();
   const gecmis = oku(gecmisDosyasi, []);
   const istemciler = new Set();
   let zamanlayici = null;
@@ -98,7 +99,7 @@ function sunucuOlustur({ veriKlasoru, anaPin, yanPin }) {
     } else if (g.islem === 'yeniMac') {
       if (!['hazir', 'bitti'].includes(aktif.faz) && !g.onay) throw new mac.Hata('Devam eden maç var');
       const yeni = mac.yeniMac(g.veri);
-      if (!yeni.kirmizi.ad || !yeni.siyah.ad) throw new mac.Hata('Sporcu adları gerekli');
+      if (!yeni.kirmizi.ad || !yeni.mavi.ad) throw new mac.Hata('Sporcu adları gerekli');
       aktif = yeni;
     } else {
       const onceki = aktif.faz;
@@ -132,10 +133,10 @@ function sunucuOlustur({ veriKlasoru, anaPin, yanPin }) {
         return json(res, 200, { tamam: true });
       }
       if (req.method !== 'GET') return json(res, 405, { hata: 'Desteklenmiyor' });
-      if (url.pathname === '/sabitler') return json(res, 200, { teknikler: TEKNIKLER, varsayilan: VARSAYILAN });
+      if (url.pathname === '/sabitler') return json(res, 200, { teknikler: TEKNIKLER, olaylar: OLAYLAR, varsayilan: VARSAYILAN });
       if (url.pathname === '/gecmis') {
         if (!pinKontrol(req, 'ana', url.searchParams.get('pin'))) return json(res, 401, { hata: 'PIN hatalı' });
-        return json(res, 200, gecmis);
+        return json(res, 200, gecmis.filter((m) => m.surum === 2));
       }
       const ad = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
       const dosya = path.join(GENEL, path.basename(ad));

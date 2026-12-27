@@ -21,10 +21,10 @@
           <label>Kulüp / il<input name="kKulup" maxlength="60"></label>
           <label>Tartı (kg)<input name="kKilo" type="number" step="0.01" min="1"></label>
         </fieldset>
-        <fieldset class="kose siyah">
-          <label>Siyah sporcu<input name="sAd" maxlength="60" required></label>
-          <label>Kulüp / il<input name="sKulup" maxlength="60"></label>
-          <label>Tartı (kg)<input name="sKilo" type="number" step="0.01" min="1"></label>
+        <fieldset class="kose mavi">
+          <label>Mavi sporcu<input name="mAd" maxlength="60" required></label>
+          <label>Kulüp / il<input name="mKulup" maxlength="60"></label>
+          <label>Tartı (kg)<input name="mKilo" type="number" step="0.01" min="1"></label>
         </fieldset>
       </div>
       <details style="margin:10px 0"><summary>Kural ayarları</summary><div class="izgara" id="ayarlar"></div></details>
@@ -48,7 +48,7 @@
     <div class="satir" style="margin-top:8px">
       <button id="onayla" class="sari">Öneriyi onayla</button>
       <button data-tur="kirmizi" class="kirmizi">Turu Kırmızı'ya ver</button>
-      <button data-tur="siyah" class="siyah">Turu Siyah'a ver</button>
+      <button data-tur="mavi" class="mavi">Turu Mavi'ye ver</button>
       <button data-tur="berabere">Berabere</button>
     </div>
   </section>
@@ -63,11 +63,11 @@
         <option>Diskalifiye</option><option>Rakip çekildi</option><option>Hükmen</option><option>Ana hakem kararı</option>
       </select>
       <button data-mac="kirmizi" class="kirmizi">Kazanan Kırmızı</button>
-      <button data-mac="siyah" class="siyah">Kazanan Siyah</button>
+      <button data-mac="mavi" class="mavi">Kazanan Mavi</button>
     </div>
   </section>
 
-  <section class="panel"><h2>TUR SONUÇLARI</h2><table id="turlar"></table></section>
+  <section class="panel form-tablo"><h2>KAYIT FORMU</h2><table id="turlar"></table></section>
   <section class="panel" id="kartPanel" hidden><h2>HAKEM KARTLARI</h2><table id="kartlar"></table></section>
   <section class="panel"><h2>BU TURUN OLAYLARI</h2><table id="olaylar"></table></section>
   <section class="panel"><h2>YAN HAKEM BASIŞLARI</h2><table id="basislar"></table></section>
