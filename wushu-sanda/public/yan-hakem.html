@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Yan Hakem</title><link rel="stylesheet" href="stil.css"></head>
+<body>
+<form class="kutu" id="giris">
+  <h1>Puanlama Hakemi</h1>
+  <label>Hakem numarası<select id="no"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>Yan hakem PIN<input id="pin" inputmode="numeric" type="password" required></label>
+  <button>Giriş</button>
+</form>
+<div class="yan" id="ekran" hidden>
+  <header><span id="kim"></span><span id="tur"></span><span id="sure"></span></header>
+  <div class="koseler">
+    <section class="kose kirmizi" data-renk="kirmizi"><h2></h2></section>
+    <section class="kose siyah" data-renk="siyah"><h2></h2></section>
+  </div>
+  <footer id="son"></footer>
+</div>
+<script src="ortak.js"></script>
+<script>
+'use strict';
+let pin = '';
+let no = 0;
+
+$('#giris').onsubmit = async (e) => {
+  e.preventDefault();
+  pin = $('#pin').value;
+  no = Number($('#no').value);
+  if (!(await pinSina('yan', pin))) return uyar('PIN hatalı');
+  const { teknikler } = await (await fetch('sabitler')).json();
+  $('#giris').hidden = true;
+  $('#ekran').hidden = false;
+  $('#kim').textContent = `Hakem ${no}`;
+
+  const b = baglan({ rol: 'yan', no, pin }, (d) => {
+    $('#tur').textContent = `${d.tur}. tur · ${FAZ_AD[d.faz]}`;
+    for (const k of document.querySelectorAll('.kose')) k.querySelector('h2').textContent = d[k.dataset.renk].ad || RENK_AD[k.dataset.renk];
+    if (no > d.ayar.hakemSayisi) uyar(`Bu maçta ${d.ayar.hakemSayisi} yan hakem var`);
+  });
+  setInterval(() => { $('#sure').textContent = sureYaz(b.kalan()); }, 100);
+
+  for (const k of document.querySelectorAll('.kose')) {
+    const renk = k.dataset.renk;
+    for (const t of teknikler) {
+      const btn = el('button', { type: 'button' }, el('b', { textContent: `+${t.puan}` }), el('span', { textContent: t.ad }));
+      // pointerdown: dokunur dokunmaz gönder. Bağlantı yoksa kuyruğa alınmaz; geç puan sayılmamalı.
+      btn.onpointerdown = async () => {
+        if (!b.acik) return uyar('Bağlantı yok, basış gönderilmedi');
+        if (await komut({ rol: 'yan', pin, no, renk, teknik: t.kod })) {
+          navigator.vibrate?.(40);
+          $('#son').textContent = `Gönderildi: ${RENK_AD[renk]} +${t.puan} (${t.ad})`;
+        }
+      };
+      k.append(btn);
+    }
+  }
+};
+</script>
+</body></html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skor Ekranı</title><link rel="stylesheet" href="stil.css"></head>
+<body>
+<div class="skor">
+  <header><span id="macNo"></span><span id="kategori"></span><button id="tam" type="button">Tam ekran + ses</button></header>
+  <div class="alan">
+    <section class="kose kirmizi" id="kirmizi"></section>
+    <div class="orta"><div id="tur" class="faz"></div><div id="sure" class="saat">0:00</div><div id="faz" class="faz"></div></div>
+    <section class="kose siyah" id="siyah"></section>
+  </div>
+  <footer id="gecmisTur"></footer>
+</div>
+<div class="sonuc" id="sonuc" hidden></div>
+<script src="ortak.js"></script>
+<script>
+'use strict';
+let ses = null;
+let oncekiFaz = null;
+
+function gong() {
+  if (!ses) return;
+  const o = ses.createOscillator();
+  const g = ses.createGain();
+  o.frequency.value = 520;
+  g.gain.setValueAtTime(0.6, ses.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ses.currentTime + 1.2);
+  o.connect(g).connect(ses.destination);
+  o.start();
+  o.stop(ses.currentTime + 1.2);
+}
+
+$('#tam').onclick = () => {
+  ses = ses || new AudioContext();
+  document.documentElement.requestFullscreen?.();
+  $('#tam').hidden = true;
+};
+
+function kose(d, renk) {
+  const s = d[renk];
+  const c = d.durum[renk];
+  const gerekli = Math.floor(d.ayar.turSayisi / 2) + 1;
+  const ceza = [['İkaz', c.ikaz], ['İhtar', c.ihtar], ['Dışarı', c.cikis], ['Sayım', c.sayim]]
+    .map(([ad, n]) => el('div', {}, ad, el('b', { textContent: n })));
+  $('#' + renk).replaceChildren(
+    el('div', {}, el('div', { className: 'ad', textContent: s.ad || RENK_AD[renk] }),
+      el('div', { className: 'kulup', textContent: [s.kulup, s.kilo && `${s.kilo} kg`].filter(Boolean).join(' · ') })),
+    el('div', { className: 'puan', textContent: d.skor ? d.skor[renk] : '–' }),
+    el('div', { className: 'turlar' }, ...Array.from({ length: gerekli }, (_, i) => el('i', { className: i < d.turSayilari[renk] ? 'dolu' : '' }))),
+    el('div', { className: 'ceza' }, ...ceza)
+  );
+}
+
+const b = baglan({ rol: 'skor' }, (d) => {
+  $('#macNo').textContent = d.macNo ? `Maç ${d.macNo}` : 'Wushu Sanda';
+  $('#kategori').textContent = d.kategori;
+  $('#tur').textContent = `${d.tur}. TUR`;
+  $('#faz').textContent = d.faz === 'tur' && !d.calisiyor ? 'Durduruldu' : FAZ_AD[d.faz];
+  kose(d, 'kirmizi');
+  kose(d, 'siyah');
+  $('#gecmisTur').replaceChildren(...d.turlar.map((t) => {
+    const ayrinti = t.kartlar
+      ? t.kartlar.map((c) => `${c.kirmizi}-${c.siyah}`).join(' | ')
+      : `${t.skor.kirmizi}-${t.skor.siyah}`;
+    return el('span', { textContent: `${t.tur}. tur: ${RENK_AD[t.kazanan]} (${ayrinti})` });
+  }));
+  $('#sonuc').hidden = !d.sonuc;
+  if (d.sonuc) {
+    const k = d.sonuc.kazanan;
+    $('#sonuc').replaceChildren(
+      k === 'berabere' ? 'BERABERE' : `KAZANAN: ${d[k].ad || RENK_AD[k]}`,
+      el('small', { textContent: `${RENK_AD[k]} · ${d.sonuc.gerekce}` }));
+  }
+  if (oncekiFaz === 'tur' && (d.faz === 'karar' || d.faz === 'bitti')) gong();
+  if (oncekiFaz === 'dinlenme' && d.faz === 'hazir') gong();
+  oncekiFaz = d.faz;
+});
+setInterval(() => { $('#sure').textContent = sureYaz(b.kalan()); }, 100);
+</script>
+</body></html>

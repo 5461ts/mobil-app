@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ana Hakem</title><link rel="stylesheet" href="stil.css"></head>
+<body>
+<form class="kutu" id="giris">
+  <h1>Ana Hakem</h1>
+  <label>Ana hakem PIN<input id="pin" inputmode="numeric" type="password" required></label>
+  <button>Giriş</button>
+</form>
+<div class="ana" id="ekran" hidden>
+  <details class="panel" id="kurulum">
+    <summary><b>Yeni maç kur</b></summary>
+    <form id="macForm">
+      <div class="izgara" style="margin:10px 0">
+        <label>Maç no<input name="macNo" maxlength="20"></label>
+        <label>Kategori<input name="kategori" maxlength="60" placeholder="Büyük Erkek 65 kg"></label>
+      </div>
+      <div class="iki">
+        <fieldset class="kose kirmizi">
+          <label>Kırmızı sporcu<input name="kAd" maxlength="60" required></label>
+          <label>Kulüp / il<input name="kKulup" maxlength="60"></label>
+          <label>Tartı (kg)<input name="kKilo" type="number" step="0.01" min="1"></label>
+        </fieldset>
+        <fieldset class="kose siyah">
+          <label>Siyah sporcu<input name="sAd" maxlength="60" required></label>
+          <label>Kulüp / il<input name="sKulup" maxlength="60"></label>
+          <label>Tartı (kg)<input name="sKilo" type="number" step="0.01" min="1"></label>
+        </fieldset>
+      </div>
+      <details style="margin:10px 0"><summary>Kural ayarları</summary><div class="izgara" id="ayarlar"></div></details>
+      <button class="sari">Maçı kur</button>
+    </form>
+  </details>
+
+  <section class="panel">
+    <div class="satir" style="justify-content:space-between"><b id="baslik"></b><span id="hakemler"></span></div>
+    <div class="saat" id="sure">0:00</div>
+    <div class="satir" style="justify-content:center">
+      <button id="baslat" class="sari">Başlat (boşluk)</button>
+      <button id="durdur">Durdur (boşluk)</button>
+      <button id="turuBitir">Turu bitir</button>
+    </div>
+  </section>
+
+  <section class="panel oneri" id="oneriPanel" hidden>
+    <h2>TUR KARARI</h2>
+    <p id="oneriMetin"></p>
+    <div class="satir" style="margin-top:8px">
+      <button id="onayla" class="sari">Öneriyi onayla</button>
+      <button data-tur="kirmizi" class="kirmizi">Turu Kırmızı'ya ver</button>
+      <button data-tur="siyah" class="siyah">Turu Siyah'a ver</button>
+      <button data-tur="berabere">Berabere</button>
+    </div>
+  </section>
+
+  <div class="iki" id="koseler"></div>
+
+  <section class="panel">
+    <h2>MAÇI BİTİR (nakavt, sakatlık, diskalifiye, çekilme…)</h2>
+    <div class="satir">
+      <select id="neden" style="width:auto">
+        <option>Nakavt (KO)</option><option>Teknik üstünlük</option><option>Sakatlık / doktor kararı</option>
+        <option>Diskalifiye</option><option>Rakip çekildi</option><option>Hükmen</option><option>Ana hakem kararı</option>
+      </select>
+      <button data-mac="kirmizi" class="kirmizi">Kazanan Kırmızı</button>
+      <button data-mac="siyah" class="siyah">Kazanan Siyah</button>
+    </div>
+  </section>
+
+  <section class="panel"><h2>TUR SONUÇLARI</h2><table id="turlar"></table></section>
+  <section class="panel" id="kartPanel" hidden><h2>HAKEM KARTLARI</h2><table id="kartlar"></table></section>
+  <section class="panel"><h2>BU TURUN OLAYLARI</h2><table id="olaylar"></table></section>
+  <section class="panel"><h2>YAN HAKEM BASIŞLARI</h2><table id="basislar"></table></section>
+  <section class="panel satir"><a class="btn" href="skor.html" target="_blank">Skor ekranını aç</a><button id="indir" type="button">Biten maçları indir (CSV)</button></section>
+</div>
+<script src="ortak.js"></script>
+<script src="ana-hakem.js"></script>
+</body></html>
